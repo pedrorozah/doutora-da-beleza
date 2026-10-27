@@ -1,0 +1,624 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Deixe sua Avaliação · Doutora da Beleza</title>
+  <link rel="icon" type="image/png" href="/monograma-logo.png">
+  <link rel="stylesheet" href="/style.css">
+  <style>
+    body {
+      background: var(--bg-main, #faf7f2);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 16px;
+      font-family: var(--font-base, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+      color: var(--ink, #231f1e);
+    }
+
+    .review-wrapper {
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    .review-header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .review-logo {
+      max-height: 52px;
+      margin-bottom: 12px;
+      display: inline-block;
+    }
+
+    .review-header h1 {
+      font-size: 26px;
+      font-family: var(--font-heading, serif);
+      font-weight: 700;
+      color: var(--ink, #1f1b18);
+      margin: 0 0 6px;
+    }
+
+    .review-header p {
+      font-size: 14px;
+      color: var(--muted, #7c726a);
+      margin: 0;
+    }
+
+    .review-card {
+      background: #ffffff;
+      border-radius: 24px;
+      padding: 32px 28px;
+      border: 1px solid var(--line, #e8e2d9);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-light, #5c554e);
+    }
+
+    .form-input, .form-textarea {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 12px 16px;
+      border-radius: 14px;
+      border: 1px solid var(--line, #e2dad0);
+      background: var(--bg-subtle, #faf8f5);
+      font-size: 14px;
+      color: var(--ink, #231f1e);
+      outline: none;
+      transition: all 0.2s ease;
+    }
+
+    .form-input:focus, .form-textarea:focus {
+      border-color: var(--gold, #c59b27);
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(197, 155, 39, 0.15);
+    }
+
+    /* Dropdown Customizado de Procedimentos */
+    .custom-dropdown-container {
+      position: relative;
+    }
+
+    .dropdown-trigger-btn {
+      width: 100%;
+      box-sizing: border-box;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border-radius: 14px;
+      border: 1px solid var(--line, #e2dad0);
+      background: var(--bg-subtle, #faf8f5);
+      font-size: 14px;
+      color: var(--ink, #231f1e);
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.2s ease;
+    }
+
+    .dropdown-trigger-btn:hover {
+      border-color: var(--gold, #c59b27);
+    }
+
+    .dropdown-trigger-btn:focus {
+      outline: none;
+      border-color: var(--gold, #c59b27);
+      box-shadow: 0 0 0 3px rgba(197, 155, 39, 0.15);
+    }
+
+    .dropdown-trigger-btn.has-error {
+      border-color: #ef4444 !important;
+      background: #fff5f5;
+    }
+
+    .dropdown-selected-label.placeholder {
+      color: var(--muted, #8c827a);
+      font-weight: normal;
+    }
+
+    .dropdown-selected-label.selected {
+      color: var(--ink, #1f1b18);
+      font-weight: 600;
+    }
+
+    .dropdown-chevron {
+      color: var(--gold, #c59b27);
+      transition: transform 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .dropdown-chevron.open {
+      transform: rotate(180deg);
+    }
+
+    .dropdown-menu-panel {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      z-index: 50;
+      background: #ffffff;
+      border-radius: 16px;
+      border: 1px solid var(--line, #e2dad0);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.1);
+      max-height: 220px;
+      overflow-y: auto;
+      padding: 4px 0;
+      display: none;
+    }
+
+    .dropdown-menu-panel.open {
+      display: block;
+    }
+
+    .dropdown-option {
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink, #2a2522);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .dropdown-option:hover {
+      background: var(--bg-subtle, #f7f3ec);
+      color: var(--gold-dark, #b8860b);
+    }
+
+    .dropdown-option.active {
+      background: var(--gold-light, #fbf7ee);
+      color: var(--gold-dark, #b8860b);
+      font-weight: 700;
+    }
+
+    .dropdown-option-check {
+      color: var(--gold, #c59b27);
+      font-weight: bold;
+      font-size: 13px;
+    }
+
+    .dropdown-loading {
+      padding: 12px 16px;
+      font-size: 13px;
+      color: var(--gold-dark, #b8860b);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Seletor de Estrelas */
+    .star-rating-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .star-btn {
+      background: none;
+      border: none;
+      font-size: 32px;
+      line-height: 1;
+      cursor: pointer;
+      padding: 0 2px;
+      color: #d1d5db;
+      transition: transform 0.15s ease, color 0.15s ease;
+    }
+
+    .star-btn:hover {
+      transform: scale(1.15);
+    }
+
+    .star-btn.active {
+      color: #eab308;
+    }
+
+    .star-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--gold-dark, #b8860b);
+      margin-left: 6px;
+    }
+
+    .btn-submit-review {
+      width: 100%;
+      padding: 14px;
+      border-radius: 9999px;
+      background: var(--gold-gradient, linear-gradient(135deg, #d4af37, #aa771c));
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(170, 119, 28, 0.3);
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .btn-submit-review:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(170, 119, 28, 0.4);
+    }
+
+    .btn-submit-review:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+      transform: none !important;
+    }
+
+    .field-error-msg {
+      font-size: 12px;
+      color: #dc2626;
+      font-weight: 500;
+      margin-top: 4px;
+      display: none;
+    }
+
+    .field-error-msg.visible {
+      display: block;
+    }
+
+    /* Tela de Sucesso */
+    .success-panel {
+      text-align: center;
+      padding: 24px 8px;
+      display: none;
+    }
+
+    .success-panel.visible {
+      display: block;
+    }
+
+    .success-icon-badge {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: #dcfce7;
+      color: #16a34a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      margin: 0 auto 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="review-wrapper">
+    <div class="review-header">
+      <a href="/" title="Voltar para a página inicial">
+        <img src="/logo.png" alt="Doutora da Beleza" class="review-logo" onerror="this.src='/monograma-logo.png'">
+      </a>
+      <h1>Sua Opinião Faz a Diferença</h1>
+      <p>Conte-nos como foi seu procedimento e o resultado alcançado.</p>
+    </div>
+
+    <div class="review-card">
+      <form id="form-review">
+        <!-- Nome -->
+        <div class="form-group">
+          <label for="client_name" class="form-label">Seu Nome Completo *</label>
+          <input 
+            type="text" 
+            id="client_name" 
+            name="client_name" 
+            required 
+            placeholder="Ex: Ana Carolina Silva"
+            class="form-input"
+          />
+        </div>
+
+        <!-- Procedimento Realizado (Dropdown Estilizado) -->
+        <div class="form-group custom-dropdown-container" id="dropdown-container">
+          <label for="procedure_btn" class="form-label">Procedimento Realizado *</label>
+          
+          <button 
+            type="button" 
+            id="procedure_btn" 
+            class="dropdown-trigger-btn"
+            aria-haspopup="listbox" 
+            aria-expanded="false"
+          >
+            <span id="procedure_selected_text" class="dropdown-selected-label placeholder">
+              Selecione o procedimento...
+            </span>
+            <svg id="procedure_chevron_icon" class="dropdown-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
+
+          <!-- Input oculto para envio -->
+          <input type="hidden" id="procedure_name" name="procedure_name" value="" required />
+
+          <!-- Painel Suspenso das Opções Cadastradas -->
+          <div id="procedure_dropdown_menu" class="dropdown-menu-panel" role="listbox">
+            <div id="dropdown_loading" class="dropdown-loading">
+              <span>⏳ Carregando procedimentos cadastrados...</span>
+            </div>
+            <div id="dropdown_options_list"></div>
+          </div>
+          <span id="procedure_error_text" class="field-error-msg">Por favor, selecione um procedimento para continuar.</span>
+        </div>
+
+        <!-- Avaliação por Estrelas -->
+        <div class="form-group">
+          <label class="form-label">Sua Avaliação (1 a 5 estrelas) *</label>
+          <div class="star-rating-box">
+            <button type="button" class="star-btn active" data-val="1">★</button>
+            <button type="button" class="star-btn active" data-val="2">★</button>
+            <button type="button" class="star-btn active" data-val="3">★</button>
+            <button type="button" class="star-btn active" data-val="4">★</button>
+            <button type="button" class="star-btn active" data-val="5">★</button>
+            <span id="star-rating-label" class="star-label">Excelente (5 estrelas)</span>
+          </div>
+          <input type="hidden" id="rating_input" name="rating" value="5" />
+        </div>
+
+        <!-- Depoimento -->
+        <div class="form-group">
+          <label for="comment" class="form-label">Seu Depoimento / Relato de Experiência *</label>
+          <textarea 
+            id="comment" 
+            name="comment" 
+            rows="4" 
+            required 
+            placeholder="Conte o que achou do atendimento, dos resultados e do carinho da clínica..."
+            class="form-textarea"
+            style="resize: none;"
+          ></textarea>
+        </div>
+
+        <!-- Botão de Envio -->
+        <button type="submit" id="btn-submit" class="btn-submit-review">
+          <span id="btn-text">ENVIAR AVALIAÇÃO</span>
+        </button>
+      </form>
+
+      <!-- Mensagem de Sucesso -->
+      <div id="review-success" class="success-panel">
+        <div class="success-icon-badge">✓</div>
+        <h2>Muito obrigado!</h2>
+        <p style="color: var(--muted, #7c726a); font-size: 14px; margin: 8px auto 20px; line-height: 1.5;">
+          Sua avaliação foi recebida com muito carinho e será publicada em nossa vitrine oficial após validação da clínica.
+        </p>
+        <a href="/" class="btn btn-secondary" style="border-radius: 9999px; font-size: 12px; font-weight: 700; text-transform: uppercase;">
+          ← Voltar para a Página Principal
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      let rating = 5;
+      const starButtons = document.querySelectorAll('.star-btn');
+      const ratingLabel = document.getElementById('star-rating-label');
+      const ratingInput = document.getElementById('rating_input');
+      const form = document.getElementById('form-review');
+      const successBox = document.getElementById('review-success');
+      const submitBtn = document.getElementById('btn-submit');
+      const btnText = document.getElementById('btn-text');
+
+      const triggerBtn = document.getElementById('procedure_btn');
+      const selectedText = document.getElementById('procedure_selected_text');
+      const chevronIcon = document.getElementById('procedure_chevron_icon');
+      const menuPanel = document.getElementById('procedure_dropdown_menu');
+      const optionsList = document.getElementById('dropdown_options_list');
+      const loadingEl = document.getElementById('dropdown_loading');
+      const hiddenInput = document.getElementById('procedure_name');
+      const errorText = document.getElementById('procedure_error_text');
+      const container = document.getElementById('dropdown-container');
+
+      let isOpen = false;
+
+      function toggleMenu(show) {
+        isOpen = typeof show === 'boolean' ? show : !isOpen;
+        if (isOpen) {
+          menuPanel.classList.add('open');
+          triggerBtn.setAttribute('aria-expanded', 'true');
+          chevronIcon.classList.add('open');
+        } else {
+          menuPanel.classList.remove('open');
+          triggerBtn.setAttribute('aria-expanded', 'false');
+          chevronIcon.classList.remove('open');
+        }
+      }
+
+      if (triggerBtn) {
+        triggerBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          toggleMenu();
+        });
+      }
+
+      document.addEventListener('click', (e) => {
+        if (container && !container.contains(e.target)) {
+          toggleMenu(false);
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && isOpen) toggleMenu(false);
+      });
+
+      function selectProcedure(name) {
+        hiddenInput.value = name;
+        selectedText.textContent = name;
+        selectedText.classList.remove('placeholder');
+        selectedText.classList.add('selected');
+        triggerBtn.classList.remove('has-error');
+        if (errorText) errorText.classList.remove('visible');
+
+        const options = optionsList.querySelectorAll('.dropdown-option');
+        options.forEach(opt => {
+          const check = opt.querySelector('.dropdown-option-check');
+          if (opt.getAttribute('data-name') === name) {
+            opt.classList.add('active');
+            if (check) check.style.display = 'block';
+          } else {
+            opt.classList.remove('active');
+            if (check) check.style.display = 'none';
+          }
+        });
+
+        toggleMenu(false);
+      }
+
+      async function loadProcedures() {
+        const endpoints = [
+          '/api/public/procedures',
+          'http://127.0.0.1:8080/api/public/procedures'
+        ];
+
+        let procs = [];
+        for (const url of endpoints) {
+          try {
+            const res = await fetch(url);
+            if (res.ok) {
+              const data = await res.json();
+              if (data && Array.isArray(data.procedures) && data.procedures.length > 0) {
+                procs = data.procedures;
+                break;
+              }
+            }
+          } catch (_) {}
+        }
+
+        if (!procs.length) {
+          procs = [
+            { name: 'Limpeza de Pele' },
+            { name: 'Mãos' },
+            { name: 'Pés' }
+          ];
+        }
+
+        if (loadingEl) loadingEl.style.display = 'none';
+
+        optionsList.innerHTML = procs.map(p => `
+          <div class="dropdown-option" data-name="${p.name}">
+            <span>${p.name}</span>
+            <span class="dropdown-option-check" style="display: none;">✓</span>
+          </div>
+        `).join('');
+
+        optionsList.querySelectorAll('.dropdown-option').forEach(opt => {
+          opt.addEventListener('click', () => {
+            selectProcedure(opt.getAttribute('data-name'));
+          });
+        });
+      }
+
+      loadProcedures();
+
+      const ratingDescriptions = {
+        1: 'Muito insatisfeita (1 estrela)',
+        2: 'Poderia melhorar (2 estrelas)',
+        3: 'Bom (3 estrelas)',
+        4: 'Muito bom (4 estrelas)',
+        5: 'Excelente (5 estrelas)'
+      };
+
+      function updateRating(val) {
+        rating = val;
+        ratingInput.value = val;
+        if (ratingLabel) ratingLabel.textContent = ratingDescriptions[val] || `${val} estrelas`;
+
+        starButtons.forEach(btn => {
+          const bVal = Number(btn.getAttribute('data-val'));
+          if (bVal <= val) {
+            btn.classList.add('active');
+          } else {
+            btn.classList.remove('active');
+          }
+        });
+      }
+
+      starButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          updateRating(Number(btn.getAttribute('data-val')));
+        });
+      });
+
+      if (form) {
+        form.addEventListener('submit', async (e) => {
+          e.preventDefault();
+
+          const selectedProcedure = hiddenInput.value.trim();
+          if (!selectedProcedure) {
+            triggerBtn.classList.add('has-error');
+            if (errorText) errorText.classList.add('visible');
+            triggerBtn.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            return;
+          }
+
+          if (submitBtn) {
+            submitBtn.disabled = true;
+            if (btnText) btnText.textContent = 'Enviando...';
+          }
+
+          const payload = {
+            client_name: document.getElementById('client_name').value.trim(),
+            procedure_name: selectedProcedure,
+            rating: Number(rating),
+            comment: document.getElementById('comment').value.trim(),
+            avatar_url: ''
+          };
+
+          const endpoints = [
+            '/api/public/testimonials',
+            'http://127.0.0.1:8080/api/public/testimonials'
+          ];
+
+          let ok = false;
+          for (const url of endpoints) {
+            try {
+              const res = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+              });
+              if (res.ok) {
+                ok = true;
+                break;
+              }
+            } catch (_) {}
+          }
+
+          if (form && successBox) {
+            form.style.display = 'none';
+            successBox.classList.add('visible');
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

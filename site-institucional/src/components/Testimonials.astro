@@ -1,0 +1,130 @@
+---
+interface Props {
+  apiUrl?: string;
+}
+
+const {
+  apiUrl = "http://localhost:8080/api/public"
+} = Astro.props;
+
+// Depoimentos iniciais de prova social (atualizados dinamicamente pelo fetch da API)
+const initialTestimonials = [
+  {
+    id: 1,
+    client_name: "Mariana Alencar",
+    procedure_name: "Harmonização Facial",
+    rating: 5,
+    comment: "Fiz o procedimento morrendo de medo de ficar artificial, mas o resultado ficou extremamente delicado e natural! A doutora é super atenciosa e explica tudo com muita calma.",
+    avatar_url: ""
+  },
+  {
+    id: 2,
+    client_name: "Camila Ribeiro",
+    procedure_name: "Limpeza de Pele Profunda",
+    rating: 5,
+    comment: "A melhor limpeza de pele que já fiz na vida! Minha pele saiu radiante, limpinha e sem ficar toda marcada. O espaço é muito aconchegante e cheiroso.",
+    avatar_url: ""
+  },
+  {
+    id: 3,
+    client_name: "Juliana Mendes",
+    procedure_name: "Bioestimulador de Colágeno",
+    rating: 5,
+    comment: "Após 2 meses do bioestimulador sinto minha pele muito mais firme e viçosa. As pessoas elogiam meu rosto e nem sabem dizer o que mudou de tão sutil que ficou.",
+    avatar_url: ""
+  }
+];
+---
+
+<section id="depoimentos" class="py-12 sm:py-16 md:py-24 bg-sand-light relative overflow-hidden">
+  
+  <!-- Detalhe decorativo suave -->
+  <div class="absolute -right-20 top-1/2 -translate-y-1/2 w-80 h-80 bg-gold/10 rounded-full blur-3xl pointer-events-none"></div>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    
+    <div class="text-center max-w-3xl mx-auto mb-12 sm:mb-16 space-y-4">
+      <div class="inline-flex items-center gap-2 text-gold-dark text-xs sm:text-sm font-semibold tracking-wider uppercase">
+        <span class="w-8 h-[2px] bg-gold"></span>
+        Experiências Reais
+        <span class="w-8 h-[2px] bg-gold"></span>
+      </div>
+      <h2 class="text-3xl sm:text-4xl font-serif font-bold text-ink">
+        Histórias de <span class="text-transparent bg-clip-text bg-gradient-to-r from-gold to-gold-dark italic">autoestima renovada</span>
+      </h2>
+      <p class="text-base sm:text-lg text-ink/75">
+        A maior satisfação da nossa equipe é ver o sorriso e a confiança de cada paciente no espelho.
+      </p>
+    </div>
+
+    <link rel="stylesheet" href="/css/testimonial.css" />
+    <div id="testimonials-grid" class="hidden md:grid md:grid-cols-3 gap-8">
+      {initialTestimonials.map(item => <article class="testimonial-card"><span class="testimonial-stars">{'★'.repeat(item.rating)}</span><p class="testimonial-excerpt">“{item.comment}”</p><div class="testimonial-author"><span class="testimonial-initial">{item.client_name.charAt(0)}</span><div><strong>{item.client_name}</strong><small>{item.procedure_name}</small></div></div></article>)}
+    </div>
+    <div class="block md:hidden">
+      <div id="testimonials-mobile-scroll" class="flex gap-4 overflow-x-auto snap-x snap-mandatory scrollbar-none pb-4 px-1" style="-webkit-overflow-scrolling: touch;">
+        {initialTestimonials.map(item => <article class="testimonial-card"><span class="testimonial-stars">{'★'.repeat(item.rating)}</span><p class="testimonial-excerpt">“{item.comment}”</p><div class="testimonial-author"><span class="testimonial-initial">{item.client_name.charAt(0)}</span><div><strong>{item.client_name}</strong><small>{item.procedure_name}</small></div></div></article>)}
+      </div>
+      <p class="text-center text-xs text-ink/60 pt-2">Deslize para ver mais depoimentos</p>
+    </div>
+    <p id="testimonials-empty" class="hidden text-center text-ink/70">Seja a primeira pessoa a compartilhar sua experiência.</p>
+  </div>
+</section>
+<dialog id="testimonial-gallery" aria-labelledby="testimonial-gallery-title">
+  <header class="flex items-center justify-between gap-4 p-5"><h2 id="testimonial-gallery-title" class="font-serif text-xl"></h2><button type="button" data-testimonial-close aria-label="Fechar depoimento" class="w-11 h-11 rounded-full bg-sand">✕</button></header>
+  <div class="px-5 pb-5"><p id="testimonial-gallery-procedure" class="text-sm text-gold-dark"></p><p id="testimonial-gallery-rating" class="text-gold my-3"></p><p id="testimonial-gallery-comment" class="text-sm leading-relaxed"></p></div>
+  <div id="testimonial-gallery-photos" class="px-5 pb-5 space-y-5"></div>
+</dialog>
+<style is:global>
+  #testimonials-mobile-scroll .testimonial-card {width:85vw;max-width:320px;flex-shrink:0;scroll-snap-align:center}
+  #testimonial-gallery {padding:0;border:0;border-radius:24px;width:min(760px,calc(100% - 24px));max-height:92dvh;background:#faf7f2;color:#3b2f2f}
+  #testimonial-gallery::backdrop {background:#1e1717b3}
+  #testimonial-gallery-comment {white-space:pre-line;overflow-wrap:anywhere}
+  #testimonial-gallery-photos img {width:100%;max-height:65dvh;object-fit:contain;border-radius:12px;background:#eee5da}
+  #testimonial-gallery button:focus-visible {outline:3px solid #b88d1d}
+</style>
+<script is:inline define:vars={{ apiUrl, initialTestimonials }}>
+  (async function() {
+    const {cardHtml,escapeHtml,imageUrl} = await import('/js/testimonial-card.js');
+    const grid=document.getElementById('testimonials-grid');
+    const mobile=document.getElementById('testimonials-mobile-scroll');
+    const dialog=document.getElementById('testimonial-gallery');
+    let items=initialTestimonials, trigger=null, previousOverflow='';
+    function render() {
+      const html=items.map((item,index)=>cardHtml(item,index)).join('');
+      grid.innerHTML=html;mobile.innerHTML=html;
+      document.getElementById('testimonials-empty').classList.toggle('hidden',items.length>0);
+    }
+    render();
+    function open(event) {
+      const button=event.target.closest('[data-testimonial-index]');
+      if(!button || dialog.open) return;
+      const item=items[Number(button.dataset.testimonialIndex)];
+      trigger=button;
+      document.getElementById('testimonial-gallery-title').textContent=item.client_name;
+      document.getElementById('testimonial-gallery-procedure').textContent=item.procedure_name || 'Paciente da Clínica';
+      document.getElementById('testimonial-gallery-rating').textContent='★'.repeat(Math.max(1,Math.min(5,Number(item.rating)||5)));
+      document.getElementById('testimonial-gallery-comment').textContent=item.comment;
+      document.getElementById('testimonial-gallery-photos').innerHTML=['before','after'].map(stage=>{
+        const photos=(item.photos||[]).filter(photo=>photo.stage===stage);
+        if(!photos.length) return '';
+        const label=stage==='before'?'Antes':'Depois';
+        return '<section><h3 class="font-serif text-lg mb-3">'+label+'</h3><div class="space-y-3">'+photos.map(photo=>'<img src="'+escapeHtml(imageUrl(photo.url))+'" alt="'+label+' do procedimento" loading="lazy">').join('')+'</div></section>';
+      }).join('');
+      previousOverflow=document.body.style.overflow;document.body.style.overflow='hidden';dialog.showModal();
+    }
+    grid.addEventListener('click',open);mobile.addEventListener('click',open);
+    dialog.querySelector('[data-testimonial-close]').addEventListener('click',()=>dialog.close());
+    dialog.addEventListener('click',event=>{if(event.target===dialog) dialog.close()});
+    dialog.addEventListener('close',()=>{document.body.style.overflow=previousOverflow;if(trigger?.isConnected) trigger.focus()});
+    for(const url of [apiUrl+'/testimonials','http://127.0.0.1:8080/api/public/testimonials','/api/public/testimonials']) {
+      try {
+        const res=await fetch(url);if(!res.ok) continue;
+        const data=await res.json();if(!Array.isArray(data.testimonials)) continue;
+        const base=new URL(url,window.location.href).origin;
+        items=data.testimonials.map(item=>({...item,photos:(item.photos||[]).map(photo=>({...photo,url:imageUrl(photo.url,base)}))}));
+        render();break;
+      } catch (_) {}
+    }
+  })();
+</script>

@@ -1,1 +1,92 @@
-# doutora-da-beleza
+# Doutora da Beleza — Gestão Clínica & Autoagendamento
+
+Sistema completo, leve e sem dependências externas para gestão de clínicas e profissionais de estética.
+
+## Estrutura do Repositório
+
+- **[`site-institucional/`](file:///mnt/c/Users/thepa/Documents/ChatGPT/doutorabeleza/site-institucional/)**: Site institucional e vitrine pública de alta conversão (Astro 5 + Tailwind CSS, marquee infinito de credenciais, catálogo de procedimentos com modal/bottom sheet e avaliação de pacientes).
+- **[`painel-clinica/`](file:///mnt/c/Users/thepa/Documents/ChatGPT/doutorabeleza/painel-clinica/)**: Aplicação web principal (Backend em Python 3 nativo e Frontend em Vanilla JS com ES Modules).
+- **[`materials/`](file:///mnt/c/Users/thepa/Documents/ChatGPT/doutorabeleza/materials/)**: Identidade visual, logotipos e referências de design.
+- **[`AGENTS.md`](file:///mnt/c/Users/thepa/Documents/ChatGPT/doutorabeleza/AGENTS.md)**: Regras globais de conduta e engenharia de contexto para agentes de IA.
+
+## Documentação Técnica Rápida
+
+- **[site-institucional/README.md](file:///mnt/c/Users/thepa/Documents/ChatGPT/doutorabeleza/site-institucional/README.md)**: Guia do site institucional em Astro, arquitetura e build.
+- **[painel-clinica/README.md](file:///mnt/c/Users/thepa/Documents/ChatGPT/doutorabeleza/painel-clinica/README.md)**: Guia completo do painel, arquitetura e execução.
+- **[painel-clinica/docs/SCHEMA.md](file:///mnt/c/Users/thepa/Documents/ChatGPT/doutorabeleza/painel-clinica/docs/SCHEMA.md)**: Mapeamento do banco de dados SQLite (`clinica.sqlite3`).
+- **[painel-clinica/docs/API.md](file:///mnt/c/Users/thepa/Documents/ChatGPT/doutorabeleza/painel-clinica/docs/API.md)**: Catálogo de rotas e contratos da API HTTP/JSON.
+
+## Módulos do Sistema
+
+1. **Gestão Clínica & Agenda**: Visão mensal, semanal e diária com controle de conflitos, bloqueios, pausas e recebimentos.
+2. **Autoagendamento Público & WhatsApp**: Rota `/agendar` mobile-first, multi-procedimentos, horários em tempo real, coleta opcional de aniversário e integração direta com WhatsApp.
+3. **Financeiro & Despesas**: Fluxo de caixa com métodos de pagamento (Pix, Cartão de Crédito/Débito, Dinheiro), despesas operacionais e Lucro Líquido Real.
+4. **Pacotes de Sessões**: Modelos de pacotes, venda a clientes e controle de sessões consumidas/restantes com abatimento automático.
+5. **CRM & Relacionamento**: Régua de retorno preventivo por procedimento e alertas de aniversariantes do mês com mensagens personalizadas.
+6. **Configurações & Destaques**: Horários customizados por dia da semana, perfil da clínica com mapas e redes, banner de avisos, dados PIX e editor de mensagens do WhatsApp.
+7. **Depoimentos & Moderação**: Coleta pública de avaliações exclusivamente via `/avaliar` do site institucional (porta 4321 no desenvolvimento) e tela exclusiva de moderação no dashboard da clínica para aprovar, ocultar ou excluir relatos exibidos no site institucional. No painel (porta 8080), `/avaliar` e `/avaliar.html` retornam 404; o HTML antigo permanece no repositório sem acesso público. A API pública de depoimentos continua disponível.
+
+## Como Executar
+
+### Painel da Clínica & API (Sem Dependências Externas)
+O painel **não exige `npm` nem `pip`**. Requer apenas Python 3 instalado:
+
+```bash
+cd painel-clinica
+python3 server.py
+```
+Acesse no navegador: `http://127.0.0.1:8080` (Painel) ou `http://127.0.0.1:8080/agendar` (Autoagendamento).
+
+O intervalo reservado inclui o início e o término do atendimento. Um procedimento de 60 minutos às 09:00 mantém os horários até 10:00 inclusive reservados, exibidos em cinza e riscados no autoagendamento; o próximo início na grade pública é 10:15.
+
+### Site Institucional (Astro 5)
+Requer Node.js 18+ (Node 22 recomendado):
+
+```bash
+cd site-institucional
+npm install # se for primeira execução
+npm run dev # servidor de desenvolvimento em http://localhost:4321
+```
+
+## Como Testar & Validar
+
+### 1. Testes do Painel da Clínica
+A suíte de testes de integração roda com banco de dados temporário isolado:
+
+```bash
+cd painel-clinica
+python3 -m unittest -v test_server.py
+```
+
+### 2. Validação do Build do Site Institucional
+Para verificar integridade estática e compilação do Astro:
+
+```bash
+cd site-institucional
+export PATH="$HOME/.nvm/versions/node/v22.23.3/bin:$PATH"
+npm run build
+```
+
+
+## Rodapé institucional
+
+O footer organiza marca e mensagem institucional, contato com ícones e localização em três colunas no desktop e blocos empilhados no celular. Telefone, Instagram e endereço são sincronizados com a API pública, preservando fallbacks. Mantém copyright, avaliação e acesso administrativo.
+
+## Galeria dos procedimentos
+
+Os cards do catálogo usam imagem quadrada no mobile e proporção 6:5 no desktop. Tocar ou clicar na foto ou em “Visualizar procedimento” abre uma modal (também para procedimentos sem fotos) com descrição completa, investimento (incluindo promoção) e autoagendamento com `procs=ID`. Cards com várias fotos alternam suavemente a cada 4,5 segundos no mobile, somente enquanto visíveis; respeitam movimento reduzido, sem controles sobre as imagens. A galeria permite setas centralizadas, teclado e deslizar no celular. As fotos preenchem toda a área com recorte central conforme a proporção; o botão de agendar fica na modal. Fotos vêm da API existente, sem alteração no painel.
+
+As fotos do catálogo público usam `/api/public/procedure-photos/<id>` e ficam disponíveis sem login somente enquanto o procedimento estiver ativo e não excluído. A rota administrativa permanece protegida.
+
+## Depoimentos com fotos de antes e depois
+
+A página `/avaliar` oferece dois seletores opcionais (antes/depois), até 6 fotos no total de 5 MB cada, remoção e prévia do mesmo card do site. Imagens são redimensionadas a até 1600 px e convertidas para JPG no navegador, removendo metadados do arquivo original. A autorização de publicação é desmarcada por padrão e exigida somente com fotos. O envio só mostra sucesso após resposta positiva da API.
+
+O carrossel mobile e a grade desktop mantêm cards compactos: texto em até 3 linhas e até 3 miniaturas 1:1, intercalando antes/depois quando disponíveis; a terceira indica +N quando há mais imagens. O card abre depoimento completo e todas as fotos por etapa, sem recorte. Texto e imagens aguardam aprovação conjunta no painel, que permite inspecionar todas as fotos. Fotos pendentes ou ocultadas não são acessíveis pela rota pública. Depoimentos antigos e sem fotos continuam compatíveis.
+## Atualização de gestão do painel
+
+O painel possui configurações em seção própria, resumo com gráficos e métricas por período, link de autoagendamento com ação de copiar, valores com máscara de reais, múltiplas pausas por dia, endereço estruturado compatível com as páginas públicas e validação de PIX por tipo. Atendimentos separam visualização e edição, mantêm cliente fixa, oferecem conclusão e reagendamento confirmado apenas ao salvar. Detalhes em `painel-clinica/README.md` e `painel-clinica/docs/API.md`.
+
+## Componentes e contexto de interface
+
+O painel usa componentes responsivos nativos em `painel-clinica/js/ui.js` e `painel-clinica/css/components.css`. O contrato de formulários, filtros, ações, grades e tabelas e a verificação por tamanho estão em `painel-clinica/docs/UI.md`. O site institucional mantém Astro/Tailwind e avaliação exclusiva em `/avaliar`; a prévia e a vitrine reutilizam `site-institucional/public/js/testimonial-card.js` e `public/css/testimonial.css`. Os READMEs e AGENTS de cada módulo documentam os consumidores e a integração com a API.

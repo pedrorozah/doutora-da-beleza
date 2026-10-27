@@ -1,0 +1,253 @@
+/* Contrato comum do painel. Carregado após o tema; não usado no autoagendamento.
+   Regras específicas de calendários e cards mobile permanecem em style.css. */
+.panel-ui {
+  --component-gap: 16px;
+  --field-min: 220px;
+}
+
+.panel-ui .layout { grid-template-columns: 260px minmax(0, 1fr); }
+.panel-ui :is(.main, #content, #editor-content, .card, .stat, .fields, .grid-two,
+  .toolbar, .heading, .section-title-row, .dialog-heading, .period-selectors,
+  .table-wrap, .form-field) { min-width: 0; }
+.panel-ui :is(#content, #editor-content) { container-type: inline-size; }
+.panel-ui :is(.card, .stat, .fields, .grid-two) > * { min-width: 0; }
+.panel-ui :is(.card, .stat, .heading, .dialog-heading, .error, .help) {
+  overflow-wrap: anywhere;
+}
+
+/* Duas colunas quando houver espaço; full continua ocupando a linha inteira. */
+.panel-ui .fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--component-gap);
+}
+.panel-ui .fields .full { grid-column: 1 / -1; }
+.panel-ui .fields label { min-width: 0; }
+.panel-ui :is(input, select, textarea) { min-width: 0; max-width: 100%; }
+.panel-ui :is(input, select, textarea):not([type="checkbox"]):not([type="radio"]) {
+  width: 100%;
+}
+.panel-ui textarea { resize: vertical; }
+.panel-ui :is(.grid-two, .stats, .stats.finance-stats) {
+  display: grid;
+  gap: var(--component-gap);
+}
+.panel-ui .grid-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.panel-ui :is(.stats, .stats.finance-stats) {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+}
+
+/* Filtros e ações não dependem de uma largura fixa de tela. */
+.panel-ui :is(.toolbar, .actions, .table-actions, .section-title-row,
+  .dialog-heading, .procedures-summary-bar, .block-card) {
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.panel-ui .toolbar > * { min-width: 0; max-width: 100%; }
+.panel-ui .toolbar .search-box { flex: 1 1 240px; }
+.panel-ui .period-selectors {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  flex: 1 1 280px;
+}
+.panel-ui .actions { flex-direction: row; }
+.panel-ui .actions > .btn { flex: 0 1 auto; }
+.panel-ui .btn { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+.panel-ui .btn-dark { background: #191919; color: #fff; border-color: #191919; }
+.panel-ui .btn-dark:hover { background: #303030; border-color: #303030; }
+.panel-ui .appointment-readonly :is(input, select, textarea):disabled { background: #ece9e5; color: #655f58; border-color: #d5d0c9; opacity: 1; cursor: default; }
+.panel-ui .appointment-readonly .proc-select-card { background: #ece9e5; color: #655f58; border-color: #d5d0c9; box-shadow: none; cursor: default; }
+.panel-ui .table-actions { white-space: normal; justify-content: flex-start; align-items: center; }
+.panel-ui .mobile-header-actions { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+.panel-ui .header-icon-link { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 40px; padding: 7px; border: 0; background: transparent; color: var(--ink); box-shadow: none; }
+.panel-ui .header-icon-link:hover { background: transparent; color: var(--gold-hover); box-shadow: none; }
+.panel-ui .header-icon-link:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.panel-ui .public-navigation .nav-item { text-decoration: none; display: flex; align-items: center; gap: 10px; }
+.panel-ui .appointment-client-actions { margin-top: 10px; }
+.panel-ui .appointment-client-actions .btn { width: 100%; }
+.panel-ui .client-name-contact { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.panel-ui .client-mobile-contact { display: none; }
+.panel-ui .contact-line { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.panel-ui .client-whatsapp-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  min-height: 36px;
+  padding: 6px;
+  color: #168a45;
+}
+.panel-ui .schedule-editor-heading { margin-top: 24px; }
+.panel-ui .day-toggle-card { position: relative; }
+.panel-ui .day-toggle-input {
+  display: block;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.panel-ui .day-toggle-card:focus-within { outline: 2px solid var(--gold); outline-offset: 3px; }
+.panel-ui .schedule-breaks { display: grid; gap: 12px; margin-block: 16px; }
+.panel-ui .schedule-breaks .day-break-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.panel-ui .schedule-breaks .day-break-row > button { grid-column: 2; justify-self: end; }
+.panel-ui .schedule-break-days { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.panel-ui .schedule-day-chip { border: 1px solid var(--gold); background: var(--bg-subtle); color: var(--ink); border-radius: 20px; padding: 7px 12px; font-size: 12px; cursor: pointer; }
+.panel-ui .schedule-pause-add-day { width: 32px; height: 32px; flex: 0 0 32px; display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 1px solid #191919; border-radius: 50%; background: #191919; color: #fff; font-size: 22px; line-height: 1; cursor: pointer; }
+.panel-ui .schedule-pause-add-day:hover { background: #303030; }
+.panel-ui .schedule-pause-add-day:disabled { opacity: .45; cursor: default; }
+.panel-ui .table-wrap.payment-method-summary:not(.responsive-table) table { min-width: 0; width: 100%; table-layout: fixed; }
+.panel-ui .payment-method-summary :is(th, td) { padding: 10px 8px; white-space: normal; overflow-wrap: anywhere; }
+
+/* Recebido em destaque; taxa e líquido separados para leitura em todas as telas. */
+.panel-ui .col-payment-amount > small {
+  display: block;
+  margin-top: 4px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.panel-ui .schedule-summary { margin-top: 20px; }
+.panel-ui .dialog-heading h2 { flex: 1 1 180px; }
+.panel-ui .dialog-heading .btn-close { flex: 0 0 auto; }
+
+/* Rolagem fica na tabela; a página não cresce para acomodar suas colunas. */
+.panel-ui .table-wrap { max-width: 100%; overflow-x: auto; }
+.panel-ui .table-wrap:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.panel-ui .table-wrap:not(.responsive-table) table { min-width: 480px; }
+.panel-ui dialog {
+  width: min(650px, calc(100vw - 24px));
+  max-width: calc(100vw - 24px);
+  max-height: calc(100dvh - 24px);
+  padding: clamp(16px, 4vw, 32px);
+}
+.panel-ui .pie-chart { max-width: 100%; }
+.panel-ui .pie-legend { min-width: 0; }
+
+@container (max-width: 680px) {
+  .panel-ui .grid-two { grid-template-columns: minmax(0, 1fr); }
+}
+@container (max-width: 480px) {
+  .panel-ui .fields { grid-template-columns: minmax(0, 1fr); }
+  .panel-ui .actions > .btn { flex: 1 1 160px; }
+}
+@container (max-width: 340px) {
+  .panel-ui .period-selectors { grid-template-columns: minmax(0, 1fr); }
+}
+@media (min-width: 769px) and (max-width: 1100px) {
+  .panel-ui .layout { grid-template-columns: 220px minmax(0, 1fr); }
+}
+/* Fallback e ergonomia mobile, inclusive em navegadores sem container queries. */
+@media (max-width: 768px) {
+  .panel-ui .mobile-header-brand { min-width: 0; gap: 6px; }
+  .panel-ui .mobile-header-text { min-width: 0; }
+  .panel-ui .mobile-header-text strong { font-size: clamp(12px, 3.6vw, 15.5px); }
+  .panel-ui .mobile-header { gap: 6px; padding-inline: 10px; }
+  .panel-ui .table-wrap.responsive-table .appointment-card-row .table-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .panel-ui .appointment-card-row .table-actions > .btn { width: 100%; min-width: 0; }
+  .panel-ui .appointment-card-row .table-actions > .btn:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .panel-ui .client-desktop-contact { display: none; }
+  .panel-ui .client-card-row .mobile-card-header { min-height: 0; }
+  .panel-ui .client-card-row .client-name-contact { max-width: calc(100% - 105px); }
+  .panel-ui .table-wrap.responsive-table .client-card-row .table-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .panel-ui .client-card-row .table-actions > .btn { width: 100%; min-width: 0; min-height: 40px; }
+  .panel-ui .client-card-row .table-actions > .btn:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .panel-ui .grid-two { grid-template-columns: minmax(0, 1fr); }
+  .panel-ui :is(.toolbar .search-box, .toolbar .period-selectors) { flex-basis: auto; }
+}
+@media (max-width: 540px) {
+  .panel-ui .fields { grid-template-columns: minmax(0, 1fr); }
+  .panel-ui .actions > .btn { flex: 1 1 160px; }
+  .panel-ui .schedule-breaks .day-break-row { grid-template-columns: minmax(0, 1fr); }
+  .panel-ui .schedule-breaks .day-break-row > button { grid-column: 1; justify-self: stretch; }
+}
+
+/* Popover na camada superior evita corte pela região com rolagem. */
+.panel-ui .desktop-action-menu { display: none; }
+.panel-ui .actions-heading { text-align: left; }
+@media (min-width: 769px) {
+  .panel-ui .mobile-menu-action { display: none; }
+  .panel-ui .desktop-action-menu { display: block; }
+}
+  .panel-ui .desktop-action-menu > summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; min-width: 36px; min-height: 36px; }
+  .panel-ui .desktop-action-menu > summary::-webkit-details-marker { display: none; }
+  .panel-ui .desktop-action-menu > summary:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .panel-ui .desktop-action-options {
+    position: fixed; inset: auto; left: var(--menu-left, 0px); top: var(--menu-top, 0px);
+    margin: 0; width: 176px; max-width: calc(100vw - 16px); max-height: calc(100dvh - 16px);
+    overflow-y: auto; padding: 10px; border: 1px solid var(--line); border-radius: 12px;
+    background: var(--bg-card); color: var(--ink); box-shadow: 0 8px 24px #30251a26;
+  }
+  .panel-ui .desktop-action-options:popover-open { display: grid; gap: 8px; animation: action-menu-enter 160ms ease-out; }
+  .panel-ui .desktop-action-options .btn { width: 100%; }
+
+@keyframes action-menu-enter {
+  from { opacity: 0; translate: 0 -6px; }
+  to { opacity: 1; translate: 0 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .panel-ui .desktop-action-options:popover-open { animation: none; }
+}
+
+@media (max-width: 768px) {
+  .panel-ui .client-card-row .table-actions > .client-whatsapp-icon { grid-column: 1 / -1; }
+  .panel-ui .appointment-card-row .table-actions:has(> .desktop-action-menu) > [data-action="complete-appointment"] { grid-column: auto; }
+  .panel-ui .appointment-card-row .table-actions:has(> .desktop-action-menu):has(> .btn-whatsapp) > [data-action="complete-appointment"] { grid-column: 1 / -1; }
+}
+
+.panel-ui .testimonial-admin-header { flex-wrap: wrap; }
+.panel-ui .testimonial-admin-header > div:last-child { flex-shrink: 0; }
+.panel-ui .testimonial-admin-header .badge { white-space: nowrap; }
+
+@media (max-width: 768px) {
+  .panel-ui .client-card-row .table-actions:has(> .desktop-action-menu) > [data-action='client-history'] { grid-column: auto; }
+}
+
+/* Alinhamento e ordem solicitados apenas para as ações desktop. */
+@media (min-width: 769px) {
+  .panel-ui .table-actions.actions-desktop-end { justify-content: flex-end; flex-wrap: nowrap; }
+  .panel-ui .actions-desktop-end > :is(.btn, .desktop-action-menu) { flex-shrink: 0; }
+  .panel-ui .actions-desktop-end > .desktop-action-menu { order: 3; }
+  .panel-ui .appointment-desktop-actions > [data-action="complete-appointment"],
+  .panel-ui .readonly-desktop-actions > [data-action="view-appointment"] { order: -2; }
+  .panel-ui .appointment-desktop-actions > .btn-whatsapp { order: -1; }
+}
+
+/* Ações compactas compartilhadas por Agenda, Atendimentos e Clientes. */
+.panel-ui .action-menu-all-sizes { display: block; }
+.panel-ui .completion-procedures { padding-left: 24px; overflow-wrap: anywhere; }
+.panel-ui .completion-selector { min-width: 0; margin: 0; padding: 0; border: 0; }
+.panel-ui .completion-selector legend { margin-bottom: 12px; font-weight: 700; }
+.panel-ui .completion-selector .proc-select-card { position: relative; }
+.panel-ui .completion-selector .proc-check-input { display: block; position: absolute; width: 1px; height: 1px; opacity: 0; }
+.panel-ui .completion-selector .proc-select-card:focus-within { outline: 2px solid var(--gold); outline-offset: 2px; }
+.panel-ui .completion-total { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px; margin-top: 16px; background: var(--bg-subtle); border-radius: 8px; }
+.panel-ui .table-actions:has(> .action-menu-all-sizes) > .mobile-menu-action,
+.panel-ui .calendar-event-actions > .mobile-menu-action { display: none; }
+.panel-ui .calendar-event-actions { display: flex; align-items: flex-start; gap: 4px; margin-top: 5px; }
+.panel-ui .calendar-event-actions > .calendar-event { flex: 1; min-width: 0; margin-top: 0; overflow-wrap: anywhere; }
+.panel-ui .calendar-event-actions > .desktop-action-menu { flex: 0 0 auto; }
+@media (max-width: 768px) {
+  .panel-ui .table-wrap.responsive-table :is(.client-card-row, .appointment-card-row) .table-actions:has(> .action-menu-all-sizes) {
+    display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap;
+  }
+  .panel-ui .table-actions:has(> .action-menu-all-sizes) > .btn { width: auto; min-height: 40px; }
+  .panel-ui .action-menu-all-sizes > summary { min-width: 40px; min-height: 40px; }
+  .panel-ui .table-actions > .action-menu-all-sizes { order: 3; }
+  .panel-ui .appointment-desktop-actions:has(> .action-menu-all-sizes) > [data-action="complete-appointment"] { order: -2; }
+  .panel-ui .appointment-desktop-actions:has(> .action-menu-all-sizes) > .btn-whatsapp { order: -1; }
+  .panel-ui .appointment-card-row:has(.appointment-desktop-actions > .action-menu-all-sizes) { position: relative; }
+  .panel-ui .appointment-card-row:has(.appointment-desktop-actions > .action-menu-all-sizes) .col-datetime > :is(.appointment-date, .time-range) {
+    display: block; max-width: calc(100% - 48px);
+  }
+  .panel-ui .appointment-card-row .appointment-desktop-actions > .action-menu-all-sizes {
+    position: absolute; top: 14px; right: 16px;
+  }
+  .panel-ui .table-wrap.responsive-table .appointment-card-row .appointment-desktop-actions:has(> .action-menu-all-sizes) {
+    justify-content: flex-start;
+  }
+  .panel-ui .appointment-card-row .appointment-desktop-actions:has(> .action-menu-all-sizes) > :is(.btn-whatsapp, [data-action="complete-appointment"]) {
+    flex: 1 1 0; min-width: 0; align-self: stretch;
+  }
+}
+
+.panel-ui #completion-installments-label[hidden] { display: none; }

@@ -1,0 +1,1441 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agendamento Online · Doutora da Beleza</title>
+  <link rel="stylesheet" href="/style.css">
+  <style>
+    body {
+      background: var(--bg-main, #faf7f2);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 14px 40px;
+    }
+    .booking-container {
+      width: 100%;
+      max-width: 640px;
+      margin: 0 auto;
+    }
+    .booking-header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .booking-logo {
+      max-height: 70px;
+      margin-bottom: 12px;
+      display: inline-block;
+    }
+    .booking-step-card {
+      background: #ffffff;
+      border: 1px solid var(--line, #e6dcce);
+      border-radius: 14px;
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 20px rgba(59, 47, 47, 0.05);
+    }
+    .step-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--ink, #3b2f2f);
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--line, #e6dcce);
+      padding-bottom: 10px;
+    }
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--gold, #c59b27);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: bold;
+    }
+    .public-proc-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .public-proc-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px;
+      border: 1.5px solid var(--line, #e6dcce);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      background: #fff;
+    }
+    .public-proc-card:hover {
+      border-color: var(--gold, #c59b27);
+      background: var(--gold-light, #f9f2de);
+    }
+    .public-proc-card.selected {
+      border-color: var(--gold, #c59b27);
+      background: var(--gold-light, #f9f2de);
+      box-shadow: 0 0 0 1px var(--gold, #c59b27);
+    }
+    .public-proc-thumb {
+      width: 56px;
+      height: 56px;
+      border-radius: 8px;
+      object-fit: cover;
+      background: var(--line, #e6dcce);
+      flex-shrink: 0;
+    }
+    .public-proc-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .public-proc-info strong {
+      display: block;
+      font-size: 1rem;
+      color: var(--ink, #3b2f2f);
+      margin-bottom: 3px;
+    }
+    .public-proc-info p {
+      margin: 0;
+      font-size: 0.85rem;
+      color: var(--muted, #85746c);
+    }
+    .public-proc-price-time {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--gold, #c59b27);
+      margin-top: 4px;
+    }
+    .slots-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(85px, 1fr));
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .slot-btn {
+      padding: 10px 4px;
+      font-size: 14px;
+      font-weight: 600;
+      border: 1.5px solid var(--line, #e6dcce);
+      background: #fff;
+      border-radius: 8px;
+      color: var(--ink, #3b2f2f);
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+    .slot-btn:hover {
+      border-color: var(--gold, #c59b27);
+      color: var(--gold, #c59b27);
+    }
+    .slot-btn:disabled {
+      color: #888;
+      background: #eee;
+      border-color: #d2d2d2;
+      cursor: not-allowed;
+      text-decoration: line-through;
+      opacity: 1;
+    }
+    .slot-btn:disabled:hover {
+      color: #888;
+      border-color: #d2d2d2;
+    }
+    .slot-btn.selected {
+      background: var(--gold, #c59b27);
+      color: #fff;
+      border-color: var(--gold, #c59b27);
+      box-shadow: 0 2px 8px rgba(197, 155, 39, 0.35);
+    }
+    .summary-box {
+      background: var(--bg-subtle, #f8f3ec);
+      border-radius: 10px;
+      padding: 16px;
+      margin-top: 16px;
+      font-size: 0.95rem;
+    }
+    .summary-line {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+    .summary-line.total {
+      border-top: 1px dashed var(--line-strong, #d5c5b2);
+      padding-top: 8px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--ink, #3b2f2f);
+    }
+    .booking-success {
+      text-align: center;
+      padding: 30px 15px;
+    }
+    .success-icon {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: var(--success-bg, #edf7ef);
+      color: var(--success, #3c734b);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      margin-bottom: 16px;
+    }
+    .whatsapp-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #25d366;
+      color: #ffffff;
+      padding: 12px 24px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-weight: 700;
+      margin-top: 18px;
+      box-shadow: 0 4px 12px rgba(37, 211, 102, 0.25);
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 14px 10px 30px;
+      }
+      .booking-header {
+        margin-bottom: 18px;
+      }
+      .booking-logo {
+        max-height: 55px;
+      }
+      .booking-header h1 {
+        font-size: 21px !important;
+        line-height: 1.25;
+      }
+      .booking-header p {
+        font-size: 13px;
+      }
+      .booking-step-card {
+        padding: 16px 12px;
+        border-radius: 12px;
+        margin-bottom: 14px;
+      }
+      .step-title {
+        font-size: 1rem;
+        margin-bottom: 12px;
+        padding-bottom: 8px;
+        gap: 8px;
+      }
+      .step-badge {
+        width: 24px;
+        height: 24px;
+        font-size: 12px;
+      }
+      .public-proc-card {
+        padding: 10px 10px;
+        gap: 10px;
+      }
+      .public-proc-thumb {
+        width: 48px;
+        height: 48px;
+      }
+      .public-proc-info strong {
+        font-size: 0.95rem;
+      }
+      .public-proc-info p {
+        font-size: 0.8rem;
+      }
+      .public-proc-price-time {
+        font-size: 0.85rem;
+      }
+      .slots-grid {
+        grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
+        gap: 6px;
+      }
+      .slot-btn {
+        padding: 8px 4px;
+        font-size: 13px;
+      }
+      .summary-box {
+        padding: 12px 10px;
+        font-size: 0.9rem;
+      }
+      .summary-line {
+        flex-wrap: wrap;
+        gap: 4px;
+      }
+      .summary-line strong,
+      .summary-line span:last-child {
+        text-align: right;
+        max-width: 65%;
+        word-break: break-word;
+      }
+      input, select, textarea {
+        font-size: 16px !important;
+      }
+      #btn-submit-booking {
+        min-height: 48px;
+        font-size: 15px !important;
+      }
+      .whatsapp-btn {
+        width: 100%;
+        box-sizing: border-box;
+        justify-content: center;
+        padding: 12px 16px;
+        font-size: 15px;
+      }
+    }
+
+    @media (max-width: 380px) {
+      .public-proc-card {
+        flex-wrap: wrap;
+      }
+      .public-proc-thumb {
+        width: 42px;
+        height: 42px;
+      }
+      .slots-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .public-proc-card.featured-card {
+      border-color: var(--gold-border, #e0c885);
+      background: #fdfaf3;
+    }
+    .banner-box {
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 1.5;
+    }
+    .banner-box.type-info {
+      background: #ebf5fb;
+      border: 1px solid #aed6f1;
+      color: #1b4f72;
+    }
+    .banner-box.type-alerta {
+      background: #fef9e7;
+      border: 1px solid #f9e79f;
+      color: #7d6608;
+    }
+    .banner-box.type-promocao {
+      background: var(--gold-light, #f9f2de);
+      border: 1px solid var(--gold-border, #e0c885);
+      color: #5d4037;
+    }
+
+    /* Rodapé Público Moderno e Luxo */
+    .public-footer {
+      width: 100%;
+      margin-top: 40px;
+    }
+    .footer-card {
+      background: #ffffff;
+      border: 1px solid var(--line, #e6dcce);
+      border-radius: 18px;
+      padding: 28px 24px;
+      box-shadow: 0 10px 30px rgba(59, 47, 47, 0.05);
+      position: relative;
+      overflow: hidden;
+    }
+    .footer-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: var(--gold-gradient, linear-gradient(135deg, #d4af37 0%, #b8860b 100%));
+    }
+    .footer-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 20px;
+      background: var(--gold-light, #f9f2de);
+      border: 1px solid var(--gold-border, #e0c885);
+      color: #7d5e18;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-bottom: 10px;
+    }
+    .footer-header {
+      text-align: center;
+      margin-bottom: 24px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--line, #e6dcce);
+    }
+    .footer-heading {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--ink, #3b2f2f);
+      margin: 0 0 6px 0;
+      letter-spacing: -0.2px;
+    }
+    .footer-subtitle {
+      font-size: 0.9rem;
+      margin: 0 auto;
+      max-width: 480px;
+      line-height: 1.45;
+      color: var(--muted, #85746c);
+    }
+
+    /* Grid de Contato & Redes */
+    .footer-contact-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 600px) {
+      .footer-contact-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .public-footer a {
+      text-decoration: none;
+    }
+    .footer-contact-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 16px;
+      background: #faf7f2;
+      border: 1.5px solid var(--line, #e6dcce);
+      border-radius: 12px;
+      text-decoration: none !important;
+      color: var(--ink, #3b2f2f) !important;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      position: relative;
+    }
+    .footer-contact-item:hover {
+      background: #ffffff;
+      border-color: var(--gold, #c59b27);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(197, 155, 39, 0.12);
+    }
+    .footer-contact-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background: #ffffff;
+      border: 1px solid var(--line, #e6dcce);
+      box-shadow: 0 2px 8px rgba(59, 47, 47, 0.04);
+      transition: transform 0.2s ease;
+    }
+    .footer-contact-item:hover .footer-contact-icon {
+      transform: scale(1.06);
+    }
+    .footer-contact-icon.phone-icon {
+      background: #edf7ef;
+      border-color: #c3e6cb;
+      color: #27ae60;
+    }
+    .footer-contact-icon.insta-icon {
+      background: linear-gradient(135deg, #fdf2f8 0%, #fff1f2 100%);
+      border-color: #fbcfe8;
+      color: #db2777;
+    }
+    .footer-contact-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .footer-contact-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 2px;
+    }
+    .footer-contact-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--muted, #85746c);
+    }
+    .footer-status-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10px;
+      font-weight: 600;
+      color: #27ae60;
+    }
+    .footer-status-dot::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #27ae60;
+      box-shadow: 0 0 0 2px rgba(39, 174, 96, 0.2);
+    }
+    .footer-val-primary {
+      display: block;
+      color: var(--ink, #3b2f2f);
+      font-size: 1rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .footer-item-arrow {
+      color: var(--line-strong, #d5c5b2);
+      transition: transform 0.2s ease, color 0.2s ease;
+    }
+    .footer-contact-item:hover .footer-item-arrow {
+      color: var(--gold, #c59b27);
+      transform: translateX(3px);
+    }
+
+    /* Card de Endereço Moderno */
+    .footer-address-card {
+      background: #faf7f2;
+      border: 1.5px solid var(--line, #e6dcce);
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin-bottom: 20px;
+    }
+    .footer-address-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .footer-address-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background: var(--gold-light, #f9f2de);
+      border: 1px solid var(--gold-border, #e0c885);
+      color: var(--gold, #c59b27);
+    }
+    .footer-address-text {
+      color: var(--ink, #3b2f2f);
+      font-size: 0.95rem;
+      font-weight: 600;
+      line-height: 1.45;
+      margin: 2px 0 0 0;
+    }
+    .footer-address-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .btn-pill-gold {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 18px;
+      border-radius: 20px;
+      background: var(--gold-gradient, linear-gradient(135deg, #d4af37 0%, #b8860b 100%)) !important;
+      color: #ffffff !important;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none !important;
+      box-shadow: 0 3px 10px rgba(197, 155, 39, 0.25);
+      transition: all 0.2s ease;
+      border: none;
+      cursor: pointer;
+    }
+    .btn-pill-gold:hover {
+      background: var(--gold-hover, #b3891f) !important;
+      box-shadow: 0 5px 14px rgba(197, 155, 39, 0.35);
+      transform: translateY(-1px);
+    }
+    .btn-pill-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 18px;
+      border-radius: 20px;
+      background: #ffffff !important;
+      border: 1.5px solid var(--line, #e6dcce) !important;
+      color: var(--ink, #3b2f2f) !important;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none !important;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+    .btn-pill-secondary:hover {
+      border-color: var(--gold, #c59b27) !important;
+      color: var(--gold, #c59b27) !important;
+      background: #fdfaf3 !important;
+      transform: translateY(-1px);
+    }
+
+    /* Container e Frame do Mapa */
+    .footer-map-container {
+      border: 1.5px solid var(--line, #e6dcce);
+      border-radius: 14px;
+      overflow: hidden;
+      background: #ffffff;
+      box-shadow: 0 4px 16px rgba(59, 47, 47, 0.04);
+      margin-bottom: 20px;
+    }
+    .footer-map-header {
+      padding: 10px 16px;
+      background: #faf7f2;
+      border-bottom: 1px solid var(--line, #e6dcce);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12px;
+    }
+    .footer-map-title {
+      font-weight: 700;
+      color: var(--ink, #3b2f2f);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .footer-map-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      color: var(--muted, #85746c);
+      background: #ffffff;
+      padding: 2px 8px;
+      border-radius: 12px;
+      border: 1px solid var(--line, #e6dcce);
+    }
+    .footer-map-wrapper {
+      position: relative;
+      width: 100%;
+      height: 270px;
+      background: #f4eee6;
+    }
+    @media (max-width: 600px) {
+      .footer-map-wrapper {
+        height: 220px;
+      }
+    }
+    .footer-map-skeleton {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, #f4eee6 0%, #ebe2d5 50%, #f4eee6 100%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      color: var(--muted, #85746c);
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 2;
+      transition: opacity 0.3s ease;
+    }
+    @keyframes shimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    .skeleton-spinner {
+      width: 28px;
+      height: 28px;
+      border: 3px solid rgba(197, 155, 39, 0.2);
+      border-top-color: var(--gold, #c59b27);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    .footer-map-tags {
+      display: flex;
+      gap: 8px;
+      padding: 10px 14px;
+      background: #faf7f2;
+      border-top: 1px solid var(--line, #e6dcce);
+      overflow-x: auto;
+      font-size: 12px;
+      color: var(--ink-soft, #594943);
+      scrollbar-width: none;
+    }
+    .footer-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #ffffff;
+      padding: 4px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--line, #e6dcce);
+      white-space: nowrap;
+      font-weight: 500;
+    }
+    .footer-map-error {
+      padding: 18px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted, #85746c);
+      background: #faf7f2;
+    }
+    .footer-link-gold {
+      color: var(--gold, #c59b27);
+      font-weight: 600;
+      text-decoration: underline;
+      display: inline-block;
+      margin-top: 4px;
+    }
+
+    /* Rodapé Inferior / Assinatura */
+    .footer-bottom-bar {
+      border-top: 1px solid var(--line, #e6dcce);
+      padding-top: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted, #85746c);
+    }
+    .footer-trust-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 600;
+      color: #27ae60;
+    }
+  </style>
+</head>
+<body>
+  <div class="booking-container">
+    <header class="booking-header">
+      <img src="/logo.png" alt="Doutora da Beleza" class="booking-logo" onerror="this.src='/monograma-logo.png'; this.onerror=null;">
+      <h1 id="public-clinic-name" style="font-size: 26px; margin-bottom: 4px;">Doutora da Beleza</h1>
+      <p id="public-clinic-tagline" class="muted" style="margin-top: 0;">Escolha seus tratamentos estéticos e selecione o melhor horário.</p>
+    </header>
+
+    <!-- Banner de Aviso Público -->
+    <div id="public-banner-container" hidden></div>
+
+    <div id="booking-flow">
+      <!-- Etapa 1: Procedimentos -->
+      <section class="booking-step-card" id="step-procedures">
+        <div class="step-title">
+          <span class="step-badge">1</span>
+          <span>Selecione seus Tratamentos Estéticos</span>
+        </div>
+        <div id="procedures-container" class="public-proc-list">
+          <p class="muted">Carregando serviços disponíveis...</p>
+        </div>
+      </section>
+
+      <!-- Etapa 2: Data e Horário -->
+      <section class="booking-step-card" id="step-datetime">
+        <div class="step-title">
+          <span class="step-badge">2</span>
+          <span>Escolha a Data e Horário</span>
+        </div>
+        <div class="fields" style="display: grid; gap: 12px;">
+          <label>Data desejada
+            <input type="date" id="booking-date" class="date-picker-styled" min="" style="width: 100%; padding: 10px; font-size: 15px; border: 1.5px solid var(--line); border-radius: 8px;">
+          </label>
+        </div>
+        <div id="slots-container" style="margin-top: 14px;">
+          <p class="muted">Selecione ao menos um procedimento acima para ver os horários disponíveis.</p>
+        </div>
+      </section>
+
+      <!-- Etapa 3: Identificação e Confirmação -->
+      <section class="booking-step-card" id="step-client">
+        <div class="step-title">
+          <span class="step-badge">3</span>
+          <span>Seus Dados para Contato</span>
+        </div>
+        <form id="public-booking-form">
+          <div class="fields" style="display: grid; gap: 14px;">
+            <label>Seu Nome Completo
+              <input type="text" name="name" required maxlength="100" placeholder="Ex: Patrícia Alves" style="width: 100%; padding: 10px; font-size: 15px; border: 1.5px solid var(--line); border-radius: 8px;">
+            </label>
+            <label>Seu WhatsApp / Telefone
+              <input type="tel" name="phone" id="public-phone" required maxlength="15" inputmode="numeric" autocomplete="tel" placeholder="(11) 98765-4321" aria-describedby="public-phone-help" style="width: 100%; padding: 10px; font-size: 15px; border: 1.5px solid var(--line); border-radius: 8px;">
+              <small id="public-phone-help" class="muted">Informe o DDD e o telefone com 10 ou 11 dígitos.</small>
+            </label>
+            <label>Data de Nascimento
+              <input type="date" name="birth_date" id="public-birth-date" style="width: 100%; padding: 10px; font-size: 15px; border: 1.5px solid var(--line); border-radius: 8px;" aria-describedby="public-birth-help">
+              <small id="public-birth-help" class="muted">Para parabenizarmos você no seu mês de aniversário com condições especiais.</small>
+            </label>
+          </div>
+
+          <div class="summary-box" id="booking-summary" hidden>
+            <div class="summary-line">
+              <span class="muted">Tratamentos:</span>
+              <strong id="summary-procs">-</strong>
+            </div>
+            <div class="summary-line">
+              <span class="muted">Tempo Total:</span>
+              <strong id="summary-duration">-</strong>
+            </div>
+            <div class="summary-line">
+              <span class="muted">Data e Horário:</span>
+              <strong id="summary-datetime">-</strong>
+            </div>
+            <div class="summary-line total">
+              <span>Valor Total:</span>
+              <span class="stat-gold" id="summary-price" style="font-weight: 800; font-size: 1.15rem; color: var(--gold, #c59b27);">R$ 0,00</span>
+            </div>
+          </div>
+
+          <div class="error" id="booking-error" style="color: var(--danger); background: var(--danger-bg); padding: 10px; border-radius: 8px; margin-top: 14px; font-size: 14px;" hidden></div>
+
+          <div style="margin-top: 20px;">
+            <button type="submit" id="btn-submit-booking" class="btn btn-primary" style="width: 100%; padding: 14px; font-size: 16px;" disabled>
+              Confirmar Agendamento
+            </button>
+          </div>
+        </form>
+      </section>
+    </div>
+
+    <!-- Tela de Conclusão -->
+    <div id="booking-confirmation" class="booking-step-card booking-success" hidden>
+      <div class="success-icon">✓</div>
+      <h2>Agendamento Confirmado!</h2>
+      <p class="muted" id="confirmation-details">Seu horário foi reservado com sucesso no espaço estético.</p>
+      
+      <div class="summary-box" style="text-align: left; margin: 20px 0;">
+        <div class="summary-line">
+          <span class="muted">Cliente:</span>
+          <strong id="conf-name"></strong>
+        </div>
+        <div class="summary-line">
+          <span class="muted">Tratamento(s):</span>
+          <strong id="conf-procs"></strong>
+        </div>
+        <div class="summary-line">
+          <span class="muted">Horário:</span>
+          <strong id="conf-slot"></strong>
+        </div>
+        <div class="summary-line total">
+          <span>Valor:</span>
+          <span id="conf-price" style="color: var(--gold, #c59b27);"></span>
+        </div>
+      </div>
+
+      <p style="font-size: 0.95rem;">Clique no botão abaixo para avisar a profissional pelo WhatsApp:</p>
+      <a href="#" id="conf-wpp-link" target="_blank" class="whatsapp-btn">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>
+        Avisar via WhatsApp
+      </a>
+      
+      <div style="margin-top: 20px;">
+        <button class="btn btn-secondary" onclick="location.reload()">Fazer outro agendamento</button>
+      </div>
+    </div>
+
+    <!-- Rodapé Público Moderno -->
+    <footer class="public-footer" id="public-footer">
+      <div class="footer-card">
+        <div class="footer-header">
+          <div class="footer-badge">✦ Atendimento & Localização ✦</div>
+          <h3 class="footer-heading" id="footer-clinic-title">Doutora da Beleza</h3>
+          <p class="footer-subtitle" id="footer-clinic-tagline">Espaço exclusivo de estética avançada e bem-estar para realçar sua autoestima.</p>
+        </div>
+
+        <!-- Cards Interativos de Contato & Redes -->
+        <div class="footer-contact-grid">
+          <!-- WhatsApp / Telefone -->
+          <a href="tel:+5511987654321" id="footer-phone-card" class="footer-contact-item" title="Ligar ou enviar mensagem">
+            <div class="footer-contact-icon phone-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+            </div>
+            <div class="footer-contact-info">
+              <div class="footer-contact-label-row">
+                <span class="footer-contact-label">Telefone / WhatsApp</span>
+                <span class="footer-status-dot">Online</span>
+              </div>
+              <span class="footer-val-primary" id="footer-phone-text">(11) 98765-4321</span>
+            </div>
+            <svg class="footer-item-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </a>
+
+          <!-- Instagram Oficial -->
+          <a href="https://www.instagram.com/doutoras_da_beleza/" id="footer-instagram-card" target="_blank" rel="noopener noreferrer" class="footer-contact-item" title="Acessar Instagram Oficial">
+            <div class="footer-contact-icon insta-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
+            </div>
+            <div class="footer-contact-info">
+              <div class="footer-contact-label-row">
+                <span class="footer-contact-label">Instagram Oficial</span>
+                <span class="muted" style="font-size: 10px; font-weight: 600;">@perfil</span>
+              </div>
+              <span class="footer-val-primary" id="footer-instagram-text">@doutoras_da_beleza</span>
+            </div>
+            <svg class="footer-item-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </a>
+        </div>
+
+        <!-- Card de Endereço Moderno -->
+        <div class="footer-address-card">
+          <div class="footer-address-top">
+            <div class="footer-address-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+            </div>
+            <div style="flex: 1; min-width: 0;">
+              <span class="footer-contact-label">Endereço da Clínica</span>
+              <p class="footer-address-text" id="footer-address-text">Av. Paulista, 1000 - Bela Vista, São Paulo - SP</p>
+            </div>
+          </div>
+          <div class="footer-address-actions">
+            <a href="https://www.google.com/maps/search/?api=1&query=Av.+Paulista%2C+1000+-+Bela+Vista%2C+S%C3%A3o+Paulo+-+SP" id="footer-directions-btn" target="_blank" rel="noopener noreferrer" class="btn-pill-gold">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"></polygon></svg>
+              <span>Como Chegar</span>
+            </a>
+            <button type="button" id="footer-copy-address-btn" class="btn-pill-secondary">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+              <span>Copiar Endereço</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Google Maps Embed Moderno -->
+        <div class="footer-map-container" id="footer-map-box">
+          <div class="footer-map-header">
+            <span class="footer-map-title">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--gold, #c59b27)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon><line x1="8" y1="2" x2="8" y2="18"></line><line x1="16" y1="6" x2="16" y2="22"></line></svg>
+              Localização no Mapa
+            </span>
+            <span class="footer-map-badge">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+              Mapa interativo
+            </span>
+          </div>
+          <div class="footer-map-wrapper">
+            <!-- Loading Skeleton com Shimmer Animado -->
+            <div class="footer-map-skeleton" id="map-skeleton">
+              <div class="skeleton-spinner"></div>
+              <span>Carregando localização no mapa...</span>
+            </div>
+            <!-- Iframe do Mapa -->
+            <iframe id="footer-map-iframe"
+                    title="Localização da Clínica no Google Maps"
+                    width="100%"
+                    height="100%"
+                    style="border:0; opacity: 0; transition: opacity 0.4s ease; display: block;"
+                    loading="lazy"
+                    allowfullscreen=""
+                    referrerpolicy="no-referrer-when-downgrade">
+            </iframe>
+          </div>
+          <!-- Tags de comodidade -->
+          <div class="footer-map-tags">
+            <span class="footer-tag">✨ Atendimento com Hora Marcada</span>
+            <span class="footer-tag">📍 Fácil Acesso</span>
+            <span class="footer-tag">❄️ Ambiente Climatizado</span>
+          </div>
+          <!-- Fallback de erro se o iframe falhar -->
+          <div class="footer-map-error" id="map-error" hidden>
+            <span>Não foi possível carregar a visualização interativa do mapa.</span><br>
+            <a href="#" id="map-error-link" target="_blank" rel="noopener noreferrer" class="footer-link-gold">Abrir localização diretamente no Google Maps &rarr;</a>
+          </div>
+        </div>
+
+        <!-- Assinatura Inferior -->
+        <div class="footer-bottom-bar">
+          <div>
+            &copy; <span id="footer-year"></span> <strong id="footer-clinic-bottom">Doutora da Beleza</strong>. Todos os direitos reservados.
+          </div>
+          <div class="footer-trust-badge">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+            Agendamento 100% Seguro
+          </div>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    'use strict';
+    let procedures = [];
+    let selectedProcs = [];
+    let selectedDate = '';
+    let selectedSlot = '';
+    let clinicSettings = null;
+
+    const money = val => (val / 100).toLocaleString('pt-BR', {style: 'currency', currency: 'BRL'});
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text || '';
+      return div.innerHTML;
+    }
+
+    function formatTemplate(tpl, vars) {
+      if (!tpl) return '';
+      return tpl.replace(/\{(\w+)\}/g, (match, key) => (vars[key] !== undefined ? vars[key] : match));
+    }
+
+    function phoneDigits(value) {
+      let digits = (value || '').replace(/\D/g, '');
+      if ((digits.length === 12 || digits.length === 13) && digits.startsWith('55')) digits = digits.slice(2);
+      return digits;
+    }
+
+    function formatPhone(value) {
+      const digits = phoneDigits(value).slice(0, 11);
+      if (digits.length <= 2) return digits ? `(${digits}` : '';
+      const ddd = digits.slice(0, 2);
+      const number = digits.slice(2);
+      if (number.length <= 4) return `(${ddd}) ${number}`;
+      const splitAt = digits.length > 10 ? 5 : 4;
+      return `(${ddd}) ${number.slice(0, splitAt)}-${number.slice(splitAt)}`;
+    }
+
+    const phoneInput = document.getElementById('public-phone');
+    phoneInput.addEventListener('input', () => {
+      const digits = phoneDigits(phoneInput.value);
+      phoneInput.value = formatPhone(phoneInput.value);
+      const valid = (digits.length === 10 || digits.length === 11) && Number(digits.slice(0, 2)) >= 11 && Number(digits.slice(0, 2)) <= 99;
+      phoneInput.setCustomValidity(phoneInput.value && !valid ? 'Informe um telefone com DDD e 10 ou 11 dígitos.' : '');
+    });
+
+    function todayStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    }
+
+    async function init() {
+      const dateInput = document.getElementById('booking-date');
+      dateInput.min = todayStr();
+      dateInput.value = todayStr();
+      selectedDate = dateInput.value;
+
+      const birthDateInput = document.getElementById('public-birth-date');
+      if (birthDateInput) birthDateInput.max = todayStr();
+
+      try {
+        const infoRes = await fetch('/api/public/info');
+        const info = await infoRes.json();
+        clinicSettings = info.settings || {};
+
+        // Atualizar informações da clínica
+        if (info.clinic_name) {
+          document.getElementById('public-clinic-name').textContent = info.clinic_name;
+        }
+        if (clinicSettings.profile && clinicSettings.profile.tagline) {
+          document.getElementById('public-clinic-tagline').textContent = clinicSettings.profile.tagline;
+        }
+
+        // Exibir banner de aviso se ativo
+        const bannerBox = document.getElementById('public-banner-container');
+        if (bannerBox && clinicSettings.banner && clinicSettings.banner.active && clinicSettings.banner.message && clinicSettings.banner.message.trim()) {
+          const type = clinicSettings.banner.type || 'info';
+          const icon = type === 'promocao' ? '🏷️' : (type === 'alerta' ? '⚠️' : 'ℹ️');
+          bannerBox.className = `banner-box type-${type}`;
+          bannerBox.innerHTML = `<span style="font-size: 1.25rem;">${icon}</span> <span>${escapeHtml(clinicSettings.banner.message)}</span>`;
+          bannerBox.hidden = false;
+        }
+
+        // Configurar rodapé público se houver dados
+        const footer = document.getElementById('public-footer');
+        const profile = (clinicSettings && clinicSettings.profile) || {};
+        if (footer) {
+          // Nome e slogan da clínica no rodapé
+          const clinicName = profile.name || profile.clinic_name || info.clinic_name || 'Doutora da Beleza';
+          const footerTitle = document.getElementById('footer-clinic-title');
+          if (footerTitle) footerTitle.textContent = clinicName;
+
+          const footerSubtitle = document.getElementById('footer-clinic-tagline');
+          if (footerSubtitle) {
+            footerSubtitle.textContent = profile.tagline || 'Espaço exclusivo de estética avançada e bem-estar para realçar sua autoestima.';
+          }
+
+          const footerYear = document.getElementById('footer-year');
+          if (footerYear) footerYear.textContent = new Date().getFullYear();
+          const footerClinicBottom = document.getElementById('footer-clinic-bottom');
+          if (footerClinicBottom) footerClinicBottom.textContent = clinicName;
+
+          // 1. Telefone / WhatsApp Card
+          const phoneCard = document.getElementById('footer-phone-card');
+          const phoneText = document.getElementById('footer-phone-text');
+          const rawPhone = (profile.phone && profile.phone.trim()) || '(11) 98765-4321';
+          const digits = phoneDigits(rawPhone);
+          const formatted = formatPhone(rawPhone) || rawPhone;
+          if (phoneText) phoneText.textContent = formatted;
+          if (phoneCard) {
+            if (digits.length >= 10) {
+              const telNum = digits.startsWith('55') ? digits : '55' + digits;
+              phoneCard.href = `tel:+${telNum}`;
+              phoneCard.title = `Ligar ou enviar mensagem para ${formatted}`;
+            } else {
+              phoneCard.href = 'tel:+5511987654321';
+            }
+          }
+
+          // 2. Perfil do Instagram Card
+          const instaCard = document.getElementById('footer-instagram-card');
+          const instaText = document.getElementById('footer-instagram-text');
+          const rawInsta = (profile.instagram && profile.instagram.trim()) || 'doutoras_da_beleza';
+          const match = rawInsta.match(/(?:instagram\.com\/)?@?([a-zA-Z0-9._]+)/);
+          const handle = match ? match[1] : rawInsta.replace(/^@/, '');
+          if (instaText) instaText.textContent = `@${handle}`;
+          if (instaCard) {
+            instaCard.href = `https://www.instagram.com/${encodeURIComponent(handle)}/`;
+            instaCard.title = `Visitar perfil oficial @${handle} no Instagram`;
+          }
+
+          // 3. Endereço Completo & Ações
+          const addrText = document.getElementById('footer-address-text');
+          const directionsBtn = document.getElementById('footer-directions-btn');
+          const copyAddrBtn = document.getElementById('footer-copy-address-btn');
+          const finalAddress = (profile.address && profile.address.trim()) || 'Av. Paulista, 1000 - Bela Vista, São Paulo - SP';
+          const directionsUrl = profile.maps_directions_url || (profile.maps_url ? profile.maps_url : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(finalAddress)}`);
+
+          if (addrText) addrText.textContent = finalAddress;
+          if (directionsBtn) directionsBtn.href = directionsUrl;
+
+          // Bloqueio de cliques múltiplos e feedback visual
+          if (copyAddrBtn) {
+            let copyBusy = false;
+            copyAddrBtn.onclick = (e) => {
+              e.preventDefault();
+              if (copyBusy) return;
+              copyBusy = true;
+              copyAddrBtn.disabled = true;
+              const originalHtml = copyAddrBtn.innerHTML;
+
+              const showFeedback = () => {
+                copyAddrBtn.innerHTML = `
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#27ae60" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                  <span style="color: #27ae60; font-weight: 700;">Copiado!</span>
+                `;
+                setTimeout(() => {
+                  copyAddrBtn.innerHTML = originalHtml;
+                  copyAddrBtn.disabled = false;
+                  copyBusy = false;
+                }, 2000);
+              };
+
+              if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(finalAddress).then(showFeedback).catch(showFeedback);
+              } else {
+                showFeedback();
+              }
+            };
+          }
+
+          // 4. Incorporação do Google Maps com localização exata
+          const mapBox = document.getElementById('footer-map-box');
+          const mapIframe = document.getElementById('footer-map-iframe');
+          const mapSkeleton = document.getElementById('map-skeleton');
+          const mapError = document.getElementById('map-error');
+          const mapErrorLink = document.getElementById('map-error-link');
+
+          let embedUrl = profile.maps_embed_url;
+          if (!embedUrl) {
+            embedUrl = `https://maps.google.com/maps?q=${encodeURIComponent(finalAddress)}&t=&z=15&ie=UTF8&iwloc=&output=embed`;
+          }
+
+          if (mapBox) mapBox.hidden = false;
+          if (mapErrorLink) mapErrorLink.href = directionsUrl;
+
+          if (mapIframe) {
+            let loaded = false;
+            mapIframe.onload = () => {
+              loaded = true;
+              if (mapSkeleton) {
+                mapSkeleton.style.opacity = '0';
+                setTimeout(() => { mapSkeleton.hidden = true; }, 300);
+              }
+              mapIframe.style.opacity = '1';
+            };
+
+            mapIframe.onerror = () => {
+              if (mapSkeleton) mapSkeleton.hidden = true;
+              mapIframe.hidden = true;
+              if (mapError) mapError.hidden = false;
+            };
+
+            // Timeout para tratamento de conexões lentas ou bloqueios de iframe
+            setTimeout(() => {
+              if (!loaded && mapIframe.style.opacity !== '1') {
+                if (mapSkeleton) mapSkeleton.hidden = true;
+                if (mapError) mapError.hidden = false;
+              }
+            }, 10000);
+
+            mapIframe.src = embedUrl;
+          }
+          footer.hidden = false;
+        }
+
+        const res = await fetch('/api/public/procedures');
+        const data = await res.json();
+        procedures = data.procedures || [];
+        renderProcedures();
+      } catch (err) {
+        document.getElementById('procedures-container').innerHTML = '<p class="error">Não foi possível carregar os procedimentos. Tente novamente mais tarde.</p>';
+      }
+    }
+
+    function renderProcedures() {
+      const container = document.getElementById('procedures-container');
+      if (!procedures.length) {
+        container.innerHTML = '<p class="muted">Nenhum serviço disponível para agendamento no momento.</p>';
+        return;
+      }
+
+      container.innerHTML = procedures.map(proc => {
+        const photoUrl = proc.photos && proc.photos.length ? proc.photos[0].url : '/monograma-logo.png';
+        const isFeatured = !!proc.is_featured;
+        const hasPromo = proc.promo_price && proc.promo_price > 0 && proc.promo_price < proc.price;
+        
+        let priceHtml = money(proc.price);
+        if (hasPromo) {
+          priceHtml = `<span style="text-decoration: line-through; color: var(--muted); margin-right: 6px; font-size: 0.85em;">${money(proc.price)}</span><strong style="color: #2e7d32;">${money(proc.promo_price)}</strong>`;
+        }
+
+        return `
+          <div class="public-proc-card ${isFeatured ? 'featured-card' : ''}" data-id="${proc.id}">
+            <img src="${photoUrl}" alt="${escapeHtml(proc.name)}" class="public-proc-thumb" onerror="this.src='/monograma-logo.png'">
+            <div class="public-proc-info">
+              ${isFeatured ? '<span style="display: inline-block; background: var(--gold, #c59b27); color: #fff; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; margin-bottom: 4px;">⭐ Destaque</span>' : ''}
+              <strong>${escapeHtml(proc.name)}</strong>
+              <p>${escapeHtml(proc.description || 'Procedimento estético profissional com atendimento personalizado.')}</p>
+              <div class="public-proc-price-time">⏱ ${proc.duration} min · ${priceHtml}</div>
+            </div>
+            <div class="proc-check-indicator" style="font-weight: bold; font-size: 18px; color: var(--gold, #c59b27); display: none;">✓</div>
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.public-proc-card').forEach(card => {
+        card.addEventListener('click', () => {
+          const id = Number(card.dataset.id);
+          const idx = selectedProcs.indexOf(id);
+          if (idx >= 0) {
+            selectedProcs.splice(idx, 1);
+            card.classList.remove('selected');
+            card.querySelector('.proc-check-indicator').style.display = 'none';
+          } else {
+            selectedProcs.push(id);
+            card.classList.add('selected');
+            card.querySelector('.proc-check-indicator').style.display = 'block';
+          }
+          selectedSlot = '';
+          updateCalculationAndSlots();
+        });
+      });
+
+      // Pré-selecionar procedimentos via parâmetros da URL (?procs=1,2 ou ?procedimento=1)
+      try {
+        const urlParams = new URLSearchParams(window.location.search);
+        const procsParam = urlParams.get('procs') || urlParams.get('procedimentos') || urlParams.get('procedimento');
+        if (procsParam) {
+          const targetIds = procsParam.split(',').map(s => Number(s.trim())).filter(n => !isNaN(n) && n > 0);
+          targetIds.forEach(id => {
+            const card = container.querySelector(`.public-proc-card[data-id="${id}"]`);
+            if (card && !selectedProcs.includes(id)) {
+              selectedProcs.push(id);
+              card.classList.add('selected');
+              const ind = card.querySelector('.proc-check-indicator');
+              if (ind) ind.style.display = 'block';
+            }
+          });
+          if (selectedProcs.length) {
+            updateCalculationAndSlots();
+          }
+        }
+      } catch (e) {
+        console.warn('Erro ao processar parâmetros de procedimento:', e);
+      }
+    }
+
+    async function updateCalculationAndSlots() {
+      const slotsContainer = document.getElementById('slots-container');
+      const summaryBox = document.getElementById('booking-summary');
+      const submitBtn = document.getElementById('btn-submit-booking');
+
+      if (!selectedProcs.length) {
+        slotsContainer.innerHTML = '<p class="muted">Selecione ao menos um procedimento acima para ver os horários disponíveis.</p>';
+        summaryBox.hidden = true;
+        submitBtn.disabled = true;
+        return;
+      }
+
+      const activeList = procedures.filter(p => selectedProcs.includes(p.id));
+      const totalDuration = activeList.reduce((sum, p) => sum + p.duration, 0);
+      const totalPrice = activeList.reduce((sum, p) => {
+        const itemPrice = (p.promo_price && p.promo_price > 0 && p.promo_price < p.price) ? p.promo_price : p.price;
+        return sum + itemPrice;
+      }, 0);
+      const procsNames = activeList.map(p => p.name).join(' + ');
+
+      document.getElementById('summary-procs').textContent = procsNames;
+      document.getElementById('summary-duration').textContent = `${totalDuration} min`;
+      document.getElementById('summary-price').textContent = money(totalPrice);
+      document.getElementById('summary-datetime').textContent = selectedSlot ? `${selectedDate} às ${selectedSlot}` : 'Escolha um horário abaixo';
+      summaryBox.hidden = false;
+
+      slotsContainer.innerHTML = '<p class="muted">Buscando horários disponíveis para ' + totalDuration + ' min...</p>';
+
+      try {
+        const res = await fetch(`/api/public/available-slots?date=${selectedDate}&duration=${totalDuration}`);
+        const data = await res.json();
+        
+        if (!res.ok) {
+          slotsContainer.innerHTML = `<p class="muted">${data.error || 'Nenhum horário disponível para esta data.'}</p>`;
+          submitBtn.disabled = true;
+          return;
+        }
+
+        const slots = data.slots || [];
+        const reservedSlots = data.reserved_slots || [];
+        if (!slots.length && !reservedSlots.length) {
+          slotsContainer.innerHTML = '<p class="muted">Sem horários vagos com essa duração nesta data. Por favor, escolha outro dia.</p>';
+          submitBtn.disabled = true;
+          return;
+        }
+
+        const displayedSlots = [
+          ...slots.map(slot => ({ time: slot, reserved: false })),
+          ...reservedSlots.map(slot => ({ time: slot, reserved: true }))
+        ].sort((a, b) => a.time.localeCompare(b.time));
+
+        slotsContainer.innerHTML = `
+          <label style="font-weight: 600; font-size: 14px; margin-bottom: 6px; display: block;">Horários para início (os riscados estão reservados):</label>
+          <div class="slots-grid">
+            ${displayedSlots.map(({ time, reserved }) => `
+              <button type="button" class="slot-btn ${reserved ? 'reserved' : ''} ${time === selectedSlot ? 'selected' : ''}" data-slot="${time}" ${reserved ? 'disabled aria-label="' + time + ', reservado" title="Horário reservado"' : ''}>${time}</button>
+            `).join('')}
+          </div>
+        `;
+
+        slotsContainer.querySelectorAll('.slot-btn:not(:disabled)').forEach(btn => {
+          btn.addEventListener('click', () => {
+            slotsContainer.querySelectorAll('.slot-btn').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+            selectedSlot = btn.dataset.slot;
+            document.getElementById('summary-datetime').textContent = `${selectedDate} às ${selectedSlot}`;
+            submitBtn.disabled = false;
+          });
+        });
+
+        submitBtn.disabled = !selectedSlot;
+      } catch (err) {
+        slotsContainer.innerHTML = '<p class="error">Erro ao consultar horários. Verifique a conexão.</p>';
+        submitBtn.disabled = true;
+      }
+    }
+
+    document.getElementById('booking-date').addEventListener('change', (e) => {
+      selectedDate = e.target.value;
+      selectedSlot = '';
+      updateCalculationAndSlots();
+    });
+
+    document.getElementById('public-booking-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const form = e.target;
+      const errorBox = document.getElementById('booking-error');
+      const submitBtn = document.getElementById('btn-submit-booking');
+
+      if (!selectedProcs.length || !selectedDate || !selectedSlot) {
+        errorBox.textContent = 'Selecione os procedimentos, a data e um horário livre.';
+        errorBox.hidden = false;
+        return;
+      }
+
+      errorBox.hidden = true;
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Enviando agendamento...';
+
+      const formData = new FormData(form);
+      const payload = {
+        name: formData.get('name'),
+        phone: phoneDigits(formData.get('phone')),
+        birth_date: formData.get('birth_date') || '',
+        procedure_ids: selectedProcs,
+        start: `${selectedDate}T${selectedSlot}`
+      };
+
+      try {
+        const res = await fetch('/api/public/appointments', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify(payload)
+        });
+        const result = await res.json();
+        if (!res.ok) {
+          throw new Error(result.error || 'Não foi possível concluir o agendamento.');
+        }
+
+        // Sucesso: esconder formulário e exibir tela de confirmação
+        document.getElementById('booking-flow').hidden = true;
+        const confBox = document.getElementById('booking-confirmation');
+        confBox.hidden = false;
+
+        const clientName = payload.name;
+        const procsText = document.getElementById('summary-procs').textContent;
+        const slotText = `${selectedDate.split('-').reverse().join('/')} às ${selectedSlot}`;
+        const priceText = document.getElementById('summary-price').textContent;
+
+        document.getElementById('conf-name').textContent = clientName;
+        document.getElementById('conf-procs').textContent = procsText;
+        document.getElementById('conf-slot').textContent = slotText;
+        document.getElementById('conf-price').textContent = priceText;
+
+        // Mensagem dinâmica WhatsApp
+        const clinicName = (clinicSettings && clinicSettings.profile && clinicSettings.profile.name) || 'Doutora da Beleza';
+        const defaultTpl = 'Olá! Acabei de realizar um agendamento online na {clinica}:\n\n✨ *Cliente:* {cliente}\n💆‍♀️ *Tratamento:* {procedimento}\n📅 *Data:* {data} às {horario}\n💰 *Valor:* {valor}\n\nPoderia me confirmar?';
+        const tpl = (clinicSettings && clinicSettings.wpp_templates && clinicSettings.wpp_templates.public_confirmation) || defaultTpl;
+
+        const wppVars = {
+          cliente: clientName,
+          procedimento: procsText,
+          data: selectedDate.split('-').reverse().join('/'),
+          horario: selectedSlot,
+          valor: priceText,
+          clinica: clinicName,
+          chave_pix: (clinicSettings && clinicSettings.pix && clinicSettings.pix.key) || '',
+          dias_retorno: ''
+        };
+        const wppMsg = formatTemplate(tpl, wppVars);
+
+        // Se houver telefone configurado no perfil da clínica, direcionar para ele
+        let targetPhone = '';
+        if (clinicSettings && clinicSettings.profile && clinicSettings.profile.phone) {
+          const digits = phoneDigits(clinicSettings.profile.phone);
+          if (digits.length >= 10) {
+            targetPhone = digits.startsWith('55') ? digits : '55' + digits;
+          }
+        }
+        document.getElementById('conf-wpp-link').href = `https://wa.me/${targetPhone}?text=${encodeURIComponent(wppMsg)}`;
+
+      } catch (err) {
+        errorBox.textContent = err.message;
+        errorBox.hidden = false;
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Confirmar Agendamento';
+      }
+    });
+
+    init();
+  </script>
+</body>
+</html>

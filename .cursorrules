@@ -1,0 +1,12 @@
+# Cursor Rules
+
+Siga rigorosamente as instruções e restrições definidas em:
+- AGENTS.md (diretrizes gerais, economia de tokens, validação e integridade)
+- painel-clinica/AGENTS.md (zero dependências externas, regras de transação SQLite, testes)
+- site-institucional/AGENTS.md (Astro 5, Tailwind CSS, arquitetura estática desacoplada com hidratação via API)
+
+Comandos de teste e validação:
+- Painel: `cd painel-clinica && python3 -m unittest -v test_server.py`
+- Site institucional: `cd site-institucional && export PATH="$HOME/.nvm/versions/node/v22.23.3/bin:$PATH" && npm run build`
+
+Interfaces do painel: consulte `painel-clinica/docs/UI.md` e reutilize `js/ui.js` / `css/components.css`. Avaliação e vitrine: siga o contrato compartilhado e o mapa de `site-institucional/AGENTS.md`.

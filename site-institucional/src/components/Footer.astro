@@ -1,0 +1,168 @@
+---
+import { formatBrazilianPhone } from '../utils/formatters.js';
+
+interface Props {
+  bookingUrl?: string;
+  adminUrl?: string;
+  apiUrl?: string;
+  instagramUser?: string;
+  whatsappNumber?: string;
+  address?: string;
+}
+
+const {
+  bookingUrl = "http://localhost:8080/agendar",
+  adminUrl = "http://localhost:8080",
+  apiUrl = "http://localhost:8080/api/public",
+  instagramUser = "doutoras_da_beleza",
+  whatsappNumber = "11987654321",
+  address = "Atendimento com hora marcada em consultório privativo"
+} = Astro.props;
+
+const cleanPhone = whatsappNumber.replace(/\D/g, '');
+const formattedPhone = formatBrazilianPhone(whatsappNumber);
+---
+
+<footer class="bg-ink text-sand-light pt-12 sm:pt-16 pb-10 border-t border-gold/30">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-9 lg:gap-12 pb-10 border-b border-white/10">
+
+      <!-- Marca & Propósito -->
+      <div class="space-y-4">
+        <a href="/" class="inline-block font-serif text-xl text-gold-light tracking-wide">Doutora da Beleza</a>
+        <p class="text-sm text-sand/80 leading-relaxed font-normal max-w-sm">
+          Clínica especializada em estética facial e corporal de alto padrão. Cuidado humanizado, protocolos científicos e foco na sua beleza natural.
+        </p>
+        <div class="pt-2 text-xs text-sand/70">
+          <p>Responsável Técnica · Especialista em Estética Avançada</p>
+          <p>Atendimento exclusivo com hora marcada</p>
+        </div>
+      </div>
+
+      <!-- Contato -->
+      <div class="space-y-4">
+        <h2 class="font-serif text-sm text-gold-light uppercase tracking-wider">Contato</h2>
+
+
+        <div class="pt-2 flex flex-col items-start gap-3 text-sm text-sand/80">
+          <a
+            href={`https://www.instagram.com/${instagramUser}/`}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="footer-insta-link hover:text-gold flex items-center gap-3 transition-colors"
+          >
+            <svg class="footer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/></svg><span class="footer-insta-text">@{instagramUser}</span>
+          </a>
+
+          <a
+            href={`https://wa.me/55${cleanPhone}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="footer-wpp-link hover:text-gold flex items-center gap-3 transition-colors"
+            data-clinic-wpp-link
+          >
+            <svg class="footer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 3h4l2 5-3 2a16 16 0 0 0 7 7l2-3 5 2v4c-9 2-19-8-17-17Z"/></svg><span class="footer-wpp-text">WhatsApp: {formattedPhone}</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="space-y-4">
+        <h2 class="font-serif text-sm text-gold-light uppercase tracking-wider">Localização</h2>
+        <address class="not-italic text-sm text-sand/80 leading-relaxed">
+          <a class="footer-address-link flex items-start gap-3 hover:text-gold-light transition-colors" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`} target="_blank" rel="noopener noreferrer">
+            <svg class="footer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+            <span class="footer-address-text">{address}</span>
+          </a>
+        </address>
+        <a href={bookingUrl} class="inline-block text-sm text-sand/80 hover:text-gold-light transition-colors">Agendamento online</a>
+      </div>
+    </div>
+
+    <!-- Barra Inferior de Direitos & Acesso Administrativo -->
+    <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-sand/70">
+      <p>© {new Date().getFullYear()} Doutora da Beleza. Todos os direitos reservados.</p>
+
+      <div class="flex flex-wrap justify-center items-center gap-4">
+        <span>Estética & Autocuidado</span>
+        <a href="/avaliar" class="hover:text-gold-light transition-colors">Deixar Minha Avaliação</a>
+        <span>•</span>
+        <a
+          href={adminUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="hover:text-sand text-sand/50 font-medium tracking-wide transition-colors"
+        >
+          Acesso Administrativo
+        </a>
+      </div>
+    </div>
+
+  </div>
+</footer>
+
+<style>
+  .footer-icon { width: 1rem; height: 1rem; flex-shrink: 0; margin-top: .15rem; color: #f5eed9; }
+  footer a span { overflow-wrap: anywhere; min-width: 0; }
+  footer a:focus-visible { outline: 2px solid #f5eed9; outline-offset: 4px; }
+</style>
+
+<script is:inline define:vars={{ apiUrl }}>
+  (async function() {
+    function formatPhone(val) {
+      let d = String(val || '').replace(/\D/g, '');
+      if ((d.length === 12 || d.length === 13) && d.startsWith('55')) d = d.slice(2);
+      if (d.length === 11) return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
+      if (d.length === 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
+      return val || '';
+    }
+
+    async function syncFooter() {
+      try {
+        const candidates = [
+          `${apiUrl}/info`,
+          'http://localhost:8080/api/public/info',
+          'http://127.0.0.1:8080/api/public/info',
+          '/api/public/info'
+        ];
+        for (const url of candidates) {
+          try {
+            const res = await fetch(url);
+            if (res.ok) {
+              const data = await res.json();
+              const prof = (data.settings && data.settings.profile) || {};
+              const phone = prof.phone || data.phone;
+              const formatted = prof.formatted_phone || data.formatted_phone || formatPhone(phone);
+              if (prof.instagram) {
+                const cleanInsta = prof.instagram.replace('@', '').trim();
+                const instaUrl = `https://www.instagram.com/${cleanInsta}/`;
+                document.querySelectorAll('.footer-insta-link').forEach(el => {
+                  el.setAttribute('href', instaUrl);
+                  const span = el.querySelector('.footer-insta-text'); if (span) span.textContent = `@${cleanInsta}`;
+                });
+              }
+              if (phone) {
+                const cleanPhone = phone.replace(/\D/g, '');
+                const wppUrl = `https://wa.me/55${cleanPhone}`;
+                document.querySelectorAll('.footer-wpp-link').forEach(el => {
+                  el.setAttribute('href', wppUrl);
+                  const span = el.querySelector('.footer-wpp-text') || el;
+                  span.textContent = `WhatsApp: ${formatted}`;
+                });
+              }
+              if (prof.address) {
+                const text = document.querySelector('.footer-address-text');
+                const link = document.querySelector('.footer-address-link');
+                if (text) text.textContent = prof.address;
+                if (link) link.href = prof.maps_directions_url || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(prof.address)}`;
+              }
+              break;
+            }
+          } catch (_) {}
+        }
+      } catch (_) {}
+    }
+    syncFooter();
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) syncFooter(); });
+    window.addEventListener('focus', syncFooter);
+  })();
+</script>

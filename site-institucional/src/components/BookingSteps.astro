@@ -1,0 +1,72 @@
+---
+interface Props {
+  bookingUrl?: string;
+}
+
+const {
+  bookingUrl = "http://localhost:8080/agendar"
+} = Astro.props;
+
+const steps = [
+  {
+    number: "01",
+    title: "Escolha seus procedimentos",
+    description: "Navegue pelo nosso catálogo e selecione um ou mais procedimentos para a sua sessão."
+  },
+  {
+    number: "02",
+    title: "Selecione data e horário",
+    description: "Consulte a grade com cálculo em tempo real da duração total, sem tempo de espera."
+  },
+  {
+    number: "03",
+    title: "Confirmação no WhatsApp",
+    description: "Receba todos os dados do agendamento, orientações prévias e lembretes diretamente no seu celular."
+  }
+];
+---
+
+<section id="como-funciona" class="py-12 sm:py-16 md:py-20 bg-white border-y border-sand-dark relative">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    
+    <div class="text-center max-w-2xl mx-auto mb-8 sm:mb-16">
+      <span class="text-xs uppercase tracking-widest text-gold-dark font-bold">Simplicidade & Conveniência</span>
+      <h2 class="text-3xl sm:text-4xl font-serif font-bold text-ink mt-2">
+        Agendar online leva <span class="text-transparent bg-clip-text bg-gradient-to-r from-gold to-gold-dark italic">menos de 2 minutos</span>
+      </h2>
+      <p class="text-base text-ink/75 mt-2">
+        Acesse nossa grade de horários 24h e confirme sua sessão com total autonomia e comodidade.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8 relative">
+      {steps.map((step) => (
+        <div class="relative bg-[#faf7f2] p-8 rounded-3xl border border-sand-dark shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between">
+          <div>
+            <span class="text-4xl sm:text-5xl font-serif font-bold text-gold/60 block mb-4">
+              {step.number}
+            </span>
+            <h3 class="text-xl font-serif font-bold text-ink mb-2">
+              {step.title}
+            </h3>
+            <p class="text-sm text-ink/75 leading-relaxed">
+              {step.description}
+            </p>
+          </div>
+        </div>
+      ))}
+    </div>
+
+    <div class="mt-12 text-center">
+      <a 
+        href={bookingUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center justify-center bg-gradient-to-r from-gold to-gold-dark hover:from-gold-dark hover:to-gold text-white px-8 py-3.5 rounded-full font-bold text-sm tracking-wide shadow-lg shadow-gold/25 hover:shadow-gold/40 hover:-translate-y-0.5 transition-all duration-200"
+      >
+        <span>Ver Horários Disponíveis</span>
+      </a>
+    </div>
+
+  </div>
+</section>

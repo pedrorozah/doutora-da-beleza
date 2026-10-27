@@ -1,0 +1,512 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+const API_URL = import.meta.env.PUBLIC_API_URL || "http://localhost:8080/api/public";
+---
+
+<Layout 
+  title="Deixe sua Avaliação · Doutora da Beleza"
+  description="Compartilhe sua experiência e ajude outras mulheres a conhecerem os cuidados da Doutora da Beleza."
+>
+  <div class="min-h-screen bg-sand-light py-12 px-4 sm:px-6 lg:px-8 flex flex-col justify-center items-center">
+    
+    <!-- Link de Retorno e Logo -->
+    <div class="text-center mb-8">
+      <a href="/" class="inline-block group mb-4">
+        <img 
+          src="/logo.png" 
+          alt="Doutora da Beleza" 
+          class="h-12 w-auto object-contain mx-auto"
+          onerror="this.src='/monograma-logo.png'"
+        />
+      </a>
+      <h1 class="text-2xl sm:text-3xl font-serif font-bold text-ink">Sua Opinião Faz a Diferença</h1>
+      <p class="text-xs sm:text-sm text-ink/70 mt-1 max-w-md mx-auto">
+        Conte-nos como foi seu procedimento e o resultado alcançado.
+      </p>
+    </div>
+
+    <!-- Card do Formulário -->
+    <div class="w-full max-w-lg bg-white rounded-3xl p-6 sm:p-10 border border-sand-dark shadow-xl">
+      
+      <!-- Formulário Ativo -->
+      <form id="form-review" class="space-y-6">
+        <link rel="stylesheet" href="/css/testimonial.css" />
+        
+        <!-- Nome -->
+        <div>
+          <label for="client_name" class="block text-xs font-bold uppercase tracking-wider text-ink/80 mb-1">
+            Seu Nome Completo *
+          </label>
+          <input 
+            type="text" 
+            id="client_name" 
+            name="client_name" 
+            minlength="2"
+            maxlength="80"
+            required 
+            placeholder="Ex: Ana Carolina Silva"
+            class="w-full px-4 py-3 rounded-2xl bg-sand-light/50 border border-sand-dark text-ink focus:outline-none focus:border-gold focus:ring-1 focus:ring-gold text-sm"
+          />
+        </div>
+
+        <!-- Procedimento Realizado (Dropdown Estilizado com Opções Cadastradas) -->
+        <div class="relative" id="procedure-dropdown-wrapper">
+          <label for="procedure_select_btn" class="block text-xs font-bold uppercase tracking-wider text-ink/80 mb-1">
+            Procedimento Realizado *
+          </label>
+          
+          <button 
+            type="button" 
+            id="procedure_select_btn"
+            aria-haspopup="listbox"
+            aria-expanded="false"
+            class="w-full flex items-center justify-between px-4 py-3 rounded-2xl bg-sand-light/50 border border-sand-dark text-ink focus:outline-none focus:border-gold focus:ring-1 focus:ring-gold text-sm text-left transition-all duration-200 cursor-pointer shadow-sm hover:border-gold/60"
+          >
+            <span id="procedure_selected_label" class="text-ink/60 truncate font-normal">
+              Selecione o procedimento...
+            </span>
+            <svg id="procedure_chevron" class="w-4 h-4 text-gold shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+
+          <!-- Input oculto para envio do formulário -->
+          <input type="hidden" id="procedure_name" name="procedure_name" value="" required />
+
+          <!-- Painel Suspenso das Opções Cadastradas -->
+          <div 
+            id="procedure_dropdown_menu" 
+            class="hidden absolute z-30 left-0 right-0 mt-2 bg-white rounded-2xl border border-sand-dark shadow-2xl overflow-hidden py-1 max-h-56 overflow-y-auto"
+            role="listbox"
+            aria-multiselectable="true"
+          >
+            <div id="procedure_loading" class="px-4 py-3 text-xs text-gold-dark flex items-center gap-2">
+              <svg class="animate-spin h-3.5 w-3.5 text-gold" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+              </svg>
+              <span>Carregando procedimentos cadastrados...</span>
+            </div>
+            <ul id="procedure_options_list" class="divide-y divide-sand-light">
+              <!-- Opções carregadas dinamicamente da clínica -->
+            </ul>
+          </div>
+          <p id="procedure_error" class="hidden text-xs text-red-600 mt-1 font-medium">
+            Por favor, selecione um procedimento para continuar.
+          </p>
+        </div>
+
+        <!-- Seletor de Estrelas -->
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-ink/80 mb-2">
+            Sua Avaliação (1 a 5 estrelas) *
+          </label>
+          <div class="flex items-center gap-2" id="star-rating-container">
+            <button type="button" data-val="1" class="star-btn text-3xl text-gold focus:outline-none transition-transform hover:scale-110">★</button>
+            <button type="button" data-val="2" class="star-btn text-3xl text-gold focus:outline-none transition-transform hover:scale-110">★</button>
+            <button type="button" data-val="3" class="star-btn text-3xl text-gold focus:outline-none transition-transform hover:scale-110">★</button>
+            <button type="button" data-val="4" class="star-btn text-3xl text-gold focus:outline-none transition-transform hover:scale-110">★</button>
+            <button type="button" data-val="5" class="star-btn text-3xl text-gold focus:outline-none transition-transform hover:scale-110">★</button>
+            <span id="star-rating-label" class="text-xs text-gold-dark font-semibold ml-2">Excelente (5 estrelas)</span>
+          </div>
+          <input type="hidden" id="rating-input" name="rating" value="5" />
+        </div>
+
+        <!-- Depoimento / Comentário -->
+        <div>
+          <label for="comment" class="block text-xs font-bold uppercase tracking-wider text-ink/80 mb-1">
+            Seu Depoimento / Relato de Experiência *
+          </label>
+          <textarea 
+            id="comment" 
+            name="comment" 
+            rows="4" 
+            minlength="3"
+            maxlength="1000"
+            required 
+            placeholder="Conte o que achou do atendimento, dos resultados e do carinho da clínica..."
+            class="w-full px-4 py-3 rounded-2xl bg-sand-light/50 border border-sand-dark text-ink focus:outline-none focus:border-gold focus:ring-1 focus:ring-gold text-sm resize-none"
+          ></textarea>
+        </div>
+
+        <fieldset class="rounded-2xl border border-gold/30 bg-sand-light p-4 space-y-4">
+          <legend class="font-serif font-bold text-lg text-ink px-1">Compartilhe seu resultado: antes e depois</legend>
+          <p class="text-xs text-ink/70">Opcional. Adicione até 6 fotos no total, JPG, PNG ou WebP, até 5 MB cada. Compartilhe somente imagens suas.</p>
+          <div class="grid grid-cols-2 gap-4">
+            <div><button type="button" data-pick-stage="before" class="w-full rounded-2xl border-2 border-gold bg-white px-3 py-4 text-sm font-bold text-gold-dark">＋ Fotos do antes</button><input id="photos-before" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden /><div id="selected-before" class="review-selected mt-3"></div></div>
+            <div><button type="button" data-pick-stage="after" class="w-full rounded-2xl bg-gold-dark px-3 py-4 text-sm font-bold text-white">＋ Fotos do depois</button><input id="photos-after" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden /><div id="selected-after" class="review-selected mt-3"></div></div>
+          </div>
+          <p id="photo-selection-status" class="text-xs text-ink/70" aria-live="polite"></p>
+          <label id="photo-consent-label" class="hidden flex items-start gap-3 text-xs leading-relaxed text-ink/80"><input id="photo-consent" type="checkbox" class="mt-1" />Autorizo a publicação destas fotos junto ao meu depoimento no site da Doutora da Beleza, após aprovação da clínica.</label>
+        </fieldset>
+        <div><h2 class="font-serif text-lg font-bold mb-3">Prévia do seu depoimento</h2><div id="testimonial-preview"></div><p class="text-xs text-ink/60 mt-2">No site, aparecem até 3 fotos. Ao abrir o depoimento, todas ficam disponíveis.</p></div>
+        <p id="review-error" class="hidden text-sm text-red-700" role="alert"></p>
+        <!-- Botão de Envio -->
+        <button 
+          type="submit" 
+          id="btn-submit-review"
+          class="w-full inline-flex items-center justify-center gap-2 bg-gradient-to-r from-gold to-gold-dark hover:from-gold-dark hover:to-gold text-white py-3.5 rounded-full font-bold text-sm tracking-wide shadow-lg shadow-gold/25 hover:shadow-gold/40 transition-all duration-200"
+        >
+          <span>Enviar Avaliação</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+          </svg>
+        </button>
+
+      </form>
+
+      <!-- Mensagem de Sucesso (Oculta por padrão) -->
+      <div id="review-success" class="hidden text-center py-6 space-y-4">
+        <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center text-3xl mx-auto">
+          ✓
+        </div>
+        <h3 class="text-2xl font-serif font-bold text-ink">Muito obrigado!</h3>
+        <p class="text-sm text-ink/75 max-w-sm mx-auto">
+          Sua avaliação foi recebida! O depoimento e as fotos enviadas serão publicados após aprovação da clínica.
+        </p>
+        
+        <div class="pt-4 flex flex-col gap-3">
+          <a 
+            href="/"
+            class="inline-block bg-sand-light border border-sand-dark text-ink hover:text-gold-dark px-6 py-2.5 rounded-full text-xs font-bold tracking-wide transition-colors"
+          >
+            ← Voltar para a página inicial
+          </a>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</Layout>
+
+<script is:inline define:vars={{ API_URL }}>
+  (async function() {
+    const {cardHtml, escapeHtml} = await import('/js/testimonial-card.js');
+    let currentRating = 5;
+    const starButtons = document.querySelectorAll('.star-btn');
+    const ratingInput = document.getElementById('rating-input');
+    const ratingLabel = document.getElementById('star-rating-label');
+    const form = document.getElementById('form-review');
+    const successBox = document.getElementById('review-success');
+    const submitBtn = document.getElementById('btn-submit-review');
+    const photos = [];
+    let processingPhotos = false;
+    const consent = document.getElementById('photo-consent');
+    const errorBox = document.getElementById('review-error');
+    const submitLabel = submitBtn.innerHTML;
+    function showError(message) {
+      errorBox.textContent = message;
+      errorBox.classList.toggle('hidden', !message);
+    }
+    function updatePreview() {
+      document.getElementById('testimonial-preview').innerHTML = cardHtml({
+        client_name: document.getElementById('client_name').value.trim(),
+        procedure_name: document.getElementById('procedure_name').value,
+        comment: document.getElementById('comment').value.trim(), rating: currentRating, photos
+      });
+      for (const stage of ['before', 'after']) {
+        document.getElementById('selected-' + stage).innerHTML = photos.map((photo, index) => photo.stage === stage ? `<div><img src="${escapeHtml(photo.url)}" alt="${stage === 'before' ? 'Antes' : 'Depois'} selecionada"><button type="button" data-remove-photo="${index}" aria-label="Remover foto ${index + 1}">Remover</button></div>` : '').join('');
+      }
+      consent.required = photos.length > 0;
+      document.getElementById('photo-consent-label').classList.toggle('hidden', !photos.length);
+      if (!photos.length) consent.checked = false;
+      document.getElementById('photo-selection-status').textContent = `${photos.length} de 6 fotos selecionadas`;
+    }
+    function readData(blob) {
+      return new Promise((resolve, reject) => {const reader = new FileReader();reader.onload = () => resolve(reader.result);reader.onerror = () => reject(new Error('Não foi possível ler a foto.'));reader.readAsDataURL(blob);});
+    }
+    async function preparePhoto(file) {
+      if (!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 5 * 1024 * 1024) throw new Error('Use JPG, PNG ou WebP de até 5 MB.');
+      const source = URL.createObjectURL(file);
+      try {
+        const img = new Image();img.src = source;await img.decode();
+        const scale = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+        const canvas = document.createElement('canvas');canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+        const ctx = canvas.getContext('2d');ctx.fillStyle = '#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
+        const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', .88));
+        if (!blob) throw new Error('Não foi possível preparar esta foto.');
+        return {url:URL.createObjectURL(blob),data:await readData(blob)};
+      } finally {URL.revokeObjectURL(source);}
+    }
+    document.querySelectorAll('[data-pick-stage]').forEach(button => button.addEventListener('click', () => document.getElementById('photos-' + button.dataset.pickStage).click()));
+    for (const stage of ['before','after']) {
+      document.getElementById('photos-' + stage).addEventListener('change', async event => {
+        const files = [...event.target.files];event.target.value = '';
+        if (processingPhotos) return;
+        if (photos.length + files.length > 6) {showError('Você pode enviar até 6 fotos no total. Remova uma foto para adicionar outra.');return;}
+        processingPhotos = true;submitBtn.disabled = true;
+        document.querySelectorAll('[data-pick-stage]').forEach(button => button.disabled = true);
+        showError('');
+        try {
+          for (const file of files) photos.push({...await preparePhoto(file),stage});
+          consent.checked = false;
+        } catch (error) {showError(error.message || 'Não foi possível carregar a foto.');}
+        finally {
+          processingPhotos = false;submitBtn.disabled = false;
+          document.querySelectorAll('[data-pick-stage]').forEach(button => button.disabled = false);
+          updatePreview();
+        }
+      });
+    }
+    form.addEventListener('click', event => {
+      const button = event.target.closest('[data-remove-photo]');
+      if (!button || processingPhotos || submitBtn.disabled) return;
+      const [photo] = photos.splice(Number(button.dataset.removePhoto),1);URL.revokeObjectURL(photo.url);updatePreview();
+    });
+    form.addEventListener('input', updatePreview);
+    updatePreview();
+
+    // Elementos do Dropdown Customizado de Procedimentos
+    const dropdownWrapper = document.getElementById('procedure-dropdown-wrapper');
+    const selectBtn = document.getElementById('procedure_select_btn');
+    const selectedLabel = document.getElementById('procedure_selected_label');
+    const chevronIcon = document.getElementById('procedure_chevron');
+    const dropdownMenu = document.getElementById('procedure_dropdown_menu');
+    const optionsList = document.getElementById('procedure_options_list');
+    const loadingIndicator = document.getElementById('procedure_loading');
+    const hiddenProcedureInput = document.getElementById('procedure_name');
+    const procedureError = document.getElementById('procedure_error');
+
+    let isDropdownOpen = false;
+
+    function toggleDropdown(open) {
+      isDropdownOpen = typeof open === 'boolean' ? open : !isDropdownOpen;
+      if (isDropdownOpen) {
+        dropdownMenu.classList.remove('hidden');
+        selectBtn.setAttribute('aria-expanded', 'true');
+        chevronIcon.classList.add('rotate-180');
+      } else {
+        dropdownMenu.classList.add('hidden');
+        selectBtn.setAttribute('aria-expanded', 'false');
+        chevronIcon.classList.remove('rotate-180');
+      }
+    }
+
+    if (selectBtn) {
+      selectBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleDropdown();
+      });
+    }
+
+    document.addEventListener('click', (e) => {
+      if (dropdownWrapper && !dropdownWrapper.contains(e.target)) {
+        toggleDropdown(false);
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && isDropdownOpen) {
+        toggleDropdown(false);
+      }
+    });
+
+    const selectedProcedures = new Set();
+
+    function selectProcedure(name) {
+      if (selectedProcedures.has(name)) {
+        selectedProcedures.delete(name);
+      } else {
+        selectedProcedures.add(name);
+      }
+
+      // Atualiza checkmarks na lista e monta os procedimentos selecionados
+      const items = optionsList.querySelectorAll('.procedure-option');
+      const orderedSelected = [];
+      items.forEach(item => {
+        const itemName = item.getAttribute('data-name');
+        const check = item.querySelector('.check-icon');
+        const isSelected = selectedProcedures.has(itemName);
+        item.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+        if (isSelected) {
+          orderedSelected.push(itemName);
+          item.classList.add('bg-sand-light/60', 'text-gold-dark');
+          if (check) check.classList.remove('hidden');
+        } else {
+          item.classList.remove('bg-sand-light/60', 'text-gold-dark');
+          if (check) check.classList.add('hidden');
+        }
+      });
+
+      const combined = orderedSelected.join(', ');
+      hiddenProcedureInput.value = combined;
+      if (orderedSelected.length > 0) {
+        selectedLabel.textContent = combined;
+        selectedLabel.classList.remove('text-ink/60', 'font-normal');
+        selectedLabel.classList.add('text-ink', 'font-semibold');
+        selectBtn.classList.remove('border-red-400');
+        if (procedureError) procedureError.classList.add('hidden');
+      } else {
+        selectedLabel.textContent = 'Selecione o procedimento...';
+        selectedLabel.classList.add('text-ink/60', 'font-normal');
+        selectedLabel.classList.remove('text-ink', 'font-semibold');
+      }
+
+      updatePreview();
+    }
+
+    // Carregar procedimentos cadastrados da clínica
+    async function fetchProcedures() {
+      const endpoints = [
+        `${API_URL}/procedures`,
+        'http://127.0.0.1:8080/api/public/procedures',
+        '/api/public/procedures'
+      ];
+
+      let procedures = [];
+      for (const url of endpoints) {
+        try {
+          const res = await fetch(url);
+          if (res.ok) {
+            const data = await res.json();
+            if (data && Array.isArray(data.procedures) && data.procedures.length > 0) {
+              procedures = data.procedures;
+              break;
+            }
+          }
+        } catch (_) {}
+      }
+
+      // Fallback gracioso com procedimentos oficiais caso o backend esteja offline
+      if (!procedures || procedures.length === 0) {
+        procedures = [
+          { name: 'Limpeza de Pele' },
+          { name: 'Mãos' },
+          { name: 'Pés' }
+        ];
+      }
+
+      if (loadingIndicator) loadingIndicator.classList.add('hidden');
+
+      optionsList.innerHTML = procedures.map(p => `
+        <li 
+          role="option"
+          aria-selected="false"
+          class="procedure-option flex items-center justify-between px-4 py-3 text-sm text-ink/90 hover:bg-sand-light hover:text-gold-dark cursor-pointer transition-colors duration-150 font-medium"
+          data-name="${escapeHtml(p.name)}"
+        >
+          <span>${escapeHtml(p.name)}</span>
+          <span class="check-icon text-gold text-xs font-bold hidden">✓</span>
+        </li>
+      `).join('');
+
+      optionsList.querySelectorAll('.procedure-option').forEach(item => {
+        item.addEventListener('click', () => {
+          selectProcedure(item.getAttribute('data-name'));
+        });
+      });
+    }
+
+    fetchProcedures();
+
+    const labels = {
+      1: 'Muito insatisfeita (1 estrela)',
+      2: 'Poderia melhorar (2 estrelas)',
+      3: 'Bom (3 estrelas)',
+      4: 'Muito bom (4 estrelas)',
+      5: 'Excelente (5 estrelas)'
+    };
+
+    function updateStars(val) {
+      currentRating = val;
+      if (ratingInput) ratingInput.value = val;
+      if (ratingLabel) ratingLabel.textContent = labels[val] || `${val} estrelas`;
+
+      starButtons.forEach(btn => {
+        const btnVal = Number(btn.getAttribute('data-val'));
+        if (btnVal <= val) {
+          btn.classList.add('text-gold');
+          btn.classList.remove('text-gray-300');
+        } else {
+          btn.classList.remove('text-gold');
+          btn.classList.add('text-gray-300');
+        }
+      });
+      updatePreview();
+    }
+
+    starButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const val = Number(btn.getAttribute('data-val'));
+        updateStars(val);
+      });
+    });
+
+    if (form) {
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (processingPhotos || submitBtn.disabled) return;
+        showError('');
+        if (photos.length && !consent.checked) {showError('Autorize a publicação das fotos antes de enviar.');return;}
+
+        const selectedProcedure = hiddenProcedureInput.value.trim();
+        if (!selectedProcedure) {
+          if (procedureError) procedureError.classList.remove('hidden');
+          selectBtn.classList.add('border-red-400');
+          selectBtn.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          return;
+        }
+
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.innerHTML = 'Enviando...';
+        }
+
+        const payload = {
+          client_name: document.getElementById('client_name').value.trim(),
+          procedure_name: selectedProcedure,
+          rating: Number(currentRating),
+          comment: document.getElementById('comment').value.trim(),
+          avatar_url: '',
+          photo_consent: consent.checked,
+          photos: photos.map(({stage,data}) => ({stage,data}))
+        };
+        form.querySelectorAll('input,textarea,button').forEach(element => {element.disabled = true;});
+
+        const endpoints = [
+          `${API_URL}/testimonials`,
+          'http://127.0.0.1:8080/api/public/testimonials',
+          '/api/public/testimonials'
+        ];
+
+        let sent = false;
+        let failureMessage = 'Não foi possível enviar sua avaliação. Tente novamente.';
+        for (const url of endpoints) {
+          try {
+            const res = await fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+            });
+            if (res.ok) {
+              sent = true;
+              break;
+            }
+            const error = await res.json().catch(() => ({}));
+            failureMessage = error.error || failureMessage;
+            break;
+          } catch (_) {}
+        }
+
+        if (sent && form && successBox) {
+          form.classList.add('hidden');
+          successBox.classList.remove('hidden');
+          photos.forEach(photo => URL.revokeObjectURL(photo.url));
+        } else {
+          showError(failureMessage);
+          form.querySelectorAll('input,textarea,button').forEach(element => {element.disabled = false;});
+          submitBtn.innerHTML = submitLabel;
+        }
+      });
+    }
+  })();
+</script>
+
+<style is:global>
+  .review-selected {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .review-selected img {width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px}
+  .review-selected button {width:100%;min-height:36px;font-size:11px;color:#8b6814}
+  [data-pick-stage]:disabled {opacity:.5}
+</style>
