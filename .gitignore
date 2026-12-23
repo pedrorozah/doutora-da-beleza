@@ -6,3 +6,15 @@ __pycache__/
 data/
 *.db
 .DS_Store
+
+# Local environment and databases
+.env
+.env.*
+!.env.example
+*.sqlite
+*.sqlite2
+*.sqlite3
+*.sqlite-*
+*.sqlite2-*
+*.sqlite3-*
+*.db-*

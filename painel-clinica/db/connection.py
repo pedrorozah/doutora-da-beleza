@@ -8,6 +8,7 @@ _INITIALIZED_DBS = set()
 def init_db(db: sqlite3.Connection):
     db.executescript('''
     CREATE TABLE IF NOT EXISTS owner (id INTEGER PRIMARY KEY CHECK(id=1), name TEXT NOT NULL, salt TEXT NOT NULL, password TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS account_recovery (id INTEGER PRIMARY KEY CHECK(id=1), token_hash TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS sessions (token TEXT PRIMARY KEY, expires INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS login_attempts (address TEXT PRIMARY KEY, failures INTEGER NOT NULL, locked_until INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS settings (id INTEGER PRIMARY KEY CHECK(id=1), value TEXT NOT NULL);

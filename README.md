@@ -90,3 +90,14 @@ O painel possui configurações em seção própria, resumo com gráficos e mét
 ## Componentes e contexto de interface
 
 O painel usa componentes responsivos nativos em `painel-clinica/js/ui.js` e `painel-clinica/css/components.css`. O contrato de formulários, filtros, ações, grades e tabelas e a verificação por tamanho estão em `painel-clinica/docs/UI.md`. O site institucional mantém Astro/Tailwind e avaliação exclusiva em `/avaliar`; a prévia e a vitrine reutilizam `site-institucional/public/js/testimonial-card.js` e `public/css/testimonial.css`. Os READMEs e AGENTS de cada módulo documentam os consumidores e a integração com a API.
+
+### Animação dos procedimentos
+Os cards da página principal usam revelação de seda em tom areia ao entrar na tela, uma vez por procedimento por carregamento da página, seguida da entrada do título e preço. Implementação em `site-institucional/src/components/ProceduresCatalog.astro` (no módulo: `src/components/ProceduresCatalog.astro`), sem dependências. Preservar movimento reduzido, foco imediato por teclado e galeria por toque.
+
+Atualizações idênticas vindas da modal e do fetch local não recriam o catálogo, para não interromper a animação de entrada.
+
+A revelação dura 1,6 s e aguarda a foto ativa carregar (ou o fallback de erro). As capas carregam imediatamente com prioridade alta; fotos secundárias só começam após a capa finalizar. A alternância mobile aguarda a próxima imagem estar pronta.
+
+Em Configurações → Segurança, a alteração exige a senha atual e encerra
+as sessões. Gere e guarde um código de recuperação fora do painel para usar
+“Esqueci minha senha” no login. O código é de uso único.

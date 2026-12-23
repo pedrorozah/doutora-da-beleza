@@ -346,3 +346,12 @@ atendimento não cancelado também impedem exclusão.
 
 
 POST settings aceita card_fees com debit_bps/credit_bps/installment_bps inteiros0–10000 (100=1%), fixed_fee centavos0–100000000 e max_installments1–24. Taxa máxima combinada <=100%. POST appointments/complete aceita method (pix/debito/credito/dinheiro/outro; legado outro) e installments (default1). POST payments calcula taxa também. Só crédito parcela, respeitando limite configurado. fee_amount retornado em GET data é snapshot; líquido = amount - fee_amount. Custo arredondado ao centavo mais próximo: amount × (base + adicional × (parcelas−1)) /10000 + fixed_fee, nunca maior que amount. PIX/dinheiro/outro zero. Configuração privada omitida no catálogo público. Taxa incide apenas no saldo restante da conclusão; repetição não duplica. Alterações de data/notas preservam custo histórico.
+
+### Senha e recuperação
+
+- `POST /api/password/recovery-code` exige sessão e body `{"password":"senha atual"}`.
+  Retorna `{"code":"..."}` somente na geração. Substitui o código anterior.
+- `POST /api/password/recover` é público e recebe `{"code":"...","password":"nova senha"}`.
+  O código é de uso único. Cinco códigos inválidos bloqueiam novas tentativas por IP por 15 minutos.
+- `POST /api/password/change` exige sessão e recebe `{"current_password":"...","password":"..."}`.
+- Recuperação e alteração invalidam todas as sessões e removem o código. A senha deve ter 10 a 256 caracteres.

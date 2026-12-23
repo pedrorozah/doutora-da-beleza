@@ -67,3 +67,10 @@ O carrossel mobile e a grade desktop mantêm cards compactos: texto em até 3 li
 `AGENTS.md` contém o mapa dos componentes e as regras da integração estática/API. Na avaliação, `src/pages/avaliar.astro` cuida do formulário, seleção de procedimento, estrelas, fotos por etapa, autorização, remoção e envio. `public/js/testimonial-card.js` e `public/css/testimonial.css` compartilham o card entre a prévia e `src/components/Testimonials.astro`; altere os dois consumidores ao mudar seu contrato. O painel mantém moderação e armazenamento em `services/testimonial_service.py`; contratos em `../painel-clinica/docs/API.md` e `SCHEMA.md`. `/avaliar` pertence exclusivamente a este site; o painel devolve 404 para a página legada.
 
 Cabeçalho, localização, rodapé e WhatsApp sincronizam informações públicas pelo navegador e mantêm fallbacks. O site continua Astro/Tailwind; os componentes CSS nativos do painel são independentes.
+
+### Animação dos procedimentos
+Os cards da página principal usam revelação de seda em tom areia ao entrar na tela, uma vez por procedimento por carregamento da página, seguida da entrada do título e preço. Implementação em `site-institucional/src/components/ProceduresCatalog.astro` (no módulo: `src/components/ProceduresCatalog.astro`), sem dependências. Preservar movimento reduzido, foco imediato por teclado e galeria por toque.
+
+Atualizações idênticas vindas da modal e do fetch local não recriam o catálogo, para não interromper a animação de entrada.
+
+A revelação dura 1,6 s e aguarda a foto ativa carregar (ou o fallback de erro). As capas carregam imediatamente com prioridade alta; fotos secundárias só começam após a capa finalizar. A alternância mobile aguarda a próxima imagem estar pronta.

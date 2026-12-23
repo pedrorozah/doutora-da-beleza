@@ -193,3 +193,7 @@ a taxa incide apenas no saldo restante. payments.fee_amount guarda o custo hist�
 Financeiro/Resumo somam essas taxas aos custos, sem criar despesas duplicadas.
 Editar valor/forma/parcelas de pagamento recalcula; mudar data/notas preserva a taxa.
 Configurações novas não alteram pagamentos antigos; defaults zero e máximo 24.
+
+A seção Segurança usa cartões e formulários responsivos compartilhados.
+O código de recuperação é exibido após confirmação da senha e deve ser guardado
+fora do painel. O login oferece formulário de recuperação com confirmação de senha.

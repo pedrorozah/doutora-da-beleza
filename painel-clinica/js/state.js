@@ -54,6 +54,7 @@ export const statuses = {
 };
 
 export const configSections = [
+  { id: 'seguranca', label: 'Segurança', icon: '🔒', title: 'Configurações — Segurança', description: 'Altere a senha ou gere um código de recuperação.' },
   { id: 'horarios', label: 'Horários & Bloqueios', icon: '🕒', title: 'Configurações — Horários & Bloqueios', description: 'Edite o expediente dos dias selecionados, vincule dias às pausas e salve os horários ou configure bloqueios de agenda.' },
   { id: 'perfil', label: 'Perfil da Clínica', icon: '🏛️', title: 'Configurações — Perfil da Clínica', description: 'Informações apresentadas na página pública de autoagendamento e utilizadas nas mensagens automáticas.' },
   { id: 'banner', label: 'Aviso no Agendamento', icon: '📢', title: 'Configurações — Aviso no Agendamento', description: 'Comunique recados, avisos ou promoções em destaque no topo da página de agendamento online.' },

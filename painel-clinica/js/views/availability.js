@@ -1,3 +1,4 @@
+import { renderSecurity } from './security.js';
 import { renderCardFees } from './card-fees.js';
 import { state } from '../state.js';
 import { escape, dateLabel, formatBrazilianPhone, cleanInstagramHandle } from '../utils.js';
@@ -33,6 +34,7 @@ export function renderAvailability() {
 
   return `
     <div class="config-section-container">
+      ${currentTab === 'seguranca' ? renderSecurity() : ''}
       ${currentTab === 'horarios' ? renderHorariosTab(settings) : ''}
       ${currentTab === 'perfil' ? renderPerfilTab(profile) : ''}
       ${currentTab === 'banner' ? renderBannerTab(banner) : ''}

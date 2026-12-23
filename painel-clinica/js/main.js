@@ -4,6 +4,7 @@ import { api, setUnauthorizedHandler } from './api.js';
 import { closeDesktopActionMenu, toggleDesktopActionMenu, closeDisplacedActionMenus } from './ui.js';
 
 import { renderAuth } from './views/auth.js';
+import { submitSecurity } from './views/security.js';
 import { renderAgenda } from './views/agenda.js';
 import { renderAppointments, editAppointment, confirmCancelAppointment, updateProcedureTotals } from './views/appointments.js';
 import { renderClients, editClient, viewClient } from './views/clients.js';
@@ -607,6 +608,10 @@ document.addEventListener('change', event => {
 document.addEventListener('submit', async event => {
   event.preventDefault();
   const form = event.target;
+  if (['recover-form', 'change-password-form', 'recovery-code-form'].includes(form.id)) {
+    await submitSecurity(form);
+    return;
+  }
   if (form.photosLoading) return;
   let payload = Object.fromEntries(new FormData(form));
   const errorBox = form.querySelector('.error');

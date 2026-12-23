@@ -247,3 +247,12 @@ a taxa incide apenas no saldo restante. payments.fee_amount guarda o custo hist�
 Financeiro/Resumo somam essas taxas aos custos, sem criar despesas duplicadas.
 Editar valor/forma/parcelas de pagamento recalcula; mudar data/notas preserva a taxa.
 Configurações novas não alteram pagamentos antigos; defaults zero e máximo 24.
+
+### Recuperação e alteração de senha
+
+Em Configurações → Segurança, a pessoa autenticada pode alterar a senha
+informando a atual ou gerar um código de recuperação após confirmar a senha.
+O código é exibido uma vez, deve ser guardado fora do painel e substitui o anterior.
+Na tela de login, “Esqueci minha senha” aceita o código e uma nova senha.
+Alterar ou recuperar a senha invalida todas as sessões e o código anterior.
+Sem código e sem acesso à conta, a recuperação exige acesso administrativo local ao banco.

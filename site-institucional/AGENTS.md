@@ -107,3 +107,10 @@ As fotos da galeria preenchem a área com `object-fit: cover`; setas usam SVG ce
 A rota `/avaliar` é exclusiva deste site; não reative `painel-clinica/avaliar.html`. A prévia e a vitrine usam os mesmos `public/js/testimonial-card.js` e `public/css/testimonial.css`: valide ambos ao modificar o card ou sua modal. Preserve seleção múltipla de procedimentos (com indicador `✓` dourado e nomes concatenados por `, ` em `procedure_name`)/estrelas, remoção de fotos, autorização desmarcada inicialmente, limite de tamanho antes da conversão e envio pendente até resposta positiva. Endpoints e armazenamento estão documentados em `../painel-clinica/docs/API.md` e `SCHEMA.md`.
 
 Cabeçalho, mapa, rodapé e WhatsApp mantêm sincronização do perfil público e fallbacks. As regras responsivas novas do painel estão em `../painel-clinica/docs/UI.md`; não importar essa folha no site Astro.
+
+### Animação dos procedimentos
+Os cards da página principal usam revelação de seda em tom areia ao entrar na tela, uma vez por procedimento por carregamento da página, seguida da entrada do título e preço. Implementação em `site-institucional/src/components/ProceduresCatalog.astro` (no módulo: `src/components/ProceduresCatalog.astro`), sem dependências. Preservar movimento reduzido, foco imediato por teclado e galeria por toque.
+
+Atualizações idênticas vindas da modal e do fetch local não recriam o catálogo, para não interromper a animação de entrada.
+
+A revelação dura 1,6 s e aguarda a foto ativa carregar (ou o fallback de erro). As capas carregam imediatamente com prioridade alta; fotos secundárias só começam após a capa finalizar. A alternância mobile aguarda a próxima imagem estar pronta.

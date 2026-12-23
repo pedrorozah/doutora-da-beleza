@@ -50,6 +50,24 @@ class ClinicTest(unittest.TestCase):
         connection.close()
         return status, result
 
+    def test_password_recovery_and_change(self):
+        self.bootstrap()
+        original_cookie = self.cookie
+        self.assertEqual(self.request('password/recovery-code', {'password': 'wrong-password'})[0], 400)
+        status, result = self.request('password/recovery-code', {'password': 'senha-longa-de-teste'})
+        self.assertEqual(status, 200)
+        code = result['code']
+        self.assertEqual(self.request('password/recover', {'code': 'invalid', 'password': 'nova-senha-123'})[0], 400)
+        self.assertEqual(self.request('password/recover', {'code': code, 'password': 'nova-senha-123'})[0], 200)
+        self.cookie = original_cookie
+        self.assertFalse(self.request('session')[1]['authenticated'])
+        self.assertEqual(self.request('password/recover', {'code': code, 'password': 'outra-senha-123'})[0], 400)
+        self.assertEqual(self.request('login', {'password': 'nova-senha-123'})[0], 200)
+        self.assertEqual(self.request('password/change', {'current_password': 'wrong', 'password': 'outra-senha-123'})[0], 400)
+        self.assertEqual(self.request('password/change', {'current_password': 'nova-senha-123', 'password': 'outra-senha-123'})[0], 200)
+        self.assertFalse(self.request('session')[1]['authenticated'])
+        self.assertEqual(self.request('login', {'password': 'outra-senha-123'})[0], 200)
+
     def test_card_fees_completion_and_snapshot(self):
         self.bootstrap()
         fees = dict(debit_bps=200, credit_bps=300, installment_bps=100, fixed_fee=50, max_installments=6)
@@ -907,3 +925,4 @@ class ClinicTest(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+

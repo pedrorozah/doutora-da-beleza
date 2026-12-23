@@ -9,7 +9,8 @@ from services.appointment_completion_service import complete_appointment
 from services.payment_cost_service import payment_cost, validate_card_fees
 from services.settings_validation import validate_breaks, pix_key, structured_address
 from services.auth_service import (
-    is_authenticated, get_session_info, handle_setup, handle_login, handle_logout
+    is_authenticated, get_session_info, handle_setup, handle_login, handle_logout,
+    create_recovery_code, recover_password, change_password
 )
 from services.scheduling_service import available, get_available_slots, create_public_appointment
 from services.procedure_service import (
@@ -191,6 +192,12 @@ def handle_post(handler, path: str, data: dict, db, token: str, client_address: 
             handler.json_response(200, {'ok': True}, msg_or_cookie)
             return
 
+    if path == '/api/password/recover':
+        ok, message = recover_password(db, data, client_address)
+        db.commit()
+        handler.json_response(200 if ok else 400, {'ok': True} if ok else {'error': message})
+        return
+
     if path == '/api/public/appointments':
         result = create_public_appointment(db, data)
         db.commit()
@@ -205,6 +212,18 @@ def handle_post(handler, path: str, data: dict, db, token: str, client_address: 
 
     if not is_authenticated(db, token):
         handler.json_response(401, {'error': 'Entre novamente para continuar.'})
+        return
+
+    if path == '/api/password/recovery-code':
+        code = create_recovery_code(db, data)
+        db.commit()
+        handler.json_response(200, {'code': code})
+        return
+
+    if path == '/api/password/change':
+        change_password(db, data)
+        db.commit()
+        handler.json_response(200, {'ok': True}, 'session=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0')
         return
 
     if path == '/api/logout':

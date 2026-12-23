@@ -164,3 +164,10 @@ para compatibilidade; nomes e preço históricos são preservados sem edição.
 
 
 payments.fee_amount INTEGER NOT NULL DEFAULT 0: custo histórico do cartão em centavos, migração preserva pagamentos antigos com zero. settings.card_fees: debit_bps, credit_bps, installment_bps, fixed_fee, max_installments; defaults zero e máximo24.
+
+### `account_recovery`
+
+Tabela de código de recuperação da conta única. `id` é fixo em 1 e
+`token_hash` guarda o SHA-256 do código aleatório. A tabela é criada na
+inicialização para bancos existentes. Alterar ou recuperar a senha remove o registro.
+As senhas usam scrypt com salt individual.
