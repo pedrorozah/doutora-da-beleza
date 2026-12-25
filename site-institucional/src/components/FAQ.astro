@@ -23,19 +23,19 @@ const faqs = [
 ];
 ---
 
-<section id="faq" class="py-14 sm:py-20 bg-obsidian-soft border-t border-gold/20 relative">
+<section id="faq" class="py-14 sm:py-20 bg-white border-t border-neutral-200 relative">
   <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
 
     <div class="text-center mb-10 space-y-2.5">
-      <span class="text-xs uppercase tracking-[0.2em] text-gold font-bold">Dúvidas Frequentes</span>
-      <h2 class="text-3xl sm:text-4xl font-serif font-bold text-chalk">
-        Perguntas & <span class="text-transparent bg-clip-text bg-gradient-to-r from-gold-light via-gold to-gold-dark italic">Respostas</span>
+      <span class="text-xs uppercase tracking-[0.2em] text-gold-dark font-bold">Dúvidas Frequentes</span>
+      <h2 class="text-3xl sm:text-4xl font-serif font-bold text-obsidian">
+        Perguntas & <span class="text-transparent bg-clip-text bg-gradient-to-r from-gold-dark via-gold to-gold-dark italic">Respostas</span>
       </h2>
     </div>
 
     <div class="space-y-3.5">
       {faqs.map((faq) => (
-        <details class="group bg-obsidian-card border border-gold/20 rounded-2xl p-5 hover:border-gold/55 [&_summary::-webkit-details-marker]:hidden transition-colors">
+        <details class="group bg-obsidian-card border border-gold/30 rounded-2xl p-5 shadow-md hover:border-gold [&_summary::-webkit-details-marker]:hidden transition-colors">
           <summary class="flex items-center justify-between cursor-pointer font-bold text-chalk text-base select-none">
             <span>{faq.q}</span>
             <span class="ml-4 shrink-0 text-gold transition-transform duration-300 group-open:rotate-180">

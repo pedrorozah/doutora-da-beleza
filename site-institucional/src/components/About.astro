@@ -17,7 +17,7 @@ const pillars = [
 ];
 ---
 
-<section id="sobre" class="py-14 sm:py-20 bg-obsidian-soft border-y border-gold/20 relative overflow-hidden">
+<section id="sobre" class="py-14 sm:py-20 bg-white border-y border-neutral-200 relative overflow-hidden">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
     <!-- Bloco 1: O Estúdio e as 3 Especialistas -->
@@ -25,9 +25,9 @@ const pillars = [
 
       <div class="lg:col-span-5 relative order-2 lg:order-1">
         <div class="relative mx-auto max-w-sm">
-          <div class="absolute -top-3 -left-3 w-full h-full border border-gold/40 rounded-3xl pointer-events-none"></div>
+          <div class="absolute -top-3 -left-3 w-full h-full border border-gold/60 rounded-3xl pointer-events-none"></div>
 
-          <div class="overflow-hidden rounded-3xl shadow-2xl bg-obsidian-card border border-gold/25 aspect-[4/5] relative">
+          <div class="overflow-hidden rounded-3xl shadow-2xl bg-obsidian border border-gold/35 aspect-[4/5] relative">
             <img
               src="/images/dra-sobre.jpg"
               alt={`Equipe e Estúdio ${clinicName}`}
@@ -47,27 +47,27 @@ const pillars = [
       </div>
 
       <div class="lg:col-span-7 space-y-5 order-1 lg:order-2">
-        <div class="inline-flex items-center gap-2 text-gold text-xs sm:text-sm font-semibold tracking-[0.2em] uppercase">
+        <div class="inline-flex items-center gap-2 text-gold-dark text-xs sm:text-sm font-semibold tracking-[0.2em] uppercase">
           <span class="w-8 h-[1px] bg-gold"></span>
           O Estúdio
         </div>
 
-        <h2 class="text-3xl sm:text-4xl font-serif font-bold text-chalk leading-tight">
-          Três profissionais dedicadas a valorizar a sua <span class="text-transparent bg-clip-text bg-gradient-to-r from-gold-light via-gold to-gold-dark italic">beleza real</span>.
+        <h2 class="text-3xl sm:text-4xl font-serif font-bold text-obsidian leading-tight">
+          Três profissionais dedicadas a valorizar a sua <span class="text-transparent bg-clip-text bg-gradient-to-r from-gold-dark via-gold to-gold-dark italic">beleza real</span>.
         </h2>
 
-        <p class="text-base text-chalk-soft/85 leading-relaxed">
-          Na <strong class="text-chalk">{clinicName}</strong>, reunimos estética facial, cabeleireira, unhas e cílios em um espaço pensado para oferecer conforto, privacidade e <strong class="text-gold-light font-semibold">atendimento individualizado</strong>.
+        <p class="text-base text-neutral-700 leading-relaxed">
+          Na <strong class="text-obsidian">{clinicName}</strong>, reunimos estética facial, cabeleireira, unhas e cílios em um espaço pensado para oferecer conforto, privacidade e <strong class="text-gold-dark font-semibold">atendimento individualizado</strong>.
         </p>
 
         <div class="pt-1 flex flex-wrap items-center gap-2.5 text-xs font-semibold text-gold-light">
-          <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-obsidian border border-gold/35">
+          <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-obsidian border border-gold/45">
             ✓ Atendimento Individualizado
           </span>
-          <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-obsidian border border-gold/35">
+          <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-obsidian border border-gold/45">
             ✓ Ambiente Asséptico
           </span>
-          <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-obsidian border border-gold/35">
+          <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-obsidian border border-gold/45">
             ✓ Linha Homologada Anvisa
           </span>
         </div>
@@ -75,18 +75,18 @@ const pillars = [
     </div>
 
     <!-- Bloco 2: Cards Compactos e Objetivos (ALT-03) -->
-    <div class="pt-10 border-t border-gold/20">
+    <div class="pt-10 border-t border-neutral-200">
       <div class="text-center max-w-2xl mx-auto mb-7">
-        <span class="text-xs uppercase tracking-[0.2em] text-gold font-bold">Rigor e transparência</span>
-        <h3 class="text-2xl sm:text-3xl font-serif font-bold text-chalk mt-1.5">
-          Excelência em cada etapa do <span class="text-transparent bg-clip-text bg-gradient-to-r from-gold-light via-gold to-gold-dark italic">seu atendimento</span>
+        <span class="text-xs uppercase tracking-[0.2em] text-gold-dark font-bold">Rigor e transparência</span>
+        <h3 class="text-2xl sm:text-3xl font-serif font-bold text-obsidian mt-1.5">
+          Excelência em cada etapa do <span class="text-transparent bg-clip-text bg-gradient-to-r from-gold-dark via-gold to-gold-dark italic">seu atendimento</span>
         </h3>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
         {pillars.map((item) => (
-          <div class="px-4 py-3.5 rounded-2xl bg-obsidian-card border border-gold/20 hover:border-gold/60 transition-colors flex items-center gap-3.5">
-            <span class="w-9 h-9 rounded-xl bg-obsidian border border-gold/35 text-gold-light font-serif font-bold text-sm flex items-center justify-center shrink-0">
+          <div class="px-4 py-3.5 rounded-2xl bg-obsidian-card border border-gold/30 hover:border-gold shadow-md transition-colors flex items-center gap-3.5">
+            <span class="w-9 h-9 rounded-xl bg-obsidian border border-gold/40 text-gold-light font-serif font-bold text-sm flex items-center justify-center shrink-0">
               {item.num}
             </span>
             <div class="min-w-0">

@@ -26,19 +26,19 @@ const steps = [
 ];
 ---
 
-<section id="como-funciona" class="py-14 sm:py-20 bg-obsidian relative">
+<section id="como-funciona" class="py-14 sm:py-20 bg-white relative">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
     <div class="text-center max-w-2xl mx-auto mb-10">
-      <span class="text-xs uppercase tracking-[0.2em] text-gold font-bold">Autoagendamento Online</span>
-      <h2 class="text-3xl sm:text-4xl font-serif font-bold text-chalk mt-2">
-        Agende em <span class="text-transparent bg-clip-text bg-gradient-to-r from-gold-light via-gold to-gold-dark italic">menos de 2 minutos</span>
+      <span class="text-xs uppercase tracking-[0.2em] text-gold-dark font-bold">Autoagendamento Online</span>
+      <h2 class="text-3xl sm:text-4xl font-serif font-bold text-obsidian mt-2">
+        Agende em <span class="text-transparent bg-clip-text bg-gradient-to-r from-gold-dark via-gold to-gold-dark italic">menos de 2 minutos</span>
       </h2>
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
       {steps.map((step) => (
-        <div class="bg-obsidian-card p-6 rounded-2xl border border-gold/25 hover:border-gold/60 transition-colors flex flex-col justify-between">
+        <div class="bg-obsidian-card p-6 rounded-2xl border border-gold/30 hover:border-gold shadow-lg transition-colors flex flex-col justify-between">
           <div>
             <span class="text-3xl font-serif font-bold text-gold block mb-3">{step.number}</span>
             <h3 class="text-lg font-serif font-bold text-chalk mb-1.5">{step.title}</h3>
@@ -52,7 +52,7 @@ const steps = [
       <a
         href={bookingUrl}
         data-booking-link
-        class="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-gold-light via-gold to-gold-dark hover:brightness-110 text-obsidian px-8 py-3.5 rounded-full font-bold text-sm uppercase tracking-wider shadow-lg shadow-gold/20 hover:-translate-y-0.5 transition-all duration-200"
+        class="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-gold-light via-gold to-gold-dark hover:brightness-105 text-obsidian px-8 py-3.5 rounded-full font-bold text-sm uppercase tracking-wider shadow-lg shadow-gold/25 hover:-translate-y-0.5 transition-all duration-200"
       >
         <span>Agendar agora</span>
       </a>

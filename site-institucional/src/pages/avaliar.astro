@@ -8,26 +8,26 @@ const API_URL = import.meta.env.PUBLIC_API_URL || "http://localhost:8080/api/pub
   title="Deixe sua Avaliação · Doutoras da Beleza"
   description="Compartilhe sua experiência e ajude outras mulheres a conhecerem os cuidados da Doutoras da Beleza."
 >
-  <div class="min-h-screen bg-obsidian py-12 px-4 sm:px-6 lg:px-8 flex flex-col justify-center items-center">
+  <div class="min-h-screen bg-white py-12 px-4 sm:px-6 lg:px-8 flex flex-col justify-center items-center">
     
     <!-- Link de Retorno e Logo -->
     <div class="text-center mb-8">
-      <a href="/" class="inline-block group mb-4">
+      <a href="/" class="inline-block group mb-4 bg-obsidian px-5 py-2.5 rounded-2xl border border-gold/35 shadow-md">
         <img 
           src="/logo.png" 
           alt="Doutoras da Beleza" 
-          class="h-12 w-auto object-contain mx-auto"
+          class="h-11 w-auto object-contain mx-auto"
           onerror="this.src='/monograma-logo.png'"
         />
       </a>
-      <h1 class="text-2xl sm:text-3xl font-serif font-bold text-chalk">Sua Opinião Faz a Diferença</h1>
-      <p class="text-xs sm:text-sm text-chalk-muted mt-1 max-w-md mx-auto">
+      <h1 class="text-2xl sm:text-3xl font-serif font-bold text-obsidian">Sua Opinião Faz a Diferença</h1>
+      <p class="text-xs sm:text-sm text-neutral-600 mt-1 max-w-md mx-auto">
         Conte-nos como foi seu procedimento e o resultado alcançado.
       </p>
     </div>
 
     <!-- Card do Formulário -->
-    <div class="w-full max-w-lg bg-obsidian-card rounded-3xl p-6 sm:p-10 border border-obsidian-border shadow-xl">
+    <div class="w-full max-w-lg bg-obsidian-card rounded-3xl p-6 sm:p-10 border border-gold/30 shadow-2xl">
       
       <!-- Formulário Ativo -->
       <form id="form-review" class="space-y-6">
