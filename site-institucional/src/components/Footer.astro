@@ -16,35 +16,33 @@ const {
   apiUrl = "http://localhost:8080/api/public",
   instagramUser = "doutoras_da_beleza",
   whatsappNumber = "11987654321",
-  address = "Atendimento com hora marcada em consultório privativo"
+  address = "Atendimento com hora marcada no estúdio"
 } = Astro.props;
 
 const cleanPhone = whatsappNumber.replace(/\D/g, '');
 const formattedPhone = formatBrazilianPhone(whatsappNumber);
 ---
 
-<footer class="bg-ink text-sand-light pt-12 sm:pt-16 pb-10 border-t border-gold/30">
+<footer class="bg-obsidian text-chalk-soft pt-12 sm:pt-16 pb-10 border-t border-gold/30">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-9 lg:gap-12 pb-10 border-b border-white/10">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-9 lg:gap-12 pb-10 border-b border-obsidian-border">
 
       <!-- Marca & Propósito -->
       <div class="space-y-4">
-        <a href="/" class="inline-block font-serif text-xl text-gold-light tracking-wide">Doutora da Beleza</a>
-        <p class="text-sm text-sand/80 leading-relaxed font-normal max-w-sm">
-          Clínica especializada em estética facial e corporal de alto padrão. Cuidado humanizado, protocolos científicos e foco na sua beleza natural.
+        <a href="/" class="inline-block font-serif text-xl text-gold-light tracking-wide font-bold">Doutoras da Beleza</a>
+        <p class="text-sm text-chalk-muted leading-relaxed font-normal max-w-sm">
+          Estúdio de beleza completo reunindo estética facial, cabelo, unhas e cílios com atendimento individualizado e linha homologada Anvisa.
         </p>
-        <div class="pt-2 text-xs text-sand/70">
-          <p>Responsável Técnica · Especialista em Estética Avançada</p>
+        <div class="pt-1 text-xs text-chalk-muted">
+          <p>Estética Facial · Cabeleireira · Unhas · Cílios</p>
           <p>Atendimento exclusivo com hora marcada</p>
         </div>
       </div>
 
       <!-- Contato -->
       <div class="space-y-4">
-        <h2 class="font-serif text-sm text-gold-light uppercase tracking-wider">Contato</h2>
-
-
-        <div class="pt-2 flex flex-col items-start gap-3 text-sm text-sand/80">
+        <h2 class="font-serif text-sm text-gold uppercase tracking-wider font-bold">Contato</h2>
+        <div class="pt-1 flex flex-col items-start gap-3 text-sm text-chalk-soft">
           <a
             href={`https://www.instagram.com/${instagramUser}/`}
             target="_blank"
@@ -66,31 +64,32 @@ const formattedPhone = formatBrazilianPhone(whatsappNumber);
         </div>
       </div>
 
+      <!-- Localização -->
       <div class="space-y-4">
-        <h2 class="font-serif text-sm text-gold-light uppercase tracking-wider">Localização</h2>
-        <address class="not-italic text-sm text-sand/80 leading-relaxed">
+        <h2 class="font-serif text-sm text-gold uppercase tracking-wider font-bold">Localização</h2>
+        <address class="not-italic text-sm text-chalk-soft leading-relaxed">
           <a class="footer-address-link flex items-start gap-3 hover:text-gold-light transition-colors" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`} target="_blank" rel="noopener noreferrer">
             <svg class="footer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
             <span class="footer-address-text">{address}</span>
           </a>
         </address>
-        <a href={bookingUrl} class="inline-block text-sm text-sand/80 hover:text-gold-light transition-colors">Agendamento online</a>
+        <a href={bookingUrl} data-booking-link class="inline-block text-sm font-semibold text-gold-light hover:text-gold transition-colors">Agendamento online →</a>
       </div>
     </div>
 
-    <!-- Barra Inferior de Direitos & Acesso Administrativo -->
-    <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-sand/70">
-      <p>© {new Date().getFullYear()} Doutora da Beleza. Todos os direitos reservados.</p>
+    <!-- Barra Inferior -->
+    <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-chalk-muted">
+      <p>© {new Date().getFullYear()} Doutoras da Beleza. Todos os direitos reservados.</p>
 
       <div class="flex flex-wrap justify-center items-center gap-4">
-        <span>Estética & Autocuidado</span>
+        <span>Estúdio de Beleza</span>
         <a href="/avaliar" class="hover:text-gold-light transition-colors">Deixar Minha Avaliação</a>
         <span>•</span>
         <a
           href={adminUrl}
           target="_blank"
           rel="noopener noreferrer"
-          class="hover:text-sand text-sand/50 font-medium tracking-wide transition-colors"
+          class="hover:text-chalk text-chalk-muted/80 font-medium tracking-wide transition-colors"
         >
           Acesso Administrativo
         </a>
@@ -101,9 +100,9 @@ const formattedPhone = formatBrazilianPhone(whatsappNumber);
 </footer>
 
 <style>
-  .footer-icon { width: 1rem; height: 1rem; flex-shrink: 0; margin-top: .15rem; color: #f5eed9; }
+  .footer-icon { width: 1rem; height: 1rem; flex-shrink: 0; margin-top: .15rem; color: #D4AF37; }
   footer a span { overflow-wrap: anywhere; min-width: 0; }
-  footer a:focus-visible { outline: 2px solid #f5eed9; outline-offset: 4px; }
+  footer a:focus-visible { outline: 2px solid #D4AF37; outline-offset: 4px; }
 </style>
 
 <script is:inline define:vars={{ apiUrl }}>

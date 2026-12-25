@@ -3,9 +3,9 @@ export function renderAuth(setup, recovery = false) {
   if (!app) return;
   app.innerHTML = `
     <main class="auth card">
-      <div class="auth-brand"><img src="/logo.png" alt="Doutora da Beleza" class="brand-logo-large" onerror="this.style.display='none'"></div>
+      <div class="auth-brand"><img src="/logo.png" alt="Doutoras da Beleza" class="brand-logo-large" onerror="this.style.display='none'"></div>
       <h1>${recovery ? 'Recuperar senha' : setup ? 'Seu painel começa aqui' : 'Bem-vinda de volta'}</h1>
-      <p class="muted">${recovery ? 'Informe o código de recuperação salvo nas configurações.' : setup ? 'Crie seu acesso para organizar a rotina da clínica.' : 'Entre para acompanhar os próximos atendimentos.'}</p>
+      <p class="muted">${recovery ? 'Informe o código de recuperação salvo nas configurações.' : setup ? 'Crie seu acesso para organizar a rotina do estúdio.' : 'Entre para acompanhar os próximos atendimentos.'}</p>
       <form id="${recovery ? 'recover-form' : 'auth-form'}" data-setup="${setup}">
         ${setup ? '<label>Seu nome<input name="name" required maxlength="100" autocomplete="name"></label>' : ''}
         ${recovery ? '<label>Código de recuperação<input name="code" required maxlength="256" autocomplete="off"></label>' : ''}

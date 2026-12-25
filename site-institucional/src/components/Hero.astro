@@ -11,102 +11,108 @@ const {
   whatsappNumber = "11987654321"
 } = Astro.props;
 
-const whatsappLink = `https://wa.me/55${whatsappNumber.replace(/\D/g, '')}?text=${encodeURIComponent("Olá! Gostaria de mais informações sobre os atendimentos da Doutora da Beleza.")}`;
+const whatsappLink = `https://wa.me/55${whatsappNumber.replace(/\D/g, '')}?text=${encodeURIComponent("Olá! Gostaria de agendar um atendimento no estúdio Doutoras da Beleza.")}`;
 ---
 
-<section class="relative pt-32 pb-16 md:pt-40 md:pb-24 overflow-hidden bg-gradient-to-b from-white via-sand-light/50 to-sand-light">
-  
-  <!-- Elementos de Fundo Decorativos -->
-  <div class="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-gold-light/40 rounded-full blur-3xl pointer-events-none -z-10"></div>
-  <div class="absolute top-1/3 right-10 w-72 h-72 bg-nude/40 rounded-full blur-2xl pointer-events-none -z-10"></div>
+<section class="relative pt-28 pb-16 md:pt-36 md:pb-24 overflow-hidden bg-obsidian">
+  <!-- Brilho dourado sutil sobre preto absoluto -->
+  <div class="absolute -top-24 left-1/2 -translate-x-1/2 w-[680px] h-[380px] bg-gold/10 rounded-full blur-3xl pointer-events-none"></div>
 
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
-      
-      <!-- Coluna de Texto (7 colunas no desktop) -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+
+      <!-- Coluna Editorial (7 colunas) -->
       <div class="lg:col-span-7 text-center lg:text-left space-y-6">
-        
-        <!-- Título Principal -->
-        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-serif font-bold text-ink leading-[1.15] tracking-tight">
-          Tratamentos que respeitam sua identidade e realçam sua <span class="text-transparent bg-clip-text bg-gradient-to-r from-gold to-gold-dark italic">beleza natural</span>.
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-gold/40 bg-obsidian-card text-gold-light text-[11px] sm:text-xs font-semibold uppercase tracking-[0.18em]">
+          <span>Estúdio de Beleza Completo</span>
+        </div>
+
+        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-serif font-bold text-chalk leading-[1.12] tracking-tight">
+          Beleza autoral em um só espaço: <span class="text-transparent bg-clip-text bg-gradient-to-r from-gold-light via-gold to-gold-dark italic">estética, cabelo, unhas e cílios</span>.
         </h1>
 
-        <!-- Descrição -->
-        <p class="text-lg sm:text-xl text-ink/80 max-w-2xl mx-auto lg:mx-0 font-normal leading-relaxed">
-          Protocolos modernos e individualizados para harmonizar traços, revitalizar a pele e valorizar sua melhor versão com o cuidado e a dedicação que você merece.
+        <p class="text-base sm:text-lg text-chalk-soft/85 max-w-2xl mx-auto lg:mx-0 font-normal leading-relaxed">
+          Na <strong class="text-chalk">Doutoras da Beleza</strong>, três especialistas cuidam de você com <strong class="text-gold-light font-semibold">atendimento individualizado</strong>, hora marcada e produtos de linha homologada Anvisa.
         </p>
 
-        <!-- Botões de Ação (CTAs em Title Case e Hierarquia Clara) -->
-        <div class="pt-2 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
-          <a 
-            href="#procedimentos"
-            class="w-full sm:w-auto inline-flex items-center justify-center bg-gradient-to-r from-gold to-gold-dark hover:from-gold-dark hover:to-gold text-white px-8 py-4 rounded-full font-bold text-sm tracking-wide shadow-xl shadow-gold/25 hover:shadow-gold/40 hover:-translate-y-0.5 transition-all duration-200"
+        <!-- CTAs -->
+        <div class="pt-2 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5">
+          <a
+            href={bookingUrl}
+            data-booking-link
+            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-gradient-to-r from-gold-light via-gold to-gold-dark hover:brightness-110 text-obsidian px-8 py-4 rounded-full font-bold text-sm uppercase tracking-wider shadow-xl shadow-gold/20 hover:-translate-y-0.5 transition-all duration-200"
           >
-            <span>Conhecer Procedimentos</span>
+            <span>Agendar agora</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+            </svg>
           </a>
 
-          <a 
+          <a
+            href="#procedimentos"
+            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-obsidian-card hover:bg-obsidian-elevated text-chalk border border-gold/40 hover:border-gold px-7 py-4 rounded-full font-semibold text-sm tracking-wide transition-all duration-200"
+          >
+            <span>Ver Serviços</span>
+          </a>
+
+          <a
             id="hero-btn-whatsapp"
             data-clinic-wpp-link
             href={whatsappLink}
             target="_blank"
             rel="noopener noreferrer"
-            class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 bg-white hover:bg-sand-light text-ink border border-sand-dark px-7 py-4 rounded-full font-semibold text-sm tracking-wide shadow-sm hover:shadow transition-all duration-200"
+            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 text-gold-light hover:text-gold px-4 py-3 text-sm font-semibold transition-colors"
           >
-            <svg class="w-5 h-5 text-[#25D366] fill-current" viewBox="0 0 24 24">
+            <svg class="w-5 h-5 text-[#25D366] fill-current" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0012.04 2zm.01 1.67c2.2 0 4.26.86 5.82 2.42a8.225 8.225 0 012.41 5.83c0 4.54-3.7 8.24-8.24 8.24-1.42 0-2.82-.37-4.06-1.07l-.29-.17-3.12.82.83-3.04-.19-.3a8.21 8.21 0 01-1.26-4.48c0-4.54 3.7-8.24 8.24-8.24zm4.52 11.66c-.25-.13-1.47-.72-1.7-.81-.23-.08-.39-.13-.56.13-.17.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.13-1.06-.39-2.02-1.25-.75-.67-1.26-1.5-1.41-1.75-.14-.25-.02-.39.11-.51.11-.11.25-.29.37-.43.13-.15.17-.25.25-.42.08-.17.04-.31-.02-.44-.06-.13-.56-1.35-.77-1.85-.2-.49-.41-.42-.56-.43h-.48c-.17 0-.44.06-.67.31-.23.25-.88.86-.88 2.1 0 1.24.9 2.44 1.03 2.61.13.17 1.77 2.7 4.29 3.79.6.26 1.07.41 1.44.53.61.2 1.16.17 1.6.1.49-.07 1.47-.6 1.68-1.18.21-.58.21-1.08.15-1.18-.06-.1-.23-.17-.48-.29z" />
             </svg>
-            <span>Falar no WhatsApp</span>
+            <span>WhatsApp</span>
           </a>
         </div>
 
-        <!-- Prova Social em Miniatura -->
-        <div class="pt-6 border-t border-sand-dark/60 grid grid-cols-3 gap-4 max-w-lg mx-auto lg:mx-0">
+        <!-- Métricas Compactas na Dobra (Inspiração Function) -->
+        <div class="pt-6 border-t border-gold/20 grid grid-cols-3 gap-4 max-w-xl mx-auto lg:mx-0">
           <div>
-            <p class="text-2xl sm:text-3xl font-serif font-bold text-ink">1.500+</p>
-            <p class="text-xs sm:text-sm text-ink/70">Atendimentos</p>
+            <p class="text-xl sm:text-2xl font-serif font-bold text-gold-light">3 Especialistas</p>
+            <p class="text-xs text-chalk-muted">Estética, Cabelo & Unhas</p>
           </div>
           <div>
-            <p class="text-2xl sm:text-3xl font-serif font-bold text-gold">4.9 ★</p>
-            <p class="text-xs sm:text-sm text-ink/70">Avaliação Média</p>
+            <p class="text-xl sm:text-2xl font-serif font-bold text-chalk">4 Áreas</p>
+            <p class="text-xs text-chalk-muted">Em um único estúdio</p>
           </div>
           <div>
-            <p class="text-2xl sm:text-3xl font-serif font-bold text-ink">100%</p>
-            <p class="text-xs sm:text-sm text-ink/70">Produtos Aprovados Anvisa</p>
+            <p class="text-xl sm:text-2xl font-serif font-bold text-gold-light">100% Anvisa</p>
+            <p class="text-xs text-chalk-muted">Linha homologada</p>
           </div>
         </div>
-
       </div>
 
-      <!-- Coluna Visual / Foto Real Humanizada em Destaque (5 colunas) -->
+      <!-- Coluna Fotográfica (5 colunas — pronta para fotos reais da equipe/estúdio) -->
       <div class="lg:col-span-5 relative flex justify-center">
         <div class="relative w-full max-w-md">
-          <!-- Moldura Elegante -->
-          <div class="absolute inset-0 bg-gradient-to-tr from-gold to-nude rounded-[2.5rem] transform rotate-3 scale-95 opacity-50 blur-sm"></div>
-          
-          <div class="relative bg-white p-3 rounded-[2.5rem] shadow-2xl border border-sand-dark">
-            <div class="relative overflow-hidden rounded-[2rem] aspect-[4/5] bg-sand">
-              <img 
-                src="/images/hero-clinica.jpg" 
-                alt="Atendimento Estético Acolhedor · Doutora da Beleza" 
+          <div class="absolute -inset-1 bg-gradient-to-tr from-gold/40 via-transparent to-gold-light/30 rounded-[2.2rem] blur-sm pointer-events-none"></div>
+
+          <div class="relative bg-obsidian-card p-2.5 rounded-[2.2rem] border border-gold/35 shadow-2xl">
+            <div class="relative overflow-hidden rounded-[1.8rem] aspect-[4/5] bg-obsidian-soft">
+              <img
+                src="/images/hero-clinica.jpg"
+                alt="Estúdio de Beleza Doutoras da Beleza — Estética Facial, Cabelo, Unhas e Cílios"
                 class="w-full h-full object-cover transition-transform duration-700 hover:scale-105"
+                fetchpriority="high"
                 onerror="this.src='/monograma-logo.png'"
               />
-              <div class="absolute inset-0 bg-gradient-to-t from-ink/60 via-transparent to-transparent pointer-events-none"></div>
-              
-              <!-- Card Flutuante Inferior -->
-              <div class="absolute bottom-4 left-4 right-4 bg-white/95 backdrop-blur-sm p-4 rounded-2xl shadow-lg border border-sand-dark/50">
-                <div class="flex items-center gap-3">
-                  <div class="w-10 h-10 rounded-full bg-gold/15 flex items-center justify-center text-gold font-bold">
-                    ✨
-                  </div>
+              <div class="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/20 to-transparent pointer-events-none"></div>
+
+              <!-- Selo Compacto Inferior -->
+              <div class="absolute bottom-4 left-4 right-4 bg-obsidian/90 backdrop-blur-md p-3.5 rounded-2xl border border-gold/35">
+                <div class="flex items-center justify-between gap-3">
                   <div>
-                    <h4 class="text-xs font-bold text-ink uppercase tracking-wider">Protocolos Personalizados</h4>
-                    <p class="text-xs text-ink/70">Avaliação detalhada para o seu biotipo</p>
+                    <p class="text-[11px] font-bold text-gold-light uppercase tracking-widest">Atendimento Individualizado</p>
+                    <p class="text-xs text-chalk-soft mt-0.5">Cabelo · Unhas · Cílios · Estética Facial</p>
                   </div>
+                  <span class="w-9 h-9 rounded-full bg-gold/15 border border-gold/40 flex items-center justify-center text-gold-light shrink-0" aria-hidden="true">✦</span>
                 </div>
               </div>
-
             </div>
           </div>
         </div>
@@ -117,7 +123,6 @@ const whatsappLink = `https://wa.me/55${whatsappNumber.replace(/\D/g, '')}?text=
 </section>
 
 <script is:inline define:vars={{ apiUrl }}>
-  // Sincronizar dinamicamente o link do WhatsApp com os dados da clínica se disponíveis
   (async function() {
     async function syncHero() {
       try {
@@ -138,7 +143,7 @@ const whatsappLink = `https://wa.me/55${whatsappNumber.replace(/\D/g, '')}?text=
                 const clean = phone.replace(/\D/g, '');
                 const btn = document.getElementById('hero-btn-whatsapp');
                 if (btn && clean) {
-                  btn.setAttribute('href', `https://wa.me/55${clean}?text=${encodeURIComponent("Olá! Gostaria de mais informações sobre os atendimentos da Doutora da Beleza.")}`);
+                  btn.setAttribute('href', `https://wa.me/55${clean}?text=${encodeURIComponent("Olá! Gostaria de agendar um atendimento no estúdio Doutoras da Beleza.")}`);
                 }
                 break;
               }

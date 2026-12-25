@@ -13,18 +13,18 @@ import Footer from '../components/Footer.astro';
 import ProceduresModal from '../components/ProceduresModal.astro';
 import WhatsAppButton from '../components/WhatsAppButton.astro';
 
-// Configurações do sistema local
+// Configurações do sistema local / produção
 const BOOKING_URL = import.meta.env.PUBLIC_BOOKING_URL || "http://localhost:8080/agendar";
 const API_URL = import.meta.env.PUBLIC_API_URL || "http://localhost:8080/api/public";
 const ADMIN_URL = import.meta.env.PUBLIC_ADMIN_URL || "http://localhost:8080";
 
-// Dados atualizados da clínica (com fallback resiliente para build estático ou offline)
+// Dados atualizados do estúdio (com fallback resiliente para build estático ou offline)
 let clinicProfile = {
-  clinic_name: "Doutora da Beleza",
+  clinic_name: "Doutoras da Beleza",
   phone: "11987654321",
   instagram: "doutoras_da_beleza",
   address: "Av. Paulista, 1000 - Bela Vista, São Paulo - SP",
-  tagline: "Excelência em Estética Facial, Corporal e Bem-Estar"
+  tagline: "Estúdio de Beleza · Estética Facial, Cabelo, Unhas e Cílios"
 };
 
 try {
@@ -55,10 +55,9 @@ try {
 ---
 
 <Layout
-  title="Doutora da Beleza · Clínica de Estética Avançada & Autoagendamento"
-  description="Realce sua beleza natural com cuidados exclusivos, protocolos personalizados de rejuvenescimento e autoagendamento online 24h."
+  title="Doutoras da Beleza · Estúdio de Beleza & Autoagendamento"
+  description="Estúdio de beleza completo em um único espaço: estética facial, cabelo, unhas e cílios com atendimento individualizado, linha homologada Anvisa e autoagendamento online."
 >
-  <!-- Header Fixo Otimizado (CTA Direto no Mobile) -->
   <Header
     bookingUrl={BOOKING_URL}
     apiUrl={API_URL}
@@ -67,43 +66,34 @@ try {
   />
 
   <main>
-    <!-- 1. Hero Section (Foto Humanizada & Direcionamento Suave) -->
     <Hero
       bookingUrl={BOOKING_URL}
       apiUrl={API_URL}
       whatsappNumber={clinicProfile.phone}
     />
 
-    <!-- 2. Ticker de Prova Social Rápida (Compacto) -->
     <TickerCredentials />
 
-    <!-- 3. Catálogo de Procedimentos (Priorizado no Topo da Jornada com Link Direto ao Agendamento) -->
     <ProceduresCatalog bookingUrl={BOOKING_URL} apiUrl={API_URL} />
 
-    <!-- 4. A Clínica, Filosofia & Pilares de Excelência (Diferenciais Integrados sem Marquee) -->
-    <About />
+    <About clinicName={clinicProfile.clinic_name} />
 
-    <!-- 5. Como Funciona o Agendamento (3 passos claros) -->
     <BookingSteps bookingUrl={BOOKING_URL} />
 
-    <!-- 6. Depoimentos de Pacientes (Carrossel Touch-Friendly no Mobile) -->
     <Testimonials apiUrl={API_URL} />
 
-    <!-- 7. Localização, Horários, Mapa & Estacionamento -->
     <LocationMap
       apiUrl={API_URL}
       whatsappNumber={clinicProfile.phone}
+      instagramUser={clinicProfile.instagram}
       address={clinicProfile.address}
     />
 
-    <!-- 8. Perguntas Frequentes (FAQ) -->
     <FAQ />
   </main>
 
-  <!-- Modal / Bottom Sheet para Seleção de Múltiplos Procedimentos -->
   <ProceduresModal bookingUrl={BOOKING_URL} apiUrl={API_URL} />
 
-  <!-- Rodapé Institucional com Acesso Administrativo e Links Claros -->
   <Footer
     bookingUrl={BOOKING_URL}
     adminUrl={ADMIN_URL}
@@ -113,7 +103,6 @@ try {
     instagramUser={clinicProfile.instagram}
   />
 
-  <!-- Botão Flutuante de Atendimento WhatsApp (Substitui o antigo ScrollToggle) -->
   <WhatsAppButton
     apiUrl={API_URL}
     whatsappNumber={clinicProfile.phone}

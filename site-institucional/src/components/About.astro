@@ -1,139 +1,97 @@
 ---
 interface Props {
   clinicName?: string;
-  professionalName?: string;
 }
 
 const {
-  clinicName = "Doutora da Beleza",
-  professionalName = "Dra. Especialista em Estética Avançada"
+  clinicName = "Doutoras da Beleza"
 } = Astro.props;
 
 const pillars = [
-  {
-    num: "01",
-    title: "Avaliação Personalizada",
-    description: "Diagnóstico detalhado da pele e alinhamento de expectativas antes de qualquer procedimento."
-  },
-  {
-    num: "02",
-    title: "Produtos Padrão Ouro",
-    description: "Utilizamos exclusivamente marcas consagradas mundialmente, com chancela e registro na Anvisa."
-  },
-  {
-    num: "03",
-    title: "Biossegurança Rigorosa",
-    description: "Ambiente asséptico, materiais 100% estéreis e descartáveis com controle absoluto de segurança."
-  },
-  {
-    num: "04",
-    title: "Pontualidade & Exclusividade",
-    description: "Reserva de tempo adequado sem sobreposição de horários, garantindo atenção total a você."
-  },
-  {
-    num: "05",
-    title: "Naturalidade & Harmonia",
-    description: "Intervenções planejadas para rejuvenescer e realçar traços sem transformar sua essência."
-  },
-  {
-    num: "06",
-    title: "Acompanhamento Pós-Procedimento",
-    description: "Orientações completas de cuidados e acompanhamento atencioso durante a recuperação."
-  }
+  { num: "01", title: "Avaliação personalizada", summary: "Alinhamento individual antes de cada serviço." },
+  { num: "02", title: "Linha homologada Anvisa", summary: "Cosméticos e ativos certificados." },
+  { num: "03", title: "Biossegurança rigorosa", summary: "Ambiente asséptico e materiais esterilizados." },
+  { num: "04", title: "Horário pontual", summary: "Agenda organizada sem filas ou espera." },
+  { num: "05", title: "3 especialistas", summary: "Estética facial, cabelo, unhas e cílios juntos." },
+  { num: "06", title: "Cuidado pós-atendimento", summary: "Orientações claras para manter o resultado." }
 ];
 ---
 
-<section id="sobre" class="py-12 sm:py-16 md:py-24 bg-white relative overflow-hidden">
+<section id="sobre" class="py-14 sm:py-20 bg-obsidian-soft border-y border-gold/20 relative overflow-hidden">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    
-    <!-- Bloco 1: Apresentação da Clínica e Responsável Técnica -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center mb-16 sm:mb-20">
-      
-      <!-- Imagem Humanizada da Profissional / Consultório -->
+
+    <!-- Bloco 1: O Estúdio e as 3 Especialistas -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center mb-14">
+
       <div class="lg:col-span-5 relative order-2 lg:order-1">
-        <div class="relative mx-auto max-w-md">
-          <!-- Moldura geométrica de apoio -->
-          <div class="absolute -top-4 -left-4 w-full h-full border-2 border-gold/40 rounded-3xl -z-10"></div>
-          
-          <div class="overflow-hidden rounded-3xl shadow-xl bg-sand aspect-[3/4] relative">
-            <img 
-              src="/images/dra-sobre.jpg" 
-              alt={`Responsável Técnica · ${clinicName}`} 
+        <div class="relative mx-auto max-w-sm">
+          <div class="absolute -top-3 -left-3 w-full h-full border border-gold/40 rounded-3xl pointer-events-none"></div>
+
+          <div class="overflow-hidden rounded-3xl shadow-2xl bg-obsidian-card border border-gold/25 aspect-[4/5] relative">
+            <img
+              src="/images/dra-sobre.jpg"
+              alt={`Equipe e Estúdio ${clinicName}`}
               class="w-full h-full object-cover transition-transform duration-700 hover:scale-105"
+              loading="lazy"
               onerror="this.src='/monograma-logo.png'"
             />
-            <div class="absolute inset-0 bg-gradient-to-t from-ink/70 via-transparent to-transparent pointer-events-none"></div>
-            
-            <div class="absolute bottom-6 left-6 right-6 text-white">
-              <span class="text-xs uppercase tracking-widest text-amber-200 font-semibold">Atendimento Exclusivo</span>
-              <h3 class="text-xl font-serif font-bold">{clinicName}</h3>
-              <p class="text-xs text-white/85 mt-1">Ambiente acolhedor, privativo e planejado para o seu conforto.</p>
-            </div>
-          </div>
+            <div class="absolute inset-0 bg-gradient-to-t from-obsidian via-transparent to-transparent pointer-events-none"></div>
 
-          <!-- Card de destaque sobreposto -->
-          <div class="absolute -bottom-6 -right-6 bg-white border border-gold/40 p-4 rounded-2xl shadow-xl hidden sm:block max-w-[210px]">
-            <div class="text-gold-dark font-serif font-bold text-base">
-              <span>Cuidado sob Medida</span>
+            <div class="absolute bottom-5 left-5 right-5 text-chalk">
+              <span class="text-[11px] uppercase tracking-[0.2em] text-gold-light font-semibold">Estúdio de Beleza</span>
+              <h3 class="text-xl font-serif font-bold mt-0.5">{clinicName}</h3>
+              <p class="text-xs text-chalk-soft/85 mt-1">Estética facial, cabelo, unhas e cílios com hora marcada.</p>
             </div>
-            <p class="text-xs text-ink/70 mt-1">Atenção dedicada a cada detalhe da sua sessão.</p>
           </div>
         </div>
       </div>
 
-      <!-- Conteúdo Editorial -->
-      <div class="lg:col-span-7 space-y-6 order-1 lg:order-2">
-        <div class="inline-flex items-center gap-2 text-gold-dark text-xs sm:text-sm font-semibold tracking-wider uppercase">
-          <span class="w-8 h-[2px] bg-gold"></span>
-          Nossa Filosofia
+      <div class="lg:col-span-7 space-y-5 order-1 lg:order-2">
+        <div class="inline-flex items-center gap-2 text-gold text-xs sm:text-sm font-semibold tracking-[0.2em] uppercase">
+          <span class="w-8 h-[1px] bg-gold"></span>
+          O Estúdio
         </div>
 
-        <h2 class="text-3xl sm:text-4xl font-serif font-bold text-ink leading-tight">
-          Acreditamos na beleza que respeita a sua história e <span class="text-transparent bg-clip-text bg-gradient-to-r from-gold to-gold-dark italic">valoriza seus traços</span>.
+        <h2 class="text-3xl sm:text-4xl font-serif font-bold text-chalk leading-tight">
+          Três profissionais dedicadas a valorizar a sua <span class="text-transparent bg-clip-text bg-gradient-to-r from-gold-light via-gold to-gold-dark italic">beleza real</span>.
         </h2>
 
-        <p class="text-base sm:text-lg text-ink/80 leading-relaxed font-normal">
-          Na <strong>{clinicName}</strong>, cada atendimento é conduzido com sensibilidade, técnica apurada e escuta atenta. Fugimos dos excessos e padronizações para proporcionar resultados harmônicos, elegantes e duradouros.
+        <p class="text-base text-chalk-soft/85 leading-relaxed">
+          Na <strong class="text-chalk">{clinicName}</strong>, reunimos estética facial, cabeleireira, unhas e cílios em um espaço pensado para oferecer conforto, privacidade e <strong class="text-gold-light font-semibold">atendimento individualizado</strong>.
         </p>
 
-        <p class="text-base sm:text-lg text-ink/80 leading-relaxed font-normal">
-          Nosso espaço foi desenvolvido pensando na tranquilidade de cada paciente, combinando as melhores tecnologias da estética avançada com produtos de padrão ouro e rigor absoluto em biossegurança.
-        </p>
-
-        <div class="pt-2 flex flex-wrap items-center gap-4 text-xs font-semibold text-ink/75">
-          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-sand-light border border-sand-dark">
-            ✓ Consulta Individualizada
+        <div class="pt-1 flex flex-wrap items-center gap-2.5 text-xs font-semibold text-gold-light">
+          <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-obsidian border border-gold/35">
+            ✓ Atendimento Individualizado
           </span>
-          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-sand-light border border-sand-dark">
-            ✓ Ambiente 100% Asséptico
+          <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-obsidian border border-gold/35">
+            ✓ Ambiente Asséptico
           </span>
-          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-sand-light border border-sand-dark">
+          <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-obsidian border border-gold/35">
             ✓ Linha Homologada Anvisa
           </span>
         </div>
       </div>
-
     </div>
 
-    <!-- Bloco 2: Pilares de Excelência & Diferenciais (Grid Estático, sem marquees de texto corrido) -->
-    <div class="pt-8 border-t border-sand-dark/60">
-      <div class="text-center max-w-2xl mx-auto mb-10 sm:mb-12">
-        <span class="text-xs uppercase tracking-widest text-gold-dark font-bold">Rigor & Transparência</span>
-        <h3 class="text-2xl sm:text-3xl font-serif font-bold text-ink mt-2">
-          Excelência em cada etapa do <span class="text-transparent bg-clip-text bg-gradient-to-r from-gold to-gold-dark italic">seu atendimento</span>
+    <!-- Bloco 2: Cards Compactos e Objetivos (ALT-03) -->
+    <div class="pt-10 border-t border-gold/20">
+      <div class="text-center max-w-2xl mx-auto mb-7">
+        <span class="text-xs uppercase tracking-[0.2em] text-gold font-bold">Rigor e transparência</span>
+        <h3 class="text-2xl sm:text-3xl font-serif font-bold text-chalk mt-1.5">
+          Excelência em cada etapa do <span class="text-transparent bg-clip-text bg-gradient-to-r from-gold-light via-gold to-gold-dark italic">seu atendimento</span>
         </h3>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
         {pillars.map((item) => (
-          <div class="p-6 rounded-2xl bg-[#faf7f2] border border-sand-dark shadow-sm hover:shadow-lg hover:border-gold/60 transition-all duration-300 flex flex-col justify-between">
-            <div>
-              <div class="text-gold-dark font-serif font-bold text-lg mb-2">
-                {item.num}. {item.title}
-              </div>
-              <p class="text-sm text-ink/75 leading-relaxed">
-                {item.description}
-              </p>
+          <div class="px-4 py-3.5 rounded-2xl bg-obsidian-card border border-gold/20 hover:border-gold/60 transition-colors flex items-center gap-3.5">
+            <span class="w-9 h-9 rounded-xl bg-obsidian border border-gold/35 text-gold-light font-serif font-bold text-sm flex items-center justify-center shrink-0">
+              {item.num}
+            </span>
+            <div class="min-w-0">
+              <div class="font-serif font-bold text-chalk text-sm leading-snug">{item.title}</div>
+              <p class="text-xs text-chalk-muted mt-0.5 leading-snug">{item.summary}</p>
             </div>
           </div>
         ))}

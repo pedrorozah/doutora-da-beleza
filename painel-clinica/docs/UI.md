@@ -197,3 +197,12 @@ Configurações novas não alteram pagamentos antigos; defaults zero e máximo 2
 A seção Segurança usa cartões e formulários responsivos compartilhados.
 O código de recuperação é exibido após confirmação da senha e deve ser guardado
 fora do painel. O login oferece formulário de recuperação com confirmação de senha.
+
+## Estúdio Doutoras da Beleza — Modo Escuro Opcional, Agenda Visual e Fluxos Assistidos
+
+- **Modo escuro opcional no painel:** o painel administrativo inicia no tema claro e oferece alternância persistida em `localStorage` (`panel-color-scheme`) com sincronização via `<meta name="color-scheme">` e evento `storage`, estilizada em `body.panel-ui.panel-dark` dentro de `css/components.css`.
+- **Agenda mensal padrão:** a visão inicial é `Mês`, com destaque visual para feriados nacionais brasileiros, dias sem expediente (`Fechado`), hoje e dia selecionado. Clicar em um dia mantém o calendário visível e exibe os atendimentos ordenados abaixo (desktop e mobile). O filtro `periodFilter('agenda', ...)` permite filtrar por intervalo de datas com ação de limpar. Um banner compacto destaca agendamentos online pendentes.
+- **Ações de atendimento e clientes:** tabelas de agendamentos e clientes incluem botão direto `Ligar` (`tel:`) ao lado do WhatsApp (preservando `hideActions=true` no histórico e `readonly` no Resumo Geral). Cancelamento exige confirmação no modal com botões explícitos `Voltar` e `Confirmar cancelamento`. Cancelados oferecem `Voltar agendamento` (`appointments/reactivate`). Em conflito de horário ao criar agendamento manual, o modal exibe os conflitos e o botão `Reagendar atendimento existente` (`appointments/reschedule-and-create`).
+- **Procedimentos e Clientes:** o formulário de procedimento exibe seletor de área (`estetica`, `cilios`, `cabelo`, `unhas`) e a flag booleana `blocks_other_areas` **somente** quando `category === 'estetica'`. A lista de clientes oferece ordenação por frequência de atendimentos por telefone (`#client-sort-select`).
+- **Autoagendamento público (`agendar.html`):** usa tema escuro único em Preto, Dourado e Branco (sem rosa/bege), abas por categoria + combos, horários reservados clicáveis (ocultam o botão de confirmação e exibem aviso + botão de WhatsApp preenchido), modo `Reagendar meu horário` por telefone, validação estrutural gratuita de telefone e prévia visual opcional de sinal de 50% (Pix/Débito/Crédito 1x–2x, sem boleto e sem coleta de cartão). A tela de confirmação continua sem bloco PIX ou botão de copiar chave.
+

@@ -1,56 +1,102 @@
-import { state, whatsappIcon } from '../state.js';
-import { escape, formatBrazilianPhone, money } from '../utils.js';
+import { state, whatsappIcon, phoneIcon } from '../state.js';
+import { escape, formatBrazilianPhone, money, dateLabel } from '../utils.js';
 import { desktopActionMenu, modal, field, formGrid } from '../ui.js';
 import { table } from './agenda.js';
 
 export function renderClients() {
+  const enriched = state.data.clients.map(client => {
+    const appts = state.data.appointments.filter(item => item.client_id === client.id);
+    const activeAppts = appts.filter(item => item.status !== 'cancelado');
+    const completed = appts.filter(item => item.status === 'concluido');
+    const lastVisit = activeAppts.length ? activeAppts.map(a => a.start).sort().pop() : '';
+    const totalSpent = completed.reduce((sum, a) => sum + (a.received || a.price || 0), 0);
+    return { client, totalBookings: activeAppts.length, completedCount: completed.length, lastVisit, totalSpent };
+  });
+
+  const recurrentCount = enriched.filter(x => x.totalBookings >= 2).length;
+  const topClient = [...enriched].sort((a, b) => b.totalBookings - a.totalBookings || b.completedCount - a.completedCount)[0];
+
+  const sorted = [...enriched].sort((a, b) => {
+    if (state.clientSort === 'name') return a.client.name.localeCompare(b.client.name);
+    if (state.clientSort === 'recent') return (b.lastVisit || '').localeCompare(a.lastVisit || '') || a.client.name.localeCompare(b.client.name);
+    return b.totalBookings - a.totalBookings || b.completedCount - a.completedCount || a.client.name.localeCompare(b.client.name);
+  });
+
   return `
+    <div class="stats" style="margin-bottom: 18px;">
+      <div class="stat">
+        <span>Total de Clientes</span>
+        <strong>${enriched.length}</strong>
+      </div>
+      <div class="stat">
+        <span>Recorrentes (2+ visitas)</span>
+        <strong class="stat-gold">${recurrentCount}</strong>
+      </div>
+      <div class="stat">
+        <span>Mais Frequente</span>
+        <strong style="font-size: 17px;">${topClient && topClient.totalBookings ? `${escape(topClient.client.name)} (${topClient.totalBookings}x)` : '—'}</strong>
+      </div>
+    </div>
+
+    <div class="toolbar card-toolbar" style="margin-bottom: 14px;">
+      <label style="display:flex; align-items:center; gap:8px; font-weight:600; margin:0;">
+        <span>Ordenar ranking:</span>
+        <select id="client-sort-select" style="width:auto; min-width:190px;">
+          <option value="frequency" ${state.clientSort === 'frequency' ? 'selected' : ''}>Mais frequentes (agendamentos)</option>
+          <option value="recent" ${state.clientSort === 'recent' ? 'selected' : ''}>Visita mais recente</option>
+          <option value="name" ${state.clientSort === 'name' ? 'selected' : ''}>Nome (A–Z)</option>
+        </select>
+      </label>
+    </div>
+
     <div class="card">
-      ${state.data.clients.length ? `
+      ${sorted.length ? `
         <div class="table-wrap responsive-table">
           <table>
             <thead>
               <tr>
                 <th>Nome da Cliente</th>
-                <th>Telefone / WhatsApp</th>
-                <th>Aniversário</th>
+                <th>Telefone / Contato</th>
+                <th>Frequência</th>
                 <th>Pacotes Ativos</th>
-                <th>Histórico</th>
+                <th>Aniversário</th>
                 <th style="text-align: right;">Ações</th>
               </tr>
             </thead>
             <tbody>
-              ${state.data.clients.map(client => {
+              ${sorted.map(({ client, totalBookings, completedCount, lastVisit, totalSpent }) => {
                 const clientPkgs = (state.data.client_packages || []).filter(cp => cp.client_id === client.id);
                 const activePkgs = clientPkgs.filter(cp => cp.used_sessions < cp.total_sessions);
-                const bdayFormatted = client.birth_date ? (client.birth_date.length === 10 ? client.birth_date.split('-').reverse().join('/') : client.birth_date.split('-').reverse().join('/')) : '-';
+                const bdayFormatted = client.birth_date ? client.birth_date.split('-').reverse().join('/') : '-';
                 const phoneDigits = (client.phone || '').replace(/\D/g, '');
-                const completedCount = state.data.appointments.filter(item => item.client_id === client.id && item.status === 'concluido').length;
                 const whatsapp = phoneDigits ? `<a href="https://wa.me/55${phoneDigits}" target="_blank" rel="noopener" title="Abrir conversa no WhatsApp" class="btn btn-secondary client-whatsapp-icon" aria-label="Abrir conversa com ${escape(client.name)} no WhatsApp">${whatsappIcon}</a>` : '';
+                const callBtn = phoneDigits ? `<a href="tel:+55${phoneDigits}" title="Ligar para ${escape(client.name)}" class="btn btn-secondary small btn-call" aria-label="Ligar para ${escape(client.name)}">${phoneIcon}</a>` : '';
                 return `
                 <tr class="client-card-row">
                   <td class="col-client-main">
                     <div class="mobile-card-header">
                       <div class="client-name-contact"><strong>${escape(client.name)}</strong></div>
-
-                      <span class="badge ${completedCount ? 'concluido' : ''} mobile-only-badge">${completedCount} concluído(s)</span>
+                      <span class="badge ${totalBookings >= 2 ? 'concluido' : ''} mobile-only-badge">${totalBookings} visita(s)</span>
                     </div>
                   </td>
                   <td class="col-phone">
                     <div class="contact-line">
                       <span class="contact-phone">${escape(formatBrazilianPhone(client.phone))}</span>
-
                     </div>
                   </td>
-                  <td class="col-bday" data-label="Aniversário">
-                    <span class="mobile-label">🎂 Aniversário: </span><span>${bdayFormatted}</span>
+                  <td class="col-history" data-label="Frequência">
+                    <span class="mobile-label">📊 Frequência: </span>
+                    <div>
+                      <span class="badge ${totalBookings >= 2 ? 'concluido' : ''}">${totalBookings} agendamento(s)</span>
+                      <small class="muted" style="display:block; margin-top:3px;">${completedCount} concluído(s)${totalSpent ? ` · ${money(totalSpent)}` : ''}${lastVisit ? ` · Última: ${dateLabel(lastVisit.slice(0, 10))}` : ''}</small>
+                    </div>
                   </td>
                   <td class="col-packages" data-label="Pacotes Ativos">
                     <span class="mobile-label">🎁 Pacotes: </span>
                     ${activePkgs.length ? activePkgs.map(ap => `<span class="badge concluido" style="margin-right: 4px;">${escape(ap.package_name)} (${ap.used_sessions}/${ap.total_sessions})</span>`).join('') : '<span class="muted">Nenhum</span>'}
                   </td>
-                  <td class="col-history desktop-only">
-                    <span class="badge ${completedCount ? 'concluido' : ''}">${completedCount} concluído(s)</span>
+                  <td class="col-bday" data-label="Aniversário">
+                    <span class="mobile-label">🎂 Aniversário: </span><span>${bdayFormatted}</span>
                   </td>
                   <td class="col-actions">
                     <div class="table-actions actions-desktop-end">
@@ -58,6 +104,7 @@ export function renderClients() {
                       <button class="btn btn-secondary small" data-action="client" data-id="${client.id}">Editar</button>
                       <button class="btn btn-danger small" data-action="delete-client" data-id="${client.id}">Remover</button>`, 'Opções da cliente', true)}
                       <button class="btn btn-secondary small" data-action="client-history" data-id="${client.id}">Histórico</button>
+                      ${callBtn}
                       ${whatsapp}
                     </div>
                   </td>

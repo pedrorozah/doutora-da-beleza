@@ -1,5 +1,5 @@
-import { state, statuses, clientObj, clientName } from '../state.js';
-import { escape, money, dateLabel, formatBrazilianPhone, notify, formatTemplate } from '../utils.js';
+import { state, statuses, procedureCategories, clientObj, clientName } from '../state.js';
+import { escape, money, dateLabel, notify, formatTemplate } from '../utils.js';
 import { modal, field, periodFilter } from '../ui.js';
 import { table } from './agenda.js';
 
@@ -68,8 +68,8 @@ export function confirmCancelAppointment(id) {
   const client = clientObj(item.client_id);
   const phoneDigits = (client?.phone || '').replace(/\D/g, '');
   const templates = state.data.settings?.wpp_templates || {};
-  const clinicName = state.data.settings?.profile?.clinic_name || 'Doutora da Beleza';
-  const tpl = templates.cancel_appt || 'Olá {cliente}! Estamos entrando em contato para avisar que seu atendimento na {clinica} foi cancelado.\n\n📅 {data} às {horario}\n💆 Tratamento: {procedimento}';
+  const clinicName = state.data.settings?.profile?.clinic_name || 'Doutoras da Beleza';
+  const tpl = templates.cancel_appt || 'Olá {cliente}! Estamos entrando em contato para avisar que seu atendimento na {clinica} foi cancelado.\n\n📅 {data} às {horario}\n💆 Atendimento: {procedimento}';
   const message = formatTemplate(tpl, {
     cliente: client?.name || 'tudo bem',
     procedimento: item.procedure_name,
@@ -82,9 +82,10 @@ export function confirmCancelAppointment(id) {
   const whatsappUrl = phoneDigits ? `https://wa.me/55${phoneDigits}?text=${encodeURIComponent(message)}` : '';
 
   modal(
-    'Cancelar atendimento',
+    'Confirmar cancelamento',
     'cancel-appointment-form',
-    `<p>Confirma o cancelamento do atendimento de <strong>${escape(client?.name || 'cliente')}</strong> em ${escape(dateLabel(item.start.slice(0, 10)))}, às ${escape(item.start.slice(11))}?</p>
+    `<p>Tem certeza que deseja cancelar o atendimento de <strong>${escape(client?.name || 'cliente')}</strong> em <strong>${escape(dateLabel(item.start.slice(0, 10)))}</strong>, às <strong>${escape(item.start.slice(11))}</strong>?</p>
+      <p class="help">Se cancelar por engano, você poderá reativar este horário depois clicando em <strong>Voltar agendamento</strong> (enquanto o horário permanecer livre).</p>
       ${item.received > 0 ? `<p class="help">Este atendimento tem ${money(item.received)} recebidos. Para cancelar, primeiro ajuste os recebimentos no Financeiro.</p>` : ''}
       <label style="display:flex; align-items:flex-start; gap:8px; font-weight:600;">
         <input type="checkbox" name="notify_client" ${phoneDigits ? '' : 'disabled'} style="width:auto; flex:0 0 auto; margin:2px 0 0;">
@@ -95,10 +96,40 @@ export function confirmCancelAppointment(id) {
   );
   const form = document.getElementById('cancel-appointment-form');
   form.dataset.whatsappUrl = whatsappUrl;
+  const closeButton = form.querySelector('button[data-action="close"]');
+  if (closeButton) closeButton.textContent = 'Voltar';
   const submitButton = form.querySelector('button:not([type="button"])');
   submitButton.textContent = 'Confirmar cancelamento';
   submitButton.classList.remove('btn-primary');
   submitButton.classList.add('btn-danger');
+}
+
+export function openAssistedReschedule(conflictAppt, newPayload) {
+  const existingClient = conflictAppt.client_name || clientName(conflictAppt.client_id);
+  const newClient = clientName(newPayload.client_id);
+  const newProcNames = (newPayload.procedure_ids || []).map(pid => state.data.procedures.find(p => p.id === pid)?.name).filter(Boolean).join(' + ') || 'Novo atendimento';
+
+  modal(
+    'Reagendar atendimento existente',
+    'reschedule-conflict-form',
+    `<div class="conflict-assist-summary">
+      <p><strong>Atendimento atual que será movido:</strong></p>
+      <p>${escape(existingClient)} · ${escape(conflictAppt.procedure_name)}<br><small class="muted">Horário atual: ${escape(dateLabel(conflictAppt.start.slice(0, 10)))} das ${escape(conflictAppt.start.slice(11))} às ${escape(conflictAppt.end.slice(11))}</small></p>
+      <hr style="border:0; border-top:1px solid var(--line); margin:10px 0;">
+      <p><strong>Novo atendimento que assumirá o horário liberado:</strong></p>
+      <p>${escape(newClient)} · ${escape(newProcNames)}<br><small class="muted">Novo horário: ${escape(dateLabel(newPayload.start.slice(0, 10)))} às ${escape(newPayload.start.slice(11))}</small></p>
+    </div>
+    <div class="fields" style="margin-top: 14px;">
+      <div class="full">
+        ${field('Nova data e horário para o atendimento existente', 'existing_new_start', conflictAppt.start, 'datetime-local', 'required')}
+      </div>
+    </div>
+    <p class="help">A troca ocorre de forma segura: primeiro validamos o novo horário do atendimento existente e, em seguida, reservamos o horário liberado para o novo agendamento.</p>`,
+    conflictAppt.id
+  );
+  const form = document.getElementById('reschedule-conflict-form');
+  const submitButton = form?.querySelector('button:not([type="button"])');
+  if (submitButton) submitButton.textContent = 'Reagendar e encaixar novo horário';
 }
 
 export function editAppointment(id = 0, reschedule = false, readonly = false) {
@@ -118,12 +149,14 @@ export function editAppointment(id = 0, reschedule = false, readonly = false) {
       <div class="procedures-selector-grid">
         ${activeProcedures.map(proc => {
           const isChecked = selectedProcIds.includes(proc.id);
+          const catLabel = procedureCategories[proc.category || 'estetica'] || 'Estética';
+          const blockFlag = (proc.category || 'estetica') === 'estetica' && Number(proc.blocks_other_areas || 0) === 1;
           return `
             <label class="proc-select-card ${isChecked ? 'selected' : ''}" data-proc-id="${proc.id}">
               <input type="checkbox" name="procedure_ids" value="${proc.id}" ${isChecked ? 'checked' : ''} class="proc-check-input">
               <div class="proc-info-main">
                 <span class="proc-title">${escape(proc.name)}</span>
-                <span class="proc-details">${proc.duration} min · ${money(proc.price)}</span>
+                <span class="proc-details">${escape(catLabel)} · ${proc.duration} min · ${money(proc.price)}${blockFlag ? ' · 🔒 Bloqueia áreas' : ''}</span>
               </div>
               <span class="proc-check-indicator">✓</span>
             </label>
@@ -186,6 +219,7 @@ export function editAppointment(id = 0, reschedule = false, readonly = false) {
         <textarea name="notes" maxlength="1000" placeholder="Ex: Preferência por produtos sem fragrância, sessão 1 de 4...">${escape(reschedule ? ('[Reagendamento] ' + (item?.notes || '')).slice(0, 1000) : item?.notes || '')}</textarea>
       </label>
     </div>
+    <div id="appointment-conflict-box" class="conflict-assist-box" hidden></div>
     <p class="help">${reschedule ? 'Escolha a nova data e horário. O atendimento será atualizado para agendado.' : 'A duração total é somada automaticamente pelos procedimentos selecionados para reserva de horário.'}</p>`,
     id
   );

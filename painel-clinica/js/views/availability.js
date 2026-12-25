@@ -112,7 +112,7 @@ function renderPerfilTab(profile) {
         <div class="fields">
           <div class="full">
             <label>Nome Fantasia da Clínica / Espaço
-              <input name="clinic_name" type="text" required maxlength="100" value="${escape(profile.clinic_name || 'Doutora da Beleza')}" placeholder="Ex: Doutora da Beleza">
+              <input name="clinic_name" type="text" required maxlength="100" value="${escape(profile.clinic_name || 'Doutoras da Beleza')}" placeholder="Ex: Doutoras da Beleza">
             </label>
           </div>
           <div class="full">

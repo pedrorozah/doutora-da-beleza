@@ -8,89 +8,109 @@ const {
   bookingUrl = "http://localhost:8080/agendar",
   apiUrl = "http://localhost:8080/api/public"
 } = Astro.props;
+
+const categories = [
+  { id: 'todos', label: 'Todos' },
+  { id: 'estetica', label: 'Procedimentos Estéticos' },
+  { id: 'cilios', label: 'Cílios' },
+  { id: 'cabelo', label: 'Cabelo' },
+  { id: 'unhas', label: 'Unhas' },
+];
 ---
 
-<section id="procedimentos" class="py-12 sm:py-16 md:py-24 bg-sand-light relative">
+<section id="procedimentos" class="py-14 sm:py-20 md:py-24 bg-obsidian relative">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    
+
     <!-- Cabeçalho da Seção -->
-    <div class="text-center max-w-3xl mx-auto mb-8 sm:mb-16 space-y-4">
-      <div class="inline-flex items-center gap-2 text-gold-dark text-xs sm:text-sm font-semibold tracking-wider uppercase">
-        <span class="w-8 h-[2px] bg-gold"></span>
-        Nossos Procedimentos
-        <span class="w-8 h-[2px] bg-gold"></span>
+    <div class="text-center max-w-3xl mx-auto mb-8 sm:mb-10 space-y-3">
+      <div class="inline-flex items-center gap-2 text-gold text-xs sm:text-sm font-semibold tracking-[0.2em] uppercase">
+        <span class="w-8 h-[1px] bg-gold"></span>
+        Nossos Serviços
+        <span class="w-8 h-[1px] bg-gold"></span>
       </div>
-      <h2 class="text-3xl sm:text-4xl font-serif font-bold text-ink">
-        Procedimentos faciais e corporais com foco em <span class="text-transparent bg-clip-text bg-gradient-to-r from-gold to-gold-dark italic">regeneração e bem-estar</span>
+      <h2 class="text-3xl sm:text-4xl font-serif font-bold text-chalk">
+        Quatro áreas de cuidado, <span class="text-transparent bg-clip-text bg-gradient-to-r from-gold-light via-gold to-gold-dark italic">um só estúdio</span>
       </h2>
-      <p class="text-base sm:text-lg text-ink/75">
-        Protocolos conduzidos com rigor técnico, produtos de padrão ouro registrados na Anvisa e atendimento exclusivo.
+      <p class="text-sm sm:text-base text-chalk-muted">
+        Explore nossos serviços por especialidade e agende online em poucos cliques.
       </p>
     </div>
 
-    <!-- Container dos Cards de Procedimentos (Renderizados dinamicamente) -->
-    <div id="featured-procedures-container">
-      
-      <!-- Loading State Skeleton -->
-      <div id="procedures-loading-state" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-        <div class="bg-white rounded-3xl overflow-hidden border border-sand-dark animate-pulse flex flex-col justify-between">
-          <div class="procedure-photo bg-sand w-full"></div>
-          <div class="p-6 space-y-3">
-            <div class="h-5 bg-sand rounded-full w-3/4"></div>
-            <div class="h-12 bg-sand rounded-2xl w-full"></div>
-            <div class="pt-4 border-t border-sand-dark/60 flex justify-between items-center">
-              <div class="h-6 bg-sand rounded-full w-20"></div>
-              <div class="h-8 bg-sand rounded-full w-24"></div>
-            </div>
-          </div>
-        </div>
-        <div class="bg-white rounded-3xl overflow-hidden border border-sand-dark animate-pulse flex flex-col justify-between hidden md:flex">
-          <div class="procedure-photo bg-sand w-full"></div>
-          <div class="p-6 space-y-3">
-            <div class="h-5 bg-sand rounded-full w-3/4"></div>
-            <div class="h-12 bg-sand rounded-2xl w-full"></div>
-            <div class="pt-4 border-t border-sand-dark/60 flex justify-between items-center">
-              <div class="h-6 bg-sand rounded-full w-20"></div>
-              <div class="h-8 bg-sand rounded-full w-24"></div>
-            </div>
-          </div>
-        </div>
-        <div class="bg-white rounded-3xl overflow-hidden border border-sand-dark animate-pulse flex flex-col justify-between hidden lg:flex">
-          <div class="procedure-photo bg-sand w-full"></div>
-          <div class="p-6 space-y-3">
-            <div class="h-5 bg-sand rounded-full w-3/4"></div>
-            <div class="h-12 bg-sand rounded-2xl w-full"></div>
-            <div class="pt-4 border-t border-sand-dark/60 flex justify-between items-center">
-              <div class="h-6 bg-sand rounded-full w-20"></div>
-              <div class="h-8 bg-sand rounded-full w-24"></div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Grid Real onde os cards serão inseridos -->
-      <div id="featured-procedures-grid" class="hidden grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"></div>
-
-      <!-- Estado Vazio caso a clínica ainda não tenha procedimentos ativos -->
-      <div id="procedures-empty-state" class="hidden text-center py-12 bg-white rounded-3xl border border-sand-dark p-8 max-w-lg mx-auto">
-        <div class="text-3xl mb-3">✨</div>
-        <h3 class="text-lg font-serif font-bold text-ink">Catálogo em Atualização</h3>
-        <p class="text-sm text-ink/70 mt-1">Os procedimentos estão sendo sincronizados com a clínica. Consulte horários ou fale conosco diretamente pelo WhatsApp.</p>
-      </div>
-
+    <!-- Abas das 4 Categorias (ALT-02) -->
+    <div id="catalog-category-tabs" class="flex flex-wrap items-center justify-center gap-2.5 mb-10" role="tablist" aria-label="Filtrar serviços por categoria">
+      {categories.map((cat, idx) => (
+        <button
+          type="button"
+          role="tab"
+          data-category-tab={cat.id}
+          aria-selected={idx === 0 ? "true" : "false"}
+          class={`catalog-tab-btn px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold tracking-wide transition-all duration-200 border ${
+            idx === 0
+              ? 'bg-gradient-to-r from-gold-light via-gold to-gold-dark text-obsidian border-gold shadow-lg shadow-gold/20'
+              : 'bg-obsidian-card text-chalk-soft border-obsidian-border hover:border-gold/60 hover:text-gold-light'
+          }`}
+        >
+          {cat.label}
+        </button>
+      ))}
     </div>
 
-    <!-- Botão Destacado: Explorar Catálogo Completo (Title Case, abre modal de seleção múltipla) -->
-    <div class="mt-14 text-center">
-      <button 
+    <!-- Container dos Cards -->
+    <div id="featured-procedures-container">
+
+      <!-- Loading Skeleton -->
+      <div id="procedures-loading-state" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+        {[0, 1, 2].map((idx) => (
+          <div class={`bg-obsidian-card rounded-3xl overflow-hidden border border-obsidian-border animate-pulse flex flex-col justify-between ${idx === 1 ? 'hidden md:flex' : idx === 2 ? 'hidden lg:flex' : ''}`}>
+            <div class="procedure-photo bg-obsidian-elevated w-full"></div>
+            <div class="p-6 space-y-3">
+              <div class="h-5 bg-obsidian-elevated rounded-full w-3/4"></div>
+              <div class="h-12 bg-obsidian-elevated rounded-2xl w-full"></div>
+              <div class="pt-4 border-t border-obsidian-border flex justify-between items-center">
+                <div class="h-6 bg-obsidian-elevated rounded-full w-20"></div>
+                <div class="h-8 bg-obsidian-elevated rounded-full w-28"></div>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <!-- Grid Dinâmico -->
+      <div id="featured-procedures-grid" class="hidden grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7"></div>
+
+      <!-- Estado Vazio -->
+      <div id="procedures-empty-state" class="hidden text-center py-12 bg-obsidian-card rounded-3xl border border-gold/25 p-8 max-w-lg mx-auto">
+        <div class="text-3xl mb-3 text-gold">✦</div>
+        <h3 class="text-lg font-serif font-bold text-chalk">Serviços em Atualização</h3>
+        <p id="procedures-empty-message" class="text-sm text-chalk-muted mt-1">Os procedimentos estão sendo sincronizados com o estúdio. Confira horários ou fale conosco pelo WhatsApp.</p>
+      </div>
+    </div>
+
+    <!-- Combos & Pacotes sincronizados do Painel (ALT-04) -->
+    <div id="public-packages-section" class="hidden mt-14 pt-10 border-t border-gold/20">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
+        <div>
+          <span class="text-xs uppercase tracking-[0.2em] text-gold font-bold">Combos & Pacotes</span>
+          <h3 class="text-2xl font-serif font-bold text-chalk mt-1">Condições especiais para sessões contínuas</h3>
+        </div>
+        <a href={bookingUrl} data-booking-link class="text-xs uppercase tracking-widest font-bold text-gold-light hover:text-gold transition-colors">
+          Agendar combo →
+        </a>
+      </div>
+      <div id="public-packages-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </div>
+
+    <!-- CTA Explorar Catálogo Completo -->
+    <div class="mt-12 text-center">
+      <button
         id="btn-open-all-procedures"
         type="button"
         onclick="window.openProceduresModal && window.openProceduresModal()"
-        class="inline-flex items-center justify-center bg-gradient-to-r from-gold via-gold-dark to-gold text-white px-9 py-4 rounded-full font-bold text-sm tracking-wide shadow-xl shadow-gold/25 hover:shadow-gold/40 hover:scale-105 active:scale-95 transition-all duration-300"
+        class="inline-flex items-center justify-center bg-gradient-to-r from-gold-light via-gold to-gold-dark hover:brightness-110 text-obsidian px-9 py-4 rounded-full font-bold text-sm uppercase tracking-wider shadow-xl shadow-gold/20 hover:scale-[1.02] active:scale-95 transition-all duration-200"
       >
         <span>Explorar Catálogo Completo</span>
       </button>
-      <p class="text-xs text-ink/70 mt-2">Consulte todos os tratamentos disponíveis e monte seu agendamento personalizado.</p>
+      <p class="text-xs text-chalk-muted mt-2.5">Combine vários procedimentos em um único agendamento online.</p>
     </div>
 
   </div>
@@ -99,7 +119,7 @@ const {
 <dialog id="procedure-gallery" aria-labelledby="procedure-gallery-title">
   <div class="gallery-panel">
     <header class="gallery-header">
-      <h2 id="procedure-gallery-title" class="font-serif text-xl text-ink"></h2>
+      <h2 id="procedure-gallery-title" class="font-serif text-xl text-chalk"></h2>
       <button type="button" data-gallery-close aria-label="Fechar galeria">✕</button>
     </header>
     <div class="gallery-photo-area">
@@ -110,12 +130,13 @@ const {
       <span id="procedure-gallery-counter" aria-live="polite"></span>
     </div>
     <div class="gallery-details">
-      <p id="procedure-gallery-description" class="text-sm text-ink/75 leading-relaxed"></p>
-      <div class="mt-5 pt-4 border-t border-sand-dark">
-        <span class="text-xs text-ink/60 uppercase tracking-wider">Investimento</span>
-        <div id="procedure-gallery-price" class="text-lg font-bold text-ink mt-1"></div>
+      <span id="procedure-gallery-category" class="inline-block text-[11px] uppercase tracking-widest text-gold-light font-semibold mb-2"></span>
+      <p id="procedure-gallery-description" class="text-sm text-chalk-soft leading-relaxed"></p>
+      <div class="mt-5 pt-4 border-t border-obsidian-border">
+        <span class="text-xs text-chalk-muted uppercase tracking-wider">Investimento</span>
+        <div id="procedure-gallery-price" class="text-lg font-bold text-gold-light mt-1"></div>
       </div>
-      <a id="procedure-gallery-booking" class="mt-5 flex justify-center bg-gold-dark text-white rounded-full px-6 py-3 text-sm font-bold shadow-md hover:bg-gold transition-colors" href={bookingUrl}>Agendar este procedimento</a>
+      <a id="procedure-gallery-booking" class="mt-5 flex justify-center bg-gradient-to-r from-gold-light via-gold to-gold-dark text-obsidian rounded-full px-6 py-3.5 text-sm font-bold uppercase tracking-wider shadow-md hover:brightness-110 transition-all" href={bookingUrl}>Agendar este procedimento</a>
     </div>
   </div>
 </dialog>
@@ -125,7 +146,7 @@ const {
   .procedure-card.is-revealing .procedure-photo::after {
     content: ''; position: absolute; inset: -30% -20%; z-index: 10;
     pointer-events: none;
-    background: linear-gradient(115deg, #eee5da 12%, #faf7f2 46%, #e5d5bf 72%, #eee5da);
+    background: linear-gradient(115deg, #0d0d0d 12%, #1d180e 46%, #2b2210 72%, #0d0d0d);
     border-radius: 0 0 48% 36% / 0 0 18% 26%;
     animation: procedure-silk-unveil 1600ms cubic-bezier(.4, 0, .2, 1) both;
   }
@@ -157,32 +178,46 @@ const {
   .procedure-slide.is-active { opacity: 1; }
   @media (min-width: 768px) { .procedure-photo { aspect-ratio: 6 / 5; } }
   @media (hover: hover) { .procedure-photo-open:hover .procedure-slide.is-active { transform: scale(1.04); } }
-  #procedure-gallery { padding: 0; border: 0; border-radius: 1.5rem; width: min(760px, calc(100% - 32px)); max-height: 90dvh; background: #faf7f2; color: #3b2f2f; }
-  #procedure-gallery::backdrop { background: rgb(30 23 23 / .7); }
-  .gallery-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 1.5rem; }
-  .gallery-header button, .gallery-photo-area button { min-width: 44px; min-height: 44px; border-radius: 999px; background: #faf7f2; }
-  .gallery-photo-area { position: relative; background: #eee5da; height: min(48dvh, 460px); touch-action: pan-y; }
+  #procedure-gallery { padding: 0; border: 1px solid rgba(212, 175, 55, 0.35); border-radius: 1.5rem; width: min(760px, calc(100% - 32px)); max-height: 90dvh; background: #141414; color: #FFFFFF; }
+  #procedure-gallery::backdrop { background: rgb(0 0 0 / .82); }
+  .gallery-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 1.5rem; border-bottom: 1px solid rgba(212, 175, 55, 0.2); }
+  .gallery-header button, .gallery-photo-area button { min-width: 44px; min-height: 44px; border-radius: 999px; background: rgba(10, 10, 10, 0.85); color: #FFFFFF; border: 1px solid rgba(212, 175, 55, 0.45); }
+  .gallery-photo-area { position: relative; background: #0A0A0A; height: min(48dvh, 460px); touch-action: pan-y; }
   .gallery-photo-area img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .gallery-photo-area button { position: absolute; top: 50%; transform: translateY(-50%); display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; box-shadow: 0 2px 10px #0002; }
+  .gallery-photo-area button { position: absolute; top: 50%; transform: translateY(-50%); display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; box-shadow: 0 2px 10px #0006; }
   .gallery-photo-area button[hidden] { display: none; }
   .gallery-photo-area button svg { width: 20px; height: 20px; display: block; }
   [data-gallery-prev] { left: .75rem; } [data-gallery-next] { right: .75rem; }
-  #procedure-gallery-counter { position: absolute; bottom: .75rem; left: 50%; transform: translateX(-50%); background: #faf7f2; border-radius: 999px; padding: .25rem .75rem; font-size: .75rem; }
-  #procedure-gallery-error { position: absolute; top: 45%; left: 15%; right: 15%; text-align: center; }
+  #procedure-gallery-counter { position: absolute; bottom: .75rem; left: 50%; transform: translateX(-50%); background: rgba(10, 10, 10, 0.85); color: #F3DC96; border: 1px solid rgba(212, 175, 55, 0.4); border-radius: 999px; padding: .25rem .75rem; font-size: .75rem; }
+  #procedure-gallery-error { position: absolute; top: 45%; left: 15%; right: 15%; text-align: center; color: #A3A3A3; }
   .gallery-details { padding: 1.5rem; }
   #procedure-gallery-description { white-space: pre-line; overflow-wrap: anywhere; }
-  #procedure-gallery button:focus-visible, .procedure-photo button:focus-visible { outline: 3px solid #b88d1d; outline-offset: -3px; }
+  #procedure-gallery button:focus-visible, .procedure-photo button:focus-visible { outline: 3px solid #D4AF37; outline-offset: -3px; }
   @media (max-width: 767px) { #procedure-gallery { width: 100%; max-width: 100%; margin: auto 0 0; max-height: 94dvh; border-radius: 1.5rem 1.5rem 0 0; } .gallery-details { padding-bottom: max(1.5rem, env(safe-area-inset-bottom)); } }
   @media (prefers-reduced-motion: reduce) { .procedure-slide { transition: none; } }
 </style>
 
 <script is:inline define:vars={{ apiUrl, bookingUrl }}>
   (function() {
+    const CATEGORY_LABELS = {
+      estetica: 'Procedimentos Estéticos',
+      cilios: 'Cílios',
+      cabelo: 'Cabelo',
+      unhas: 'Unhas'
+    };
+
     const loadingEl = document.getElementById('procedures-loading-state');
     const gridEl = document.getElementById('featured-procedures-grid');
     const emptyEl = document.getElementById('procedures-empty-state');
+    const emptyMsgEl = document.getElementById('procedures-empty-message');
+    const packagesSection = document.getElementById('public-packages-section');
+    const packagesGrid = document.getElementById('public-packages-grid');
+    const tabButtons = document.querySelectorAll('[data-category-tab]');
+
     let currentApiOrigin = '';
     let catalogProcedures = [];
+    let catalogPackages = [];
+    let activeCategory = 'todos';
     let renderedCatalogSignature = null;
     const dialog = document.getElementById('procedure-gallery');
     const mobile = window.matchMedia('(max-width: 767px)');
@@ -193,6 +228,7 @@ const {
     let galleryTrigger = null;
     let slideTimer;
     const revealedProcedures = new Set();
+
     const revealObserver = new IntersectionObserver(entries => {
       entries.forEach(entry => {
         if (!entry.isIntersecting) return;
@@ -206,6 +242,7 @@ const {
         revealObserver.unobserve(card);
       });
     }, { threshold: .12 });
+
     const visiblePhotos = new Set();
     const photoObserver = new IntersectionObserver(entries => {
       entries.forEach(entry => entry.isIntersecting ? visiblePhotos.add(entry.target) : visiblePhotos.delete(entry.target));
@@ -215,15 +252,26 @@ const {
       return String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
     }
 
+    function resolvedBookingBase() {
+      if (window.__resolvedBookingUrl) return window.__resolvedBookingUrl;
+      if (currentApiOrigin) return `${currentApiOrigin}/agendar`;
+      return bookingUrl;
+    }
+
     function bookingLink(id) {
-      const url = new URL(bookingUrl, window.location.href);
-      url.searchParams.set('procs', id);
+      const url = new URL(resolvedBookingBase(), window.location.href);
+      if (id) url.searchParams.set('procs', id);
       return url.href;
+    }
+
+    function formatMoney(cents) {
+      if (!cents || cents === 0) return 'Atendimento individualizado';
+      return (cents / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
     }
 
     function priceMarkup(proc) {
       return proc.promo_price > 0 && proc.promo_price < proc.price
-        ? `<span class="line-through text-sm text-ink/50 mr-2">${formatMoney(proc.price)}</span><span class="text-emerald-700">${formatMoney(proc.promo_price)}</span>`
+        ? `<span class="line-through text-sm text-chalk-muted mr-2">${formatMoney(proc.price)}</span><span class="text-emerald-400">${formatMoney(proc.promo_price)}</span>`
         : formatMoney(proc.price);
     }
 
@@ -242,8 +290,9 @@ const {
       if (dialog.open) return;
       galleryTrigger = trigger;
       document.getElementById('procedure-gallery-title').textContent = proc.name;
+      document.getElementById('procedure-gallery-category').textContent = CATEGORY_LABELS[proc.category || 'estetica'] || 'Serviço do Estúdio';
       document.getElementById('procedure-gallery-photo').alt = `Foto do procedimento ${proc.name}`;
-      document.getElementById('procedure-gallery-description').textContent = proc.description || 'Atendimento estético personalizado com todo o cuidado e técnica profissional.';
+      document.getElementById('procedure-gallery-description').textContent = proc.description || 'Atendimento individualizado com rigor técnico e produtos homologados Anvisa.';
       document.getElementById('procedure-gallery-price').innerHTML = priceMarkup(proc);
       document.getElementById('procedure-gallery-booking').href = bookingLink(proc.id);
       dialog.querySelectorAll('[data-gallery-prev], [data-gallery-next]').forEach(el => { el.hidden = activePhotos.length < 2; });
@@ -320,11 +369,6 @@ const {
       }, 4500);
     }
 
-    function formatMoney(cents) {
-      if (!cents || cents === 0) return 'Sob Consulta';
-      return (cents / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-    }
-
     function resolvePhotos(proc) {
       const photos = Array.isArray(proc.photos) ? proc.photos.map(photo => photo.url).filter(Boolean) : [];
       if (!photos.length && proc.photo_url) photos.push(proc.photo_url);
@@ -336,94 +380,121 @@ const {
       }).filter(Boolean))];
     }
 
-    function renderCatalogCards(procedures) {
+    function renderPackages(packages) {
+      catalogPackages = Array.isArray(packages) ? packages : [];
+      if (!packagesSection || !packagesGrid) return;
+      if (!catalogPackages.length) {
+        packagesSection.classList.add('hidden');
+        return;
+      }
+      packagesGrid.innerHTML = catalogPackages.map(pkg => `
+        <div class="bg-obsidian-card border border-gold/30 rounded-2xl p-5 flex flex-col justify-between gap-4 hover:border-gold transition-colors">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-[11px] font-bold uppercase tracking-widest text-gold-light">${escapeHtml(pkg.total_sessions)} sessões</span>
+              ${pkg.procedure_category ? `<span class="text-[11px] px-2.5 py-0.5 rounded-full bg-obsidian border border-obsidian-border text-chalk-muted">${escapeHtml(CATEGORY_LABELS[pkg.procedure_category] || pkg.procedure_category)}</span>` : ''}
+            </div>
+            <h4 class="font-serif text-lg font-bold text-chalk">${escapeHtml(pkg.name)}</h4>
+            ${pkg.notes ? `<p class="text-xs text-chalk-muted mt-1.5 line-clamp-2">${escapeHtml(pkg.notes)}</p>` : ''}
+          </div>
+          <div class="pt-3 border-t border-obsidian-border flex items-center justify-between gap-3">
+            <strong class="text-gold-light text-lg">${formatMoney(pkg.price)}</strong>
+            <a href="${escapeHtml(bookingLink(pkg.procedure_id || ''))}" class="px-4 py-2 rounded-full bg-gold/15 border border-gold/40 text-gold-light hover:bg-gold hover:text-obsidian text-xs font-bold transition-colors">Agendar</a>
+          </div>
+        </div>
+      `).join('');
+      packagesSection.classList.remove('hidden');
+    }
+
+    function renderCatalogCards(procedures, force = false) {
       catalogProcedures = Array.isArray(procedures) ? procedures : [];
-      const signature = JSON.stringify(catalogProcedures);
-      // A modal e o fetch local podem entregar os mesmos dados durante a entrada.
-      if (signature === renderedCatalogSignature) return;
+      const filtered = activeCategory === 'todos'
+        ? catalogProcedures
+        : catalogProcedures.filter(p => (p.category || 'estetica') === activeCategory);
+      const signature = JSON.stringify({ cat: activeCategory, items: filtered });
+      if (!force && signature === renderedCatalogSignature) return;
       renderedCatalogSignature = signature;
+
       photoObserver.disconnect();
       revealObserver.disconnect();
       visiblePhotos.clear();
       clearInterval(slideTimer);
-      if (!catalogProcedures.length) {
+
+      if (!filtered.length) {
         if (loadingEl) loadingEl.classList.add('hidden');
         if (gridEl) gridEl.classList.add('hidden');
+        if (emptyMsgEl) {
+          emptyMsgEl.textContent = catalogProcedures.length
+            ? `Ainda não há serviços cadastrados na categoria ${CATEGORY_LABELS[activeCategory] || activeCategory}. Veja as demais áreas ou fale conosco pelo WhatsApp.`
+            : 'Os procedimentos estão sendo sincronizados com o estúdio. Confira horários ou fale conosco pelo WhatsApp.';
+        }
         if (emptyEl) emptyEl.classList.remove('hidden');
         return;
       }
 
-      // Exibe até 6 procedimentos cadastrados
-      const featured = procedures.slice(0, 6);
+      const featured = filtered.slice(0, 6);
 
       if (gridEl) {
         gridEl.innerHTML = featured.map(proc => {
           const hasPromo = proc.promo_price && proc.promo_price > 0 && proc.promo_price < proc.price;
           const priceHtml = hasPromo
-            ? `<div class="flex items-center gap-1.5"><span class="line-through text-xs text-ink/40 font-normal">${formatMoney(proc.price)}</span><span class="text-emerald-700 font-bold">${formatMoney(proc.promo_price)}</span></div>`
-            : `<span class="text-ink font-bold">${formatMoney(proc.price)}</span>`;
+            ? `<div class="flex items-center gap-1.5"><span class="line-through text-xs text-chalk-muted font-normal">${formatMoney(proc.price)}</span><span class="text-emerald-400 font-bold">${formatMoney(proc.promo_price)}</span></div>`
+            : `<span class="text-gold-light font-bold">${formatMoney(proc.price)}</span>`;
 
-          const desc = proc.description && proc.description.trim() 
-            ? proc.description 
-            : 'Atendimento estético personalizado com todo o cuidado e técnica profissional.';
+          const desc = proc.description && proc.description.trim()
+            ? proc.description
+            : 'Atendimento individualizado com rigor técnico e produtos homologados Anvisa.';
+          const catLabel = CATEGORY_LABELS[proc.category || 'estetica'] || 'Estúdio';
 
           const photos = resolvePhotos(proc);
           const photoUrl = photos[0];
 
           return `
-            <div data-procedure-id="${escapeHtml(proc.id)}" class="procedure-card bg-white rounded-3xl overflow-hidden border border-sand-dark shadow-md hover:shadow-2xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between group">
-              <!-- Foto do Procedimento -->
-              <div class="procedure-photo relative w-full bg-gradient-to-br from-sand-light via-sand/40 to-sand-light overflow-hidden">
+            <div data-procedure-id="${escapeHtml(proc.id)}" class="procedure-card bg-obsidian-card rounded-3xl overflow-hidden border border-gold/25 hover:border-gold/70 shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between group">
+              <div class="procedure-photo relative w-full bg-obsidian-soft overflow-hidden">
                 ${photoUrl ? `
                   <button type="button" class="procedure-photo-open" data-procedure-gallery="${escapeHtml(proc.id)}" data-slide-index="0" aria-label="Ver fotos e detalhes de ${escapeHtml(proc.name)}" aria-haspopup="dialog">
-                    <span aria-hidden="true" class="absolute inset-0 flex items-center justify-center bg-sand-light text-ink/60 text-xs">Foto indisponível</span>
+                    <span aria-hidden="true" class="absolute inset-0 flex items-center justify-center bg-obsidian-soft text-chalk-muted text-xs">Foto indisponível</span>
                     ${photos.map((url, index) => `<img ${index === 0 ? 'src' : 'data-src'}="${escapeHtml(url)}" alt="${escapeHtml(proc.name)} — foto ${index + 1}" class="procedure-slide ${index === 0 ? 'is-active' : ''}" data-photo-index="${index}" loading="${index === 0 ? 'eager' : 'lazy'}" fetchpriority="${index === 0 ? 'high' : 'low'}" decoding="async" />`).join('')}
                   </button>
                 ` : `
-                  <div class="w-full h-full flex flex-col items-center justify-center text-gold bg-sand-light p-6">
-                    <img src="/monograma-logo.png" alt="Doutora da Beleza" class="w-16 h-16 object-contain opacity-70 mb-2" />
-                    <span class="text-xs text-ink/60 font-medium">Doutora da Beleza</span>
+                  <div class="w-full h-full flex flex-col items-center justify-center text-gold bg-obsidian-soft p-6">
+                    <img src="/monograma-logo.png" alt="Doutoras da Beleza" class="w-16 h-16 object-contain opacity-80 mb-2" />
+                    <span class="text-xs text-chalk-muted font-medium">Doutoras da Beleza</span>
                   </div>
                 `}
 
-                <!-- Gradiente de Contraste Suave -->
-                <div class="absolute inset-0 bg-gradient-to-t from-black/10 via-transparent to-black/10 pointer-events-none"></div>
+                <div class="absolute inset-0 bg-gradient-to-t from-obsidian/70 via-transparent to-obsidian/30 pointer-events-none"></div>
 
-                <!-- Badges Flutuantes -->
-                <div class="absolute top-4 left-4 right-4 flex items-center justify-between pointer-events-none">
-                  <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white/95 backdrop-blur-md text-xs font-semibold text-ink shadow-md border border-white/60">
+                <div class="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2 pointer-events-none">
+                  <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-obsidian/85 backdrop-blur-md text-xs font-semibold text-chalk border border-gold/35">
                     ⏱ ${proc.duration} min
                   </span>
-                  ${proc.is_featured ? `
-                    <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-gold/95 backdrop-blur-md text-white text-xs font-bold tracking-wide shadow-md">
-                      ★ Destaque
-                    </span>
-                  ` : ''}
+                  <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full ${proc.is_featured ? 'bg-gold text-obsidian font-bold' : 'bg-obsidian/85 text-gold-light border border-gold/35 font-semibold'} text-[11px] tracking-wide">
+                    ${proc.is_featured ? '★ Destaque' : escapeHtml(catLabel)}
+                  </span>
                 </div>
               </div>
 
-              <!-- Conteúdo do Procedimento -->
-              <div class="p-6 sm:p-7 flex flex-col justify-between grow space-y-4">
+              <div class="p-6 flex flex-col justify-between grow space-y-4">
                 <div>
-                  <h3 class="procedure-title text-xl font-serif font-bold text-ink mb-2 group-hover:text-gold-dark transition-colors line-clamp-1">
+                  <span class="text-[11px] uppercase tracking-widest text-gold font-semibold">${escapeHtml(catLabel)}</span>
+                  <h3 class="procedure-title text-xl font-serif font-bold text-chalk mt-1 mb-2 group-hover:text-gold-light transition-colors line-clamp-1">
                     ${escapeHtml(proc.name)}
                   </h3>
-                  <p class="text-sm text-ink/70 leading-relaxed font-normal line-clamp-3">
+                  <p class="text-sm text-chalk-muted leading-relaxed font-normal line-clamp-2">
                     ${escapeHtml(desc)}
                   </p>
                 </div>
 
-                <div class="pt-4 border-t border-sand-dark/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="pt-4 border-t border-obsidian-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div class="procedure-investment">
-                    <span class="text-[11px] text-ink/60 block font-medium uppercase tracking-wider">Investimento</span>
-                    <div class="text-base sm:text-lg font-bold">
-                      ${priceHtml}
-                    </div>
+                    <span class="text-[11px] text-chalk-muted block font-medium uppercase tracking-wider">Investimento</span>
+                    <div class="text-base sm:text-lg font-bold">${priceHtml}</div>
                   </div>
 
-                  <!-- Abre os detalhes e a opção de agendamento -->
                   <button type="button" data-procedure-gallery="${escapeHtml(proc.id)}" aria-haspopup="dialog"
-                    class="inline-flex items-center justify-center gap-1.5 bg-sand-light hover:bg-gold-dark hover:text-white text-ink px-4 py-2.5 rounded-full text-xs font-bold tracking-wide transition-all duration-200 group/btn shadow-sm"
+                    class="inline-flex items-center justify-center gap-1.5 bg-obsidian hover:bg-gold text-gold-light hover:text-obsidian border border-gold/45 px-4 py-2.5 rounded-full text-xs font-bold tracking-wide transition-all duration-200 group/btn"
                     title="Visualizar ${escapeHtml(proc.name)}"
                   >
                     <span>Visualizar procedimento</span>
@@ -470,15 +541,30 @@ const {
       }
     }
 
-    // Ouve o evento do modal caso já tenha carregado os procedimentos
+    tabButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeCategory = btn.dataset.categoryTab || 'todos';
+        tabButtons.forEach(b => {
+          const active = b === btn;
+          b.setAttribute('aria-selected', active ? 'true' : 'false');
+          b.className = `catalog-tab-btn px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold tracking-wide transition-all duration-200 border ${
+            active
+              ? 'bg-gradient-to-r from-gold-light via-gold to-gold-dark text-obsidian border-gold shadow-lg shadow-gold/20'
+              : 'bg-obsidian-card text-chalk-soft border-obsidian-border hover:border-gold/60 hover:text-gold-light'
+          }`;
+        });
+        renderCatalogCards(catalogProcedures, true);
+      });
+    });
+
     window.addEventListener('procedures-loaded', (e) => {
       if (e.detail) {
         if (!currentApiOrigin && e.detail.apiOrigin) currentApiOrigin = e.detail.apiOrigin;
         renderCatalogCards(e.detail.procedures || e.detail);
+        if (Array.isArray(e.detail.packages)) renderPackages(e.detail.packages);
       }
     });
 
-    // Também faz o fetch caso carregue de forma independente
     async function fetchLocalProcedures() {
       try {
         const candidates = [
@@ -499,6 +585,7 @@ const {
                   currentApiOrigin = '';
                 }
                 renderCatalogCards(data.procedures);
+                if (Array.isArray(data.packages)) renderPackages(data.packages);
                 break;
               }
             }

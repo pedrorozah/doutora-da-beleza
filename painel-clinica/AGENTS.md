@@ -165,3 +165,6 @@ Segurança: preserve a geração autenticada de código de recuperação de uso 
 a confirmação da senha atual, o limite de tentativas por IP e a invalidação
 de sessões e do código ao alterar ou recuperar a senha. Nunca publique o código
 em endpoints de informações públicas.
+
+Estúdio Doutoras da Beleza (3 profissionais / 4 categorias): `procedures.category` aceita `estetica`, `cilios`, `cabelo` e `unhas`. Estética Facial atende `estetica` e `cilios`; Cabeleireira atende `cabelo`; Unhas atende `unhas`. Agendamentos de áreas distintas podem coexistir no mesmo horário, exceto quando houver procedimento de `estetica` com `blocks_other_areas = 1` (exibido apenas para `estetica` na UI e forçado a `0` nas demais categorias no backend). Preserve os endpoints `/api/public/appointments/lookup`, `/api/public/appointments/reschedule`, `/api/appointments/reactivate` e `/api/appointments/reschedule-and-create`, o modo escuro opcional do painel (`body.panel-ui.panel-dark`), o calendário mensal padrão com feriados/dias fechados e o tema escuro único (Preto/Dourado/Branco) de `agendar.html` com horários reservados clicáveis levando ao WhatsApp.
+

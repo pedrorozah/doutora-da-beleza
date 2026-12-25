@@ -70,7 +70,7 @@ export function renderCRM() {
                 ${returnAlerts.map(alert => {
                   const phoneDigits = (alert.client.phone || '').replace(/\D/g, '');
                   const templates = state.data.settings?.wpp_templates || {};
-                  const clinicName = state.data.settings?.profile?.clinic_name || 'Doutora da Beleza';
+                  const clinicName = state.data.settings?.profile?.clinic_name || 'Doutoras da Beleza';
                   const tplReturn = templates.crm_return || 'Olá {cliente}! ✨ Já faz {dias_retorno} dias desde o seu procedimento de {procedimento} na {clinica}. Está no momento ideal para manter seus resultados com um retoque/revisão. Vamos agendar seu horário?';
                   const wppMsg = formatTemplate(tplReturn, {
                     cliente: alert.client.name,
@@ -133,7 +133,7 @@ export function renderCRM() {
                   const day = parts.length === 3 ? parts[2] : parts[1];
                   const phoneDigits = (c.phone || '').replace(/\D/g, '');
                   const templates = state.data.settings?.wpp_templates || {};
-                  const clinicName = state.data.settings?.profile?.clinic_name || 'Doutora da Beleza';
+                  const clinicName = state.data.settings?.profile?.clinic_name || 'Doutoras da Beleza';
                   const tplBday = templates.crm_birthday || 'Parabéns {cliente}! 🎉 A equipe da {clinica} te deseja um ano maravilhoso, cheio de saúde, luz e momentos especiais de autocuidado! Preparamos um presente especial para o seu mês de aniversário: venha comemorar cuidando de você! ✨';
                   const wppMsg = formatTemplate(tplBday, {
                     cliente: c.name,

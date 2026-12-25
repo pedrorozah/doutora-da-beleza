@@ -1,4 +1,4 @@
-import { state } from '../state.js';
+import { state, procedureCategories } from '../state.js';
 import { escape, money } from '../utils.js';
 import { modal, field } from '../ui.js';
 
@@ -11,7 +11,7 @@ export function renderProcedures() {
           <table>
             <thead>
               <tr>
-                <th>Procedimento Estético</th>
+                <th>Serviço / Área</th>
                 <th>Duração</th>
                 <th>Preço</th>
                 <th>Retorno Sugerido</th>
@@ -20,11 +20,17 @@ export function renderProcedures() {
               </tr>
             </thead>
             <tbody>
-              ${visibleProcedures.map(procedure => `
+              ${visibleProcedures.map(procedure => {
+                const cat = procedure.category || 'estetica';
+                const catLabel = procedureCategories[cat] || 'Procedimentos Estéticos';
+                const blocksOthers = cat === 'estetica' && Number(procedure.blocks_other_areas || 0) === 1;
+                return `
                 <tr class="procedure-card-row">
                   <td class="col-proc-main">
                     <div class="mobile-card-header">
                       <strong>${escape(procedure.name)}</strong>
+                      <span class="badge" style="background: var(--bg-subtle); color: var(--ink); border: 1px solid var(--line-strong); margin-left: 6px;">${escape(catLabel)}</span>
+                      ${blocksOthers ? '<span class="badge cancelado" style="margin-left: 6px;" title="Bloqueia atendimentos simultâneos de Cabelo e Unhas">🔒 Bloqueia outras áreas</span>' : ''}
                       ${procedure.is_featured ? '<span class="badge" style="background: var(--gold-light); color: var(--gold); border: 1px solid var(--gold-border); margin-left: 6px;">⭐ Destaque</span>' : ''}
                       <span class="badge ${procedure.active ? 'concluido' : 'cancelado'} mobile-only-badge">
                         ${procedure.active ? 'Ativo' : 'Inativo'}
@@ -64,22 +70,43 @@ export function renderProcedures() {
                       <button class="btn btn-danger small" data-action="delete-procedure" data-id="${procedure.id}">Excluir</button>
                     </div>
                   </td>
-                </tr>
-              `).join('')}
+                </tr>`;
+              }).join('')}
             </tbody>
           </table>
-        </div>` : '<div class="empty">Cadastre os procedimentos estéticos oferecidos pela clínica.</div>'}
+        </div>` : '<div class="empty">Cadastre os serviços oferecidos pelo estúdio.</div>'}
     </div>`;
 }
 
 export function editProcedure(id = 0) {
   const procedure = state.data.procedures.find(item => item.id === id);
+  const currentCat = procedure?.category || 'estetica';
+  const showBlockFlag = currentCat === 'estetica';
+  const blocksChecked = showBlockFlag && Number(procedure?.blocks_other_areas || 0) === 1;
+
   modal(
     id ? 'Editar Procedimento' : 'Novo Procedimento',
     'procedure-form',
     `<div class="fields">
       <div class="full">
-        ${field('Nome do Procedimento Estético', 'name', procedure?.name || '', 'text', 'required maxlength="100" placeholder="Ex: Limpeza de Pele Profunda"')}
+        ${field('Nome do Serviço / Procedimento', 'name', procedure?.name || '', 'text', 'required maxlength="100" placeholder="Ex: Limpeza de Pele Profunda"')}
+      </div>
+      <label class="full">Área / Categoria do Estúdio
+        <select name="category" id="proc-category-select">
+          <option value="estetica" ${currentCat === 'estetica' ? 'selected' : ''}>Procedimentos Estéticos (Estética Facial)</option>
+          <option value="cilios" ${currentCat === 'cilios' ? 'selected' : ''}>Cílios (Estética Facial)</option>
+          <option value="cabelo" ${currentCat === 'cabelo' ? 'selected' : ''}>Cabelo (Cabeleireira)</option>
+          <option value="unhas" ${currentCat === 'unhas' ? 'selected' : ''}>Unhas (Manicure / Nail Designer)</option>
+        </select>
+      </label>
+      <div class="full" id="aesthetic-block-flag-wrap" ${showBlockFlag ? '' : 'hidden'} style="background: var(--gold-light); border: 1px solid var(--gold-border); border-radius: 10px; padding: 10px 12px;">
+        <label style="display: flex; align-items: flex-start; gap: 10px; font-weight: 700; cursor: pointer; margin: 0;">
+          <input type="checkbox" name="blocks_other_areas" value="1" ${blocksChecked ? 'checked' : ''} style="width: auto; margin: 3px 0 0;">
+          <span>
+            🔒 Bloquear atendimentos simultâneos de outras áreas (Cabelo e Unhas)
+            <small class="muted" style="display: block; font-weight: 400; margin-top: 2px;">Quando marcado, agendar este procedimento de estética impede reservas simultâneas de cabelo ou unhas no mesmo horário.</small>
+          </span>
+        </label>
       </div>
       ${field('Duração (minutos)', 'duration', procedure?.duration || 60, 'number', 'required min="1" max="720" step="1"')}
       ${field('Preço Padrão (R$)', 'price', ((procedure?.price || 0) / 100).toFixed(2), 'number', 'required min="0" max="1000000" step="0.01"')}
@@ -94,11 +121,11 @@ export function editProcedure(id = 0) {
       <div class="full">
         <label style="display: flex; align-items: center; gap: 8px; font-weight: 700; cursor: pointer; padding: 6px 0;">
           <input type="checkbox" name="is_featured" value="1" ${procedure?.is_featured ? 'checked' : ''} style="width: auto; margin: 0;">
-          <span>⭐ Destacar este procedimento no topo do agendamento online (Mais Procurado)</span>
+          <span>⭐ Destacar este procedimento no topo do site e agendamento online</span>
         </label>
       </div>
-      <label class="full">Descrição e Benefícios do Tratamento
-        <textarea name="description" maxlength="1000" placeholder="Detalhes do procedimento estético...">${escape(procedure?.description || '')}</textarea>
+      <label class="full">Descrição e Benefícios
+        <textarea name="description" maxlength="1000" placeholder="Detalhes do serviço...">${escape(procedure?.description || '')}</textarea>
       </label>
       <div class="full">
         <label class="photo-upload-label" for="procedure-photo-input">Fotos do Procedimento</label>
@@ -158,19 +185,20 @@ export async function addProcedurePhotos(input) {
           image.src = reader.result;
           await image.decode();
           resolve({name: file.name, data: reader.result});
-        } catch { reject(new Error(`Não foi possível abrir a foto ${file.name}.`)); }
+        } catch {
+          reject(new Error(`Não foi possível ler a imagem "${file.name}".`));
+        }
       };
-      reader.onerror = () => reject(new Error('Não foi possível ler a foto. Tente novamente.'));
+      reader.onerror = () => reject(new Error(`Não foi possível ler a imagem "${file.name}".`));
       reader.readAsDataURL(file);
     })));
     form.procedurePhotos.push(...photos);
-    renderProcedurePhotos(form);
   } catch (error) {
     errorBox.textContent = error.message;
     errorBox.hidden = false;
   } finally {
-    input.value = '';
     form.photosLoading = false;
+    input.value = '';
     input.disabled = save.disabled = false;
     renderProcedurePhotos(form);
   }

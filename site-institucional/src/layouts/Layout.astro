@@ -5,8 +5,8 @@ interface Props {
 }
 
 const {
-  title = "Doutora da Beleza · Clínica de Estética Avançada & Bem-Estar",
-  description = "Realce sua beleza natural com cuidados exclusivos, protocolos personalizados de rejuvenescimento e estética facial e corporal de alto padrão."
+  title = "Doutoras da Beleza · Estúdio de Beleza Completo",
+  description = "Estúdio de beleza completo em um único espaço: estética facial, cabelo, unhas e cílios com atendimento individualizado e autoagendamento online."
 } = Astro.props;
 ---
 
@@ -15,13 +15,14 @@ const {
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
     <link rel="icon" type="image/png" href="/monograma-logo.png" />
     <meta name="generator" content={Astro.generator} />
 
     <!-- SEO Meta Tags -->
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#b88d1d" />
+    <meta name="theme-color" content="#0A0A0A" />
 
     <!-- Open Graph / Redes Sociais -->
     <meta property="og:type" content="website" />
@@ -34,268 +35,36 @@ const {
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-
-    <!-- Inicialização e Controle Global do Modo Claro / Escuro -->
-    <script is:inline>
-      (function() {
-        function applyThemeState(isDark) {
-          document.documentElement.classList.toggle('dark', isDark);
-          if (document.body) {
-            document.body.classList.toggle('dark', isDark);
-          }
-          document.querySelectorAll('.theme-switch-btn').forEach(function(sw) {
-            sw.setAttribute('aria-checked', isDark ? 'true' : 'false');
-            sw.querySelectorAll('.theme-icon-sun').forEach(function(el) {
-              el.classList.toggle('hidden', isDark);
-            });
-            sw.querySelectorAll('.theme-icon-moon').forEach(function(el) {
-              el.classList.toggle('hidden', !isDark);
-            });
-            sw.querySelectorAll('.theme-switch-thumb').forEach(function(thumb) {
-              thumb.style.transform = isDark ? 'translateX(28px)' : 'translateX(0px)';
-            });
-            sw.querySelectorAll('.theme-switch-thumb-mobile').forEach(function(thumb) {
-              thumb.style.transform = isDark ? 'translateX(24px)' : 'translateX(0px)';
-            });
-          });
-        }
-
-        window.syncThemeSwitches = function() {
-          applyThemeState(document.documentElement.classList.contains('dark'));
-        };
-
-        window.toggleSiteTheme = function() {
-          var nextDark = !document.documentElement.classList.contains('dark');
-          try {
-            localStorage.setItem('theme', nextDark ? 'dark' : 'light');
-          } catch (_) {}
-          applyThemeState(nextDark);
-        };
-
-        try {
-          if (localStorage.getItem('theme') === 'dark') {
-            document.documentElement.classList.add('dark');
-          }
-        } catch (_) {}
-
-        document.addEventListener('DOMContentLoaded', function() {
-          window.syncThemeSwitches();
-        });
-      })();
-    </script>
   </head>
-  <body class="bg-sand-light text-ink font-sans antialiased selection:bg-gold/20 selection:text-gold-dark overflow-x-hidden transition-colors duration-300">
+  <body class="bg-obsidian text-chalk font-sans antialiased selection:bg-gold/30 selection:text-gold-light overflow-x-hidden">
     <slot />
   </body>
 </html>
 
 <style is:global>
-  /* Suavização de renderização e scrollbar elegante */
+  :root {
+    color-scheme: dark;
+  }
+
+  /* Scrollbar escura com destaque dourado */
   ::-webkit-scrollbar {
     width: 8px;
   }
   ::-webkit-scrollbar-track {
-    background: #faf7f2;
-  }
-  html.dark ::-webkit-scrollbar-track {
-    background: #141010;
+    background: #0A0A0A;
   }
   ::-webkit-scrollbar-thumb {
-    background: #b88d1d;
+    background: #B88D1D;
     border-radius: 4px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #8a6713;
+    background: #D4AF37;
   }
 
-  /* Switch de Tema (Modo Claro / Escuro) */
-  html.dark .theme-switch-btn {
-    background-color: #261e1e !important;
-    border-color: rgba(212, 175, 55, 0.55) !important;
-  }
-  html.dark .theme-switch-thumb {
-    transform: translateX(28px) !important;
-  }
-  html.dark .theme-switch-thumb-mobile {
-    transform: translateX(24px) !important;
-  }
-
-  /* Paleta Modo Escuro — Consistência Espresso, Areia & Dourado */
-  html.dark,
-  html.dark body,
-  html.dark body.bg-sand-light {
-    background-color: #141010 !important;
-    color: #f5efe6 !important;
-  }
-
-  /* Cabeçalho e Menu Mobile */
-  html.dark header {
-    background-color: rgba(20, 16, 16, 0.92) !important;
-    border-color: rgba(184, 141, 29, 0.22) !important;
-  }
-  html.dark #mobile-menu {
-    background-color: #1b1515 !important;
-    border-color: rgba(184, 141, 29, 0.25) !important;
-  }
-
-  /* Fundos de Seções */
-  html.dark section.from-white {
-    background-image: linear-gradient(to bottom, #1b1515, #161212, #141010) !important;
-  }
-  html.dark #procedimentos,
-  html.dark #depoimentos,
-  html.dark #localizacao,
-  html.dark .min-h-screen.bg-sand-light {
-    background-color: #141010 !important;
-  }
-  html.dark #sobre,
-  html.dark #como-funciona,
-  html.dark #faq {
-    background-color: #1b1515 !important;
-    border-color: rgba(184, 141, 29, 0.18) !important;
-  }
-
-  /* Superfícies de Cards, Modais e Painéis */
-  html.dark .bg-white,
-  html.dark .bg-\[\#faf7f2\] {
-    background-color: #231c1c !important;
-    border-color: rgba(184, 141, 29, 0.24) !important;
-  }
-  html.dark .bg-white\/80 {
-    background-color: rgba(35, 28, 28, 0.85) !important;
-    border-color: rgba(184, 141, 29, 0.26) !important;
-  }
-  html.dark .bg-white\/80:hover {
-    background-color: #2a2121 !important;
-    border-color: rgba(212, 175, 55, 0.55) !important;
-  }
-  html.dark .bg-white\/95 {
-    background-color: rgba(28, 22, 22, 0.92) !important;
-    border-color: rgba(184, 141, 29, 0.35) !important;
-  }
-  html.dark .bg-sand-light:not(section):not(body):not(.min-h-screen),
-  html.dark .bg-sand-light\/50,
-  html.dark .bg-sand-light\/60,
-  html.dark .bg-sand-light\/70,
-  html.dark .bg-sand {
-    background-color: #1a1414 !important;
-  }
-  html.dark .hover\:bg-sand-light:hover,
-  html.dark .hover\:bg-sand-light\/70:hover {
-    background-color: #2c2323 !important;
-  }
-  html.dark .hover\:bg-gold-dark:hover {
-    background-color: #b88d1d !important;
-    color: #ffffff !important;
-  }
-  html.dark .bg-gold-light,
-  html.dark .bg-gold-light\/70,
-  html.dark .bg-gold-light\/20 {
-    background-color: rgba(184, 141, 29, 0.16) !important;
-  }
-
-  /* Bordas e Divisores no Modo Escuro */
-  html.dark .border-sand-dark,
-  html.dark .border-sand-dark\/60,
-  html.dark .border-sand-dark\/70,
-  html.dark .border-sand-dark\/40,
-  html.dark .border-sand\/50,
-  html.dark .border-sand\/60 {
-    border-color: rgba(184, 141, 29, 0.22) !important;
-  }
-  html.dark .divide-sand-light > :not([hidden]) ~ :not([hidden]),
-  html.dark .divide-sand\/50 > :not([hidden]) ~ :not([hidden]) {
-    border-color: rgba(184, 141, 29, 0.18) !important;
-  }
-
-  /* Tipografia e Destaques Dourados no Modo Escuro */
-  html.dark .text-ink,
-  html.dark [class*="_strong]:text-ink"] strong {
-    color: #f5efe6 !important;
-  }
-  html.dark .text-ink\/90,
-  html.dark .text-ink\/80 {
-    color: #e0d5c8 !important;
-  }
-  html.dark .text-ink\/75,
-  html.dark .text-ink\/70 {
-    color: #c8bbb0 !important;
-  }
-  html.dark .text-ink\/60,
-  html.dark .text-ink\/50,
-  html.dark .text-ink\/40 {
-    color: #9e9083 !important;
-  }
-  html.dark .text-gold-dark,
-  html.dark .text-gold-dark\/80 {
-    color: #e2b94e !important;
-  }
-  html.dark .hover\:text-gold-dark:hover,
-  html.dark .group:hover .group-hover\:text-gold-dark {
-    color: #f0cf75 !important;
-  }
-  html.dark span.bg-clip-text.from-gold {
-    background-image: linear-gradient(to right, #f0cf75, #c89a25) !important;
-  }
-  html.dark .text-emerald-700 {
-    color: #34d399 !important;
-  }
-
-  /* Formulários, Inputs e Diálogos no Modo Escuro */
-  html.dark input:not([type="checkbox"]),
-  html.dark textarea,
-  html.dark #procedure_select_btn {
-    background-color: #191313 !important;
-    border-color: rgba(184, 141, 29, 0.3) !important;
-    color: #f5efe6 !important;
-  }
-  html.dark input::placeholder,
-  html.dark textarea::placeholder {
-    color: #8c7e72 !important;
-  }
-  html.dark #procedure_dropdown_menu,
-  html.dark #procedure-gallery,
-  html.dark #testimonial-gallery {
-    background-color: #231c1c !important;
-    color: #f5efe6 !important;
-    border: 1px solid rgba(184, 141, 29, 0.3) !important;
-  }
-  html.dark .gallery-header button,
-  html.dark .gallery-photo-area button,
-  html.dark #procedure-gallery-counter {
-    background-color: #191313 !important;
-    color: #f5efe6 !important;
-  }
-  html.dark .gallery-photo-area,
-  html.dark #testimonial-gallery-photos img {
-    background-color: #161111 !important;
-  }
-
-  /* Classes utilitárias padronizadas do Design System */
-  .btn-primary {
-    background: linear-gradient(to right, #b88d1d, #8a6713);
-    color: #ffffff;
-    font-weight: 700;
-    border-radius: 9999px;
-    box-shadow: 0 10px 25px -5px rgba(184, 141, 29, 0.25);
-    transition: all 0.2s ease-in-out;
-  }
-  .btn-primary:hover {
-    background: linear-gradient(to right, #8a6713, #b88d1d);
-    box-shadow: 0 15px 30px -5px rgba(184, 141, 29, 0.4);
-    transform: translateY(-1px);
-  }
-
-  .btn-secondary {
-    background-color: #ffffff;
-    color: #3b2f2f;
-    border: 1px solid #e6dcce;
-    font-weight: 600;
-    border-radius: 9999px;
-    transition: all 0.2s ease-in-out;
-  }
-  .btn-secondary:hover {
-    background-color: #faf7f2;
-    border-color: #b88d1d;
+  /* Suporte a Forced Colors Mode para acessibilidade */
+  @media (forced-colors: active) {
+    a, button {
+      border: 1px solid ButtonText;
+    }
   }
 </style>

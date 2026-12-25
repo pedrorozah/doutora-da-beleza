@@ -17,7 +17,9 @@ export async function api(path, body) {
       if (dialog && dialog.open) dialog.close();
       if (onUnauthorized) await onUnauthorized();
     }
-    throw new Error(result.error || 'Não foi possível continuar.');
+    const err = new Error(result.error || 'Não foi possível continuar.');
+    err.data = result;
+    throw err;
   }
   return result;
 }

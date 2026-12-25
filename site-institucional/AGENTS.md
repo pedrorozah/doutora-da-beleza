@@ -108,9 +108,16 @@ A rota `/avaliar` é exclusiva deste site; não reative `painel-clinica/avaliar.
 
 Cabeçalho, mapa, rodapé e WhatsApp mantêm sincronização do perfil público e fallbacks. As regras responsivas novas do painel estão em `../painel-clinica/docs/UI.md`; não importar essa folha no site Astro.
 
+### Identidade Editorial Dark Luxury & Estúdio Doutoras da Beleza
+- **Tema único escuro:** `tailwind.config.mjs` e `src/layouts/Layout.astro` usam exclusivamente Preto (`obsidian`), Dourado (`gold`) e Branco (`chalk`), sem tons de rosa, bege, areia ou nude e sem alternador de tema no site institucional.
+- **Marca e linguagem:** utilize sempre o plural **Doutoras da Beleza** e o posicionamento **Estúdio de Beleza** (3 profissionais: Estética Facial + Cílios, Cabelo e Unhas). Não utilize o termo `"consulta"` (use `"atendimento individualizado"`). Preserve os destaques `"Linha homologada"`, `"Anvisa"`, `"Excelência em cada etapa do seu atendimento"` e `"Avaliação personalizada"`.
+- **Catálogo por categorias e combos:** `ProceduresModal.astro` despacha `procedures-loaded` com `{ procedures, packages, apiOrigin }`, consumido por `ProceduresCatalog.astro` com abas para `Procedimentos Estéticos`, `Cílios`, `Cabelo`, `Unhas` e `Combos / Pacotes`.
+- **QR Code do Instagram:** `LocationMap.astro` renderiza o QR Code via `public/js/qrcode-svg.js` sempre sobre fundo branco puro (`#FFFFFF`) com zona de silêncio e rótulo `"Doutoras da Beleza"` para leitura garantida por câmera.
+
 ### Animação dos procedimentos
-Os cards da página principal usam revelação de seda em tom areia ao entrar na tela, uma vez por procedimento por carregamento da página, seguida da entrada do título e preço. Implementação em `site-institucional/src/components/ProceduresCatalog.astro` (no módulo: `src/components/ProceduresCatalog.astro`), sem dependências. Preservar movimento reduzido, foco imediato por teclado e galeria por toque.
+Os cards da página principal usam revelação de seda em tom obsidiana e dourado ao entrar na tela, uma vez por procedimento por carregamento da página, seguida da entrada do título e preço. Implementação em `site-institucional/src/components/ProceduresCatalog.astro`, sem dependências. Preservar movimento reduzido, foco imediato por teclado e galeria por toque.
 
 Atualizações idênticas vindas da modal e do fetch local não recriam o catálogo, para não interromper a animação de entrada.
 
 A revelação dura 1,6 s e aguarda a foto ativa carregar (ou o fallback de erro). As capas carregam imediatamente com prioridade alta; fotos secundárias só começam após a capa finalizar. A alternância mobile aguarda a próxima imagem estar pronta.
+

@@ -1,27 +1,26 @@
 /** @type {import('tailwindcss').Config} */
 export default {
-  darkMode: 'class',
   content: ['./src/**/*.{astro,html,js,jsx,md,mdx,svelte,ts,tsx,vue}'],
   theme: {
     extend: {
       colors: {
+        obsidian: {
+          DEFAULT: '#0A0A0A',
+          soft: '#121212',
+          card: '#171717',
+          elevated: '#1F1F1F',
+          border: '#2B2B2B',
+        },
         gold: {
-          light: '#f5eed9',
-          DEFAULT: '#b88d1d',
-          dark: '#8a6713', // Calibrado para conformidade WCAG AA (>= 4.5:1 com branco)
+          light: '#F3DC96',
+          DEFAULT: '#D4AF37',
+          dark: '#B88D1D',
         },
-        ink: {
-          DEFAULT: '#3b2f2f',
-          light: '#615353',
+        chalk: {
+          DEFAULT: '#FFFFFF',
+          soft: '#E5E5E5',
+          muted: '#A3A3A3',
         },
-        sand: {
-          light: '#faf7f2',
-          DEFAULT: '#f4ede4',
-          dark: '#e6dcce',
-        },
-        nude: {
-          DEFAULT: '#ebd9c8',
-        }
       },
       fontFamily: {
         serif: ['"Playfair Display"', 'Georgia', 'serif'],

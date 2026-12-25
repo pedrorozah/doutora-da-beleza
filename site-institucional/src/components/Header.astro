@@ -14,84 +14,51 @@ const {
 } = Astro.props;
 ---
 
-<header class="fixed top-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-b border-sand-dark/70 transition-all duration-300">
+<header class="fixed top-0 left-0 right-0 z-40 bg-obsidian/95 backdrop-blur-md border-b border-gold/25 transition-all duration-300">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
     <div class="flex items-center justify-between h-20">
-      
+
       <!-- Logotipo -->
       <a href="/" class="flex items-center gap-3 group focus:outline-none focus-visible:ring-2 focus-visible:ring-gold rounded-xl">
-        <img 
-          src="/logo.png" 
-          alt="Doutora da Beleza" 
+        <img
+          src="/logo.png"
+          alt="Doutoras da Beleza"
           class="h-11 sm:h-12 w-auto object-contain transition-transform group-hover:scale-105"
           onerror="this.src='/monograma-logo.png'"
         />
       </a>
 
-      <!-- Menu Desktop (Simplificado e sem redundância de Diferenciais) -->
-      <nav class="hidden md:flex items-center gap-8 font-medium text-sm text-ink/80">
-        <a href="#sobre" class="hover:text-gold-dark transition-colors py-2">Sobre</a>
-        <a href="#procedimentos" class="hover:text-gold-dark transition-colors py-2">Procedimentos</a>
-        <a href="#como-funciona" class="hover:text-gold-dark transition-colors py-2">Como Agendar</a>
-        <a href="#depoimentos" class="hover:text-gold-dark transition-colors py-2">Depoimentos</a>
-        <a href="#localizacao" class="hover:text-gold-dark transition-colors py-2">Localização</a>
+      <!-- Menu Desktop -->
+      <nav class="hidden md:flex items-center gap-7 font-medium text-sm text-chalk-soft" aria-label="Navegação principal">
+        <a href="#procedimentos" class="hover:text-gold transition-colors py-2">Serviços</a>
+        <a href="#sobre" class="hover:text-gold transition-colors py-2">O Estúdio</a>
+        <a href="#como-funciona" class="hover:text-gold transition-colors py-2">Como Agendar</a>
+        <a href="#depoimentos" class="hover:text-gold transition-colors py-2">Avaliações</a>
+        <a href="#localizacao" class="hover:text-gold transition-colors py-2">Localização</a>
       </nav>
 
       <!-- CTA Principal & Redes Sociais (Desktop) -->
-      <div class="hidden md:flex items-center gap-4">
-        <!-- Switch Modo Claro / Escuro (Desktop) -->
-        <button
-          type="button"
-          role="switch"
-          aria-checked="false"
-          aria-label="Alternar entre modo claro e modo escuro"
-          title="Alternar tema claro/escuro"
-          onclick="window.toggleSiteTheme && window.toggleSiteTheme()"
-          class="theme-switch-btn group relative inline-flex items-center w-14 h-7 rounded-full p-0.5 bg-sand border border-gold/40 hover:border-gold transition-colors duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold cursor-pointer shrink-0"
-        >
-          <span class="sr-only">Alternar tema</span>
-          <!-- Ícone Sol (Fundo Esquerdo) -->
-          <svg class="w-3.5 h-3.5 text-gold-dark ml-1 transition-opacity duration-300 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="12" cy="12" r="4" stroke-width="2"/>
-            <path stroke-linecap="round" stroke-width="2" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/>
-          </svg>
-          <!-- Ícone Lua (Fundo Direito) -->
-          <svg class="w-3.5 h-3.5 text-gold-dark ml-auto mr-1 transition-opacity duration-300 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
-          </svg>
-          <!-- Polegar Deslizante (Thumb) -->
-          <span class="theme-switch-thumb absolute left-0.5 top-0.5 w-[22px] h-[22px] rounded-full bg-gradient-to-br from-gold to-gold-dark text-white shadow-md transition-transform duration-300 flex items-center justify-center pointer-events-none">
-            <svg class="theme-icon-sun w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-              <circle cx="12" cy="12" r="4" stroke-width="2.2"/>
-              <path stroke-linecap="round" stroke-width="2.2" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/>
-            </svg>
-            <svg class="theme-icon-moon w-3 h-3 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
-            </svg>
-          </span>
-        </button>
-
-        <!-- Ícones Instagram e WhatsApp (Cor Escura) -->
-        <div class="flex items-center gap-2 pr-2 border-r border-sand-dark">
-          <a 
+      <div class="hidden md:flex items-center gap-3">
+        <div class="flex items-center gap-1 pr-3 border-r border-obsidian-border">
+          <a
             href={`https://www.instagram.com/${instagramUser}/`}
-            target="_blank" 
+            target="_blank"
             rel="noopener noreferrer"
-            class="header-insta-link text-ink hover:text-gold-dark transition-colors p-2.5 rounded-full hover:bg-sand-light inline-flex items-center justify-center min-w-[40px] min-h-[40px]"
-            title="Instagram da Clínica"
-            aria-label="Instagram da Clínica"
+            class="header-insta-link text-chalk-soft hover:text-gold transition-colors p-2.5 rounded-full hover:bg-obsidian-card inline-flex items-center justify-center min-w-[40px] min-h-[40px]"
+            title="Instagram da Doutoras da Beleza"
+            aria-label="Instagram da Doutoras da Beleza"
           >
             <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
               <path fill-rule="evenodd" d="M12.315 2c2.43 0 2.784.013 3.808.06 1.064.049 1.791.218 2.427.465a4.902 4.902 0 011.772 1.153 4.902 4.902 0 011.153 1.772c.247.636.416 1.363.465 2.427.048 1.067.06 1.407.06 4.123v.08c0 2.643-.012 2.987-.06 4.043-.049 1.064-.218 1.791-.465 2.427a4.902 4.902 0 01-1.153 1.772 4.902 4.902 0 01-1.772 1.153c-.636.247-1.363.416-2.427.465-1.067.048-1.407.06-4.123.06h-.08c-2.643 0-2.987-.012-4.043-.06-1.064-.049-1.791-.218-2.427-.465a4.902 4.902 0 01-1.772-1.153 4.902 4.902 0 01-1.153-1.772c-.247-.636-.416-1.363-.465-2.427-.047-1.024-.06-1.379-.06-3.808v-.63c0-2.43.013-2.784.06-3.808.049-1.064.218-1.791.465-2.427a4.902 4.902 0 011.153-1.772A4.902 4.902 0 015.45 2.525c.636-.247 1.363-.416 2.427-.465C8.901 2.013 9.256 2 11.685 2h.63zm-.081 1.802h-.468c-2.456 0-2.784.011-3.807.058-.975.045-1.504.207-1.857.344-.467.182-.8.398-1.15.748-.35.35-.566.683-.748 1.15-.137.353-.3.882-.344 1.857-.047 1.023-.058 1.351-.058 3.807v.468c0 2.456.011 2.784.058 3.807.045.975.207 1.504.344 1.857.182.466.399.8.748 1.15.35.35.683.566 1.15.748.353.137.882.3 1.857.344 1.054.048 1.37.058 4.041.058h.08c2.597 0 2.917-.01 3.96-.058.976-.045 1.505-.207 1.858-.344.466-.182.8-.398 1.15-.748.35-.35.566-.683.748-1.15.137-.353.3-.882.344-1.857.048-1.055.058-1.37.058-4.041v-.08c0-2.597-.01-2.917-.058-3.96-.045-.976-.207-1.505-.344-1.858a3.097 3.097 0 00-.748-1.15 3.098 3.098 0 00-1.15-.748c-.353-.137-.882-.3-1.857-.344-1.023-.047-1.351-.058-3.807-.058zM12 6.865a5.135 5.135 0 110 10.27 5.135 5.135 0 010-10.27zm0 1.802a3.333 3.333 0 100 6.666 3.333 3.333 0 000-6.666zm5.338-3.205a1.2 1.2 0 110 2.4 1.2 1.2 0 010-2.4z" clip-rule="evenodd" />
             </svg>
           </a>
-          <a 
+          <a
             href={`https://wa.me/55${whatsappNumber.replace(/\D/g, '')}`}
-            target="_blank" 
+            target="_blank"
             rel="noopener noreferrer"
-            class="header-wpp-link text-ink hover:text-gold-dark transition-colors p-2.5 rounded-full hover:bg-sand-light inline-flex items-center justify-center min-w-[40px] min-h-[40px]"
-            title="WhatsApp da Clínica"
-            aria-label="WhatsApp da Clínica"
+            class="header-wpp-link text-chalk-soft hover:text-gold transition-colors p-2.5 rounded-full hover:bg-obsidian-card inline-flex items-center justify-center min-w-[40px] min-h-[40px]"
+            title="WhatsApp da Doutoras da Beleza"
+            aria-label="WhatsApp da Doutoras da Beleza"
             data-clinic-wpp-link
           >
             <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
@@ -100,41 +67,33 @@ const {
           </a>
         </div>
 
-        <a 
-          href={bookingUrl} 
-          target="_blank" 
-          rel="noopener noreferrer"
-          class="inline-flex items-center gap-2 bg-gradient-to-r from-gold to-gold-dark hover:from-gold-dark hover:to-gold text-white px-5 py-2.5 rounded-full font-bold text-xs tracking-wide shadow-md shadow-gold/25 hover:shadow-lg hover:shadow-gold/40 hover:-translate-y-0.5 transition-all duration-200"
+        <a
+          href={bookingUrl}
+          data-booking-link
+          class="inline-flex items-center gap-2 bg-gradient-to-r from-gold-light via-gold to-gold-dark hover:brightness-110 text-obsidian px-6 py-2.5 rounded-full font-bold text-xs uppercase tracking-wider shadow-lg shadow-gold/25 hover:-translate-y-0.5 transition-all duration-200"
         >
-          <span>Agendar Horário</span>
-          <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="12" cy="12" r="9" stroke-width="2"/>
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 7v5l3 3"/>
+          <span>Agendar agora</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
           </svg>
         </a>
       </div>
 
-      <!-- Ações Mobile Otimizadas: Botão Agendar Direto + Hambúrguer (Área de toque >= 44x44px) -->
+      <!-- Ações Mobile -->
       <div class="flex items-center gap-2 md:hidden">
-        <!-- CTA Rápido Mobile (Acesso Imediato sem abrir menu) -->
-        <a 
-          href={bookingUrl} 
-          target="_blank" 
-          rel="noopener noreferrer"
-          class="inline-flex items-center gap-1.5 bg-gradient-to-r from-gold to-gold-dark text-white px-3.5 py-2 rounded-full font-bold text-xs tracking-wide shadow-sm"
-          aria-label="Agendar Horário"
+        <a
+          href={bookingUrl}
+          data-booking-link
+          class="inline-flex items-center gap-1.5 bg-gradient-to-r from-gold-light via-gold to-gold-dark text-obsidian px-4 py-2 rounded-full font-bold text-xs tracking-wide shadow-sm"
+          aria-label="Agendar agora"
         >
           <span>Agendar</span>
-          <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="12" cy="12" r="9" stroke-width="2"/>
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 7v5l3 3"/>
-          </svg>
         </a>
 
-        <button 
-          id="btn-mobile-menu" 
-          type="button" 
-          class="text-ink p-2.5 rounded-xl hover:bg-sand-light focus:outline-none min-w-[44px] min-h-[44px] inline-flex items-center justify-center"
+        <button
+          id="btn-mobile-menu"
+          type="button"
+          class="text-chalk p-2.5 rounded-xl hover:bg-obsidian-card focus:outline-none focus-visible:ring-2 focus-visible:ring-gold min-w-[44px] min-h-[44px] inline-flex items-center justify-center"
           aria-label="Abrir menu de navegação"
           aria-expanded="false"
         >
@@ -149,156 +108,105 @@ const {
   </div>
 
   <!-- Menu Mobile Dropdown -->
-  <div id="mobile-menu" class="hidden md:hidden bg-white border-b border-sand-dark px-4 pt-3 pb-6 space-y-3 shadow-xl">
-    <a href="#sobre" class="mobile-link block py-2.5 text-base font-medium text-ink hover:text-gold-dark border-b border-sand/50">Sobre</a>
-    <a href="#procedimentos" class="mobile-link block py-2.5 text-base font-medium text-ink hover:text-gold-dark border-b border-sand/50">Procedimentos</a>
-    <a href="#como-funciona" class="mobile-link block py-2.5 text-base font-medium text-ink hover:text-gold-dark border-b border-sand/50">Como Agendar</a>
-    <a href="#depoimentos" class="mobile-link block py-2.5 text-base font-medium text-ink hover:text-gold-dark border-b border-sand/50">Depoimentos</a>
-    <a href="#localizacao" class="mobile-link block py-2.5 text-base font-medium text-ink hover:text-gold-dark border-b border-sand/50">Localização</a>
+  <div id="mobile-menu" class="hidden md:hidden bg-obsidian-soft border-b border-gold/25 px-4 pt-3 pb-6 space-y-2 shadow-2xl">
+    <a href="#procedimentos" class="mobile-link block py-2.5 text-base font-medium text-chalk hover:text-gold border-b border-obsidian-border">Serviços</a>
+    <a href="#sobre" class="mobile-link block py-2.5 text-base font-medium text-chalk hover:text-gold border-b border-obsidian-border">O Estúdio</a>
+    <a href="#como-funciona" class="mobile-link block py-2.5 text-base font-medium text-chalk hover:text-gold border-b border-obsidian-border">Como Agendar</a>
+    <a href="#depoimentos" class="mobile-link block py-2.5 text-base font-medium text-chalk hover:text-gold border-b border-obsidian-border">Avaliações</a>
+    <a href="#localizacao" class="mobile-link block py-2.5 text-base font-medium text-chalk hover:text-gold border-b border-obsidian-border">Localização</a>
 
-    <!-- Alternador de Tema (Modo Claro / Escuro) no Menu Mobile -->
-    <div class="flex items-center justify-between py-2.5 border-b border-sand/50">
-      <span class="text-sm font-medium text-ink/80">Modo Escuro</span>
-      <button
-        type="button"
-        role="switch"
-        aria-checked="false"
-        aria-label="Alternar entre modo claro e modo escuro"
-        onclick="window.toggleSiteTheme && window.toggleSiteTheme()"
-        class="theme-switch-btn group relative inline-flex items-center w-14 h-7 rounded-full p-0.5 bg-sand border border-gold/40 transition-colors duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold cursor-pointer shrink-0"
-      >
-        <span class="sr-only">Alternar tema</span>
-        <svg class="w-3.5 h-3.5 text-gold-dark ml-1 transition-opacity duration-300 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="12" cy="12" r="4" stroke-width="2"/>
-          <path stroke-linecap="round" stroke-width="2" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/>
-        </svg>
-        <svg class="w-3.5 h-3.5 text-gold-dark ml-auto mr-1 transition-opacity duration-300 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
-        </svg>
-        <span class="theme-switch-thumb absolute left-0.5 top-0.5 w-[22px] h-[22px] rounded-full bg-gradient-to-br from-gold to-gold-dark text-white shadow-md transition-transform duration-300 flex items-center justify-center pointer-events-none">
-          <svg class="theme-icon-sun w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="12" cy="12" r="4" stroke-width="2.2"/>
-            <path stroke-linecap="round" stroke-width="2.2" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/>
-          </svg>
-          <svg class="theme-icon-moon w-3 h-3 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
-          </svg>
-        </span>
-      </button>
-    </div>
-    
-    <!-- Redes Sociais no Menu Mobile -->
-    <div class="pt-3 pb-2 flex items-center justify-around border-t border-sand/60">
-      <a 
+    <div class="pt-3 pb-2 flex items-center justify-around">
+      <a
         href={`https://www.instagram.com/${instagramUser}/`}
-        target="_blank" 
+        target="_blank"
         rel="noopener noreferrer"
-        class="header-insta-link flex items-center gap-2 text-ink hover:text-gold-dark text-sm font-semibold transition-colors py-2 px-3 rounded-xl hover:bg-sand-light min-h-[44px]"
+        class="header-insta-link flex items-center gap-2 text-chalk-soft hover:text-gold text-sm font-semibold transition-colors py-2 px-3 rounded-xl hover:bg-obsidian-card min-h-[44px]"
       >
-        <svg class="w-5 h-5 fill-current text-ink" viewBox="0 0 24 24" aria-hidden="true">
-          <path fill-rule="evenodd" d="M12.315 2c2.43 0 2.784.013 3.808.06 1.064.049 1.791.218 2.427.465a4.902 4.902 0 011.772 1.153 4.902 4.902 0 011.153 1.772c.247.636.416 1.363.465 2.427.048 1.067.06 1.407.06 4.123v.08c0 2.643-.012 2.987-.06 4.043-.049 1.064-.218 1.791-.465 2.427a4.902 4.902 0 01-1.153 1.772 4.902 4.902 0 01-1.772 1.153c-.636.247-1.363.416-2.427.465-1.067.048-1.407.06-4.123.06h-.08c-2.643 0-2.987-.012-4.043-.06-1.064-.049-1.791-.218-2.427-.465a4.902 4.902 0 01-1.772-1.153 4.902 4.902 0 01-1.153-1.772c-.247-.636-.416-1.363-.465-2.427-.047-1.024-.06-1.379-.06-3.808v-.63c0-2.43.013-2.784.06-3.808.049-1.064.218-1.791.465-2.427a4.902 4.902 0 011.153-1.772A4.902 4.902 0 015.45 2.525c.636-.247 1.363-.416 2.427-.465C8.901 2.013 9.256 2 11.685 2h.63zm-.081 1.802h-.468c-2.456 0-2.784.011-3.807.058-.975.045-1.504.207-1.857.344-.467.182-.8.398-1.15.748-.35.35-.566.683-.748 1.15-.137.353-.3.882-.344 1.857-.047 1.023-.058 1.351-.058 3.807v.468c0 2.456.011 2.784.058 3.807.045.975.207 1.504.344 1.857.182.466.399.8.748 1.15.35.35.683.566 1.15.748.353.137.882.3 1.857.344 1.054.048 1.37.058 4.041.058h.08c2.597 0 2.917-.01 3.96-.058.976-.045 1.505-.207 1.858-.344.466-.182.8-.398 1.15-.748.35-.35.566-.683.748-1.15.137-.353.3-.882.344-1.857.048-1.055.058-1.37.058-4.041v-.08c0-2.597-.01-2.917-.058-3.96-.045-.976-.207-1.505-.344-1.858a3.097 3.097 0 00-.748-1.15 3.098 3.098 0 00-1.15-.748c-.353-.137-.882-.3-1.857-.344-1.023-.047-1.351-.058-3.807-.058zM12 6.865a5.135 5.135 0 110 10.27 5.135 5.135 0 010-10.27zm0 1.802a3.333 3.333 0 100 6.666 3.333 3.333 0 000-6.666zm5.338-3.205a1.2 1.2 0 110 2.4 1.2 1.2 0 010-2.4z" clip-rule="evenodd" />
-        </svg>
         <span>Instagram</span>
       </a>
-      <a 
+      <a
         href={`https://wa.me/55${whatsappNumber.replace(/\D/g, '')}`}
-        target="_blank" 
+        target="_blank"
         rel="noopener noreferrer"
-        class="header-wpp-link flex items-center gap-2 text-ink hover:text-gold-dark text-sm font-semibold transition-colors py-2 px-3 rounded-xl hover:bg-sand-light min-h-[44px]"
+        class="header-wpp-link flex items-center gap-2 text-chalk-soft hover:text-gold text-sm font-semibold transition-colors py-2 px-3 rounded-xl hover:bg-obsidian-card min-h-[44px]"
         data-clinic-wpp-link
       >
-        <svg class="w-5 h-5 fill-current text-ink" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0012.04 2zm.01 1.67c2.2 0 4.26.86 5.82 2.42a8.225 8.225 0 012.41 5.83c0 4.54-3.7 8.24-8.24 8.24-1.42 0-2.82-.37-4.06-1.07l-.29-.17-3.12.82.83-3.04-.19-.3a8.21 8.21 0 01-1.26-4.48c0-4.54 3.7-8.24 8.24-8.24zm4.52 11.66c-.25-.13-1.47-.72-1.7-.81-.23-.08-.39-.13-.56.13-.17.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.13-1.06-.39-2.02-1.25-.75-.67-1.26-1.5-1.41-1.75-.14-.25-.02-.39.11-.51.11-.11.25-.29.37-.43.13-.15.17-.25.25-.42.08-.17.04-.31-.02-.44-.06-.13-.56-1.35-.77-1.85-.2-.49-.41-.42-.56-.43h-.48c-.17 0-.44.06-.67.31-.23.25-.88.86-.88 2.1 0 1.24.9 2.44 1.03 2.61.13.17 1.77 2.7 4.29 3.79.6.26 1.07.41 1.44.53.61.2 1.16.17 1.6.1.49-.07 1.47-.6 1.68-1.18.21-.58.21-1.08.15-1.18-.06-.1-.23-.17-.48-.29z" />
-        </svg>
         <span>WhatsApp</span>
       </a>
     </div>
 
     <div class="pt-2">
-      <a 
-        href={bookingUrl} 
-        target="_blank" 
-        rel="noopener noreferrer"
-        class="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-gold to-gold-dark text-white py-3 rounded-full font-bold text-sm tracking-wide shadow-md"
+      <a
+        href={bookingUrl}
+        data-booking-link
+        class="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-gold-light via-gold to-gold-dark text-obsidian py-3 rounded-full font-bold text-sm tracking-wide shadow-md"
       >
-        <span>Agendar Horário Online</span>
-        <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="12" cy="12" r="9" stroke-width="2"/>
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 7v5l3 3"/>
-        </svg>
+        <span>Agendar agora</span>
       </a>
     </div>
   </div>
 </header>
 
-<script is:inline>
-  if (window.syncThemeSwitches) {
-    window.syncThemeSwitches();
-  }
+<script is:inline define:vars={{ apiUrl, bookingUrl }}>
+  (function() {
+    const btn = document.getElementById('btn-mobile-menu');
+    const menu = document.getElementById('mobile-menu');
+    const iconOpen = document.getElementById('icon-menu-open');
+    const iconClose = document.getElementById('icon-menu-close');
 
-  const btn = document.getElementById('btn-mobile-menu');
-  const menu = document.getElementById('mobile-menu');
-  const iconOpen = document.getElementById('icon-menu-open');
-  const iconClose = document.getElementById('icon-menu-close');
-
-  if (btn && menu && iconOpen && iconClose) {
-    btn.addEventListener('click', () => {
-      const isHidden = menu.classList.contains('hidden');
-      if (isHidden) {
-        menu.classList.remove('hidden');
-        iconOpen.classList.add('hidden');
-        iconClose.classList.remove('hidden');
-        btn.setAttribute('aria-expanded', 'true');
-      } else {
-        menu.classList.add('hidden');
-        iconOpen.classList.remove('hidden');
-        iconClose.classList.add('hidden');
-        btn.setAttribute('aria-expanded', 'false');
-      }
-    });
-
-    // Fechar menu mobile ao clicar em um link
-    document.querySelectorAll('.mobile-link').forEach(link => {
-      link.addEventListener('click', () => {
-        menu.classList.add('hidden');
-        iconOpen.classList.remove('hidden');
-        iconClose.classList.add('hidden');
-        btn.setAttribute('aria-expanded', 'false');
+    if (btn && menu && iconOpen && iconClose) {
+      btn.addEventListener('click', () => {
+        const isHidden = menu.classList.contains('hidden');
+        menu.classList.toggle('hidden', !isHidden);
+        iconOpen.classList.toggle('hidden', isHidden);
+        iconClose.classList.toggle('hidden', !isHidden);
+        btn.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
       });
-    });
-  }
 
-  // Sincronizar dinamicamente redes sociais e telefone com o perfil da clínica
-  (async function() {
+      document.querySelectorAll('.mobile-link').forEach(link => {
+        link.addEventListener('click', () => {
+          menu.classList.add('hidden');
+          iconOpen.classList.remove('hidden');
+          iconClose.classList.add('hidden');
+          btn.setAttribute('aria-expanded', 'false');
+        });
+      });
+    }
+
+    // Sincroniza redes sociais, telefone e resolve URL de agendamento ativa para evitar crash
     async function syncHeader() {
-      try {
-        const candidates = [
-          'http://localhost:8080/api/public/info',
-          'http://127.0.0.1:8080/api/public/info',
-          '/api/public/info'
-        ];
-        for (const url of candidates) {
+      const candidates = [
+        `${apiUrl}/info`,
+        'http://localhost:8080/api/public/info',
+        'http://127.0.0.1:8080/api/public/info',
+        '/api/public/info'
+      ];
+      for (const url of candidates) {
+        try {
+          const res = await fetch(url);
+          if (!res.ok) continue;
+          const data = await res.json();
+          const prof = (data.settings && data.settings.profile) || {};
+          const phone = prof.phone || data.phone;
+          if (prof.instagram) {
+            const cleanInsta = prof.instagram.replace('@', '').trim();
+            const instaUrl = `https://www.instagram.com/${cleanInsta}/`;
+            document.querySelectorAll('.header-insta-link').forEach(el => el.setAttribute('href', instaUrl));
+          }
+          if (phone) {
+            const cleanPhone = phone.replace(/\D/g, '');
+            const wppUrl = `https://wa.me/55${cleanPhone}`;
+            document.querySelectorAll('.header-wpp-link').forEach(el => el.setAttribute('href', wppUrl));
+          }
           try {
-            const res = await fetch(url);
-            if (res.ok) {
-              const data = await res.json();
-              const prof = (data.settings && data.settings.profile) || {};
-              const phone = prof.phone || data.phone;
-              if (prof.instagram) {
-                const cleanInsta = prof.instagram.replace('@', '').trim();
-                const instaUrl = `https://www.instagram.com/${cleanInsta}/`;
-                document.querySelectorAll('.header-insta-link').forEach(el => el.setAttribute('href', instaUrl));
-              }
-              if (phone) {
-                const cleanPhone = phone.replace(/\D/g, '');
-                const wppUrl = `https://wa.me/55${cleanPhone}`;
-                document.querySelectorAll('.header-wpp-link').forEach(el => el.setAttribute('href', wppUrl));
-              }
-              break;
-            }
+            const resolvedOrigin = url.startsWith('http') ? new URL(url).origin : window.location.origin;
+            const resolvedBooking = `${resolvedOrigin}/agendar`;
+            window.__resolvedBookingUrl = resolvedBooking;
+            document.querySelectorAll('[data-booking-link]').forEach(el => el.setAttribute('href', resolvedBooking));
           } catch (_) {}
-        }
-      } catch (_) {}
+          break;
+        } catch (_) {}
+      }
     }
     syncHeader();
     document.addEventListener('visibilitychange', () => { if (!document.hidden) syncHeader(); });
