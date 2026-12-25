@@ -111,8 +111,8 @@ const instaUrl = `https://www.instagram.com/${cleanInsta}/`;
         </div>
       </div>
 
-      <!-- Mapa + Card QR Code do Instagram em Fundo Branco (ALT-07) -->
-      <div class="lg:col-span-7 space-y-5">
+      <!-- Mapa -->
+      <div class="lg:col-span-7">
         <div class="bg-obsidian-card p-2.5 rounded-3xl border border-gold/30 shadow-2xl overflow-hidden">
           <div class="rounded-2xl overflow-hidden aspect-[16/10] bg-obsidian-soft">
             <iframe
@@ -125,41 +125,6 @@ const instaUrl = `https://www.instagram.com/${cleanInsta}/`;
             ></iframe>
           </div>
         </div>
-
-        <!-- Bloco QR Code Instagram — Exceção técnica obrigatória: FUNDO BRANCO para leitura imediata -->
-        <div class="bg-obsidian-card border border-gold/30 rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row items-center gap-6">
-          <div class="bg-white p-3.5 rounded-2xl shadow-lg shrink-0 flex flex-col items-center">
-            <div id="instagram-qrcode-box" class="w-36 h-36 bg-white flex items-center justify-center"></div>
-            <span class="mt-2 text-xs font-serif font-bold text-black tracking-wide">Doutoras da Beleza</span>
-          </div>
-          <div class="text-center sm:text-left space-y-2.5 flex-1">
-            <span class="text-[11px] font-bold uppercase tracking-[0.2em] text-gold">Acompanhe nosso trabalho</span>
-            <h3 class="text-xl font-serif font-bold text-chalk">Instagram oficial do estúdio</h3>
-            <p class="text-sm text-chalk-muted leading-relaxed">
-              Aponte a câmera do celular para o QR Code ao lado ou toque nos botões abaixo para abrir diretamente no seu aparelho.
-            </p>
-            <div class="pt-1 flex flex-wrap justify-center sm:justify-start gap-2.5">
-              <a
-                id="qr-instagram-link"
-                href={instaUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-gold-light via-gold to-gold-dark text-obsidian font-bold text-xs uppercase tracking-wider hover:brightness-110 transition-all"
-              >
-                <span>Abrir Instagram</span>
-              </a>
-              <a
-                id="qr-whatsapp-link"
-                href={`https://wa.me/55${cleanPhone}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-obsidian border border-gold/45 text-chalk hover:border-gold hover:text-gold-light font-semibold text-xs uppercase tracking-wider transition-colors"
-              >
-                <span>Chamar no WhatsApp</span>
-              </a>
-            </div>
-          </div>
-        </div>
       </div>
 
     </div>
@@ -167,8 +132,7 @@ const instaUrl = `https://www.instagram.com/${cleanInsta}/`;
   </div>
 </section>
 
-<script is:inline src="/js/qrcode-svg.js"></script>
-<script is:inline define:vars={{ apiUrl, cleanInsta }}>
+<script is:inline define:vars={{ apiUrl }}>
   (async function() {
     function formatPhone(val) {
       let d = String(val || '').replace(/\D/g, '');
@@ -177,17 +141,6 @@ const instaUrl = `https://www.instagram.com/${cleanInsta}/`;
       if (d.length === 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
       return val || '';
     }
-
-    function renderInstagramQr(handle) {
-      const box = document.getElementById('instagram-qrcode-box');
-      if (!box || typeof window.renderDoutorasQrSvg !== 'function') return;
-      const url = `https://www.instagram.com/${handle}/`;
-      try {
-        box.innerHTML = window.renderDoutorasQrSvg(url, 3);
-      } catch (_) {}
-    }
-
-    renderInstagramQr(cleanInsta || 'doutoras_da_beleza');
 
     async function syncLocation() {
       try {
@@ -210,25 +163,19 @@ const instaUrl = `https://www.instagram.com/${cleanInsta}/`;
               const dirEl = document.getElementById('btn-directions-link');
               const phoneEl = document.getElementById('clinic-phone-text');
               const wppEl = document.getElementById('btn-whatsapp-direct');
-              const qrWppEl = document.getElementById('qr-whatsapp-link');
               const instaBtn = document.getElementById('btn-instagram-direct');
               const instaHandleEl = document.getElementById('location-insta-handle');
-              const qrInstaBtn = document.getElementById('qr-instagram-link');
 
               if (prof.address && addrEl) addrEl.textContent = prof.address;
               if (phone && phoneEl) phoneEl.textContent = formatted;
-              if (phone) {
-                const wppHref = `https://wa.me/55${phone.replace(/\D/g, '')}`;
-                if (wppEl) wppEl.href = wppHref;
-                if (qrWppEl) qrWppEl.href = wppHref;
+              if (phone && wppEl) {
+                wppEl.href = `https://wa.me/55${phone.replace(/\D/g, '')}`;
               }
               if (prof.instagram) {
                 const handle = prof.instagram.replace(/^@/, '').trim();
                 const instaHref = `https://www.instagram.com/${handle}/`;
                 if (instaBtn) instaBtn.href = instaHref;
-                if (qrInstaBtn) qrInstaBtn.href = instaHref;
                 if (instaHandleEl) instaHandleEl.textContent = `Instagram (@${handle})`;
-                renderInstagramQr(handle);
               }
               if (prof.maps_embed_url && mapEl) mapEl.src = prof.maps_embed_url;
               if (prof.maps_directions_url && dirEl) dirEl.href = prof.maps_directions_url;

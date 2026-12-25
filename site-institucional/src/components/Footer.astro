@@ -29,7 +29,14 @@ const formattedPhone = formatBrazilianPhone(whatsappNumber);
 
       <!-- Marca & Propósito -->
       <div class="space-y-4">
-        <a href="/" class="inline-block font-serif text-xl text-gold-light tracking-wide font-bold">Doutoras da Beleza</a>
+        <a href="/" class="inline-flex items-center group focus:outline-none focus-visible:ring-2 focus-visible:ring-gold rounded-xl">
+          <img
+            src="/logo.png"
+            alt="Doutoras da Beleza"
+            class="h-11 sm:h-12 w-auto object-contain transition-transform group-hover:scale-105"
+            onerror="this.src='/monograma-logo.png'"
+          />
+        </a>
         <p class="text-sm text-chalk-muted leading-relaxed font-normal max-w-sm">
           Estúdio de beleza completo reunindo estética facial, cabelo, unhas e cílios com atendimento individualizado e linha homologada Anvisa.
         </p>
