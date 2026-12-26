@@ -1,10 +1,12 @@
 ---
+import { DEFAULT_API_URL } from '../config/urls.js';
+
 interface Props {
   apiUrl?: string;
 }
 
 const {
-  apiUrl = "http://localhost:8080/api/public"
+  apiUrl = DEFAULT_API_URL
 } = Astro.props;
 
 const initialTestimonials = [
@@ -123,7 +125,11 @@ const initialTestimonials = [
     dialog.querySelector('[data-testimonial-close]').addEventListener('click',()=>dialog.close());
     dialog.addEventListener('click',event=>{if(event.target===dialog) dialog.close()});
     dialog.addEventListener('close',()=>{document.body.style.overflow=previousOverflow;if(trigger?.isConnected) trigger.focus()});
-    for(const url of [apiUrl+'/testimonials','http://127.0.0.1:8080/api/public/testimonials','/api/public/testimonials']) {
+    const isLocal = ['localhost', '127.0.0.1'].includes(window.location.hostname);
+    const testimonialCandidates = isLocal
+      ? [apiUrl + '/testimonials', 'http://127.0.0.1:8080/api/public/testimonials', '/api/public/testimonials']
+      : [apiUrl + '/testimonials'];
+    for(const url of testimonialCandidates) {
       try {
         const res=await fetch(url);if(!res.ok) continue;
         const data=await res.json();if(!Array.isArray(data.testimonials)) continue;

@@ -1,12 +1,14 @@
 ---
+import { DEFAULT_BOOKING_URL, DEFAULT_API_URL } from '../config/urls.js';
+
 interface Props {
   bookingUrl?: string;
   apiUrl?: string;
 }
 
 const {
-  bookingUrl = "http://localhost:8080/agendar",
-  apiUrl = "http://localhost:8080/api/public"
+  bookingUrl = DEFAULT_BOOKING_URL,
+  apiUrl = DEFAULT_API_URL
 } = Astro.props;
 ---
 
@@ -183,7 +185,9 @@ const {
       else if (proc.photo_url) rawUrl = proc.photo_url;
       if (!rawUrl) return null;
       if (rawUrl.startsWith('http://') || rawUrl.startsWith('https://')) return rawUrl;
-      const base = modalApiOrigin || 'http://localhost:8080';
+      let apiOrigin = '';
+      try { apiOrigin = new URL(apiUrl).origin; } catch (_) {}
+      const base = modalApiOrigin || apiOrigin;
       return `${base}${rawUrl.startsWith('/') ? '' : '/'}${rawUrl}`;
     }
 
@@ -261,19 +265,18 @@ const {
       submitBtn.addEventListener('click', () => {
         if (!selectedIds.size) return;
         const ids = Array.from(selectedIds).join(',');
-        const baseUrl = window.__resolvedBookingUrl || (modalApiOrigin ? `${modalApiOrigin}/agendar` : submitBtn.getAttribute('data-base-url') || 'http://localhost:8080/agendar');
+        const fallbackBooking = submitBtn.getAttribute('data-base-url') || `${new URL(apiUrl).origin}/agendar`;
+        const baseUrl = window.__resolvedBookingUrl || (modalApiOrigin ? `${modalApiOrigin}/agendar` : fallbackBooking);
         window.location.href = `${baseUrl}?procs=${ids}`;
       });
     }
 
     async function loadProcedures() {
       try {
-        const candidates = [
-          `${apiUrl}/procedures`,
-          'http://localhost:8080/api/public/procedures',
-          'http://127.0.0.1:8080/api/public/procedures',
-          '/api/public/procedures'
-        ];
+        const isLocal = ['localhost', '127.0.0.1'].includes(window.location.hostname);
+        const candidates = isLocal
+          ? [`${apiUrl}/procedures`, 'http://localhost:8080/api/public/procedures', 'http://127.0.0.1:8080/api/public/procedures', '/api/public/procedures']
+          : [`${apiUrl}/procedures`];
         let data = null;
         for (const url of candidates) {
           try {

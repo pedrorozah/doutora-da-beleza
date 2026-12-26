@@ -1,10 +1,12 @@
 ---
+import { DEFAULT_BOOKING_URL } from '../config/urls.js';
+
 interface Props {
   bookingUrl?: string;
 }
 
 const {
-  bookingUrl = "http://localhost:8080/agendar"
+  bookingUrl = DEFAULT_BOOKING_URL
 } = Astro.props;
 
 const steps = [

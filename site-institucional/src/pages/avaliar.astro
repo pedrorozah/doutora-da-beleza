@@ -1,7 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
-
-const API_URL = import.meta.env.PUBLIC_API_URL || "http://localhost:8080/api/public";
+import { API_URL } from '../config/urls.js';
 ---
 
 <Layout 
@@ -349,11 +348,10 @@ const API_URL = import.meta.env.PUBLIC_API_URL || "http://localhost:8080/api/pub
 
     // Carregar serviços cadastrados do estúdio
     async function fetchProcedures() {
-      const endpoints = [
-        `${API_URL}/procedures`,
-        'http://127.0.0.1:8080/api/public/procedures',
-        '/api/public/procedures'
-      ];
+      const isLocal = ['localhost', '127.0.0.1'].includes(window.location.hostname);
+      const endpoints = isLocal
+        ? [`${API_URL}/procedures`, 'http://127.0.0.1:8080/api/public/procedures', '/api/public/procedures']
+        : [`${API_URL}/procedures`];
 
       let procedures = [];
       for (const url of endpoints) {
@@ -465,11 +463,10 @@ const API_URL = import.meta.env.PUBLIC_API_URL || "http://localhost:8080/api/pub
         };
         form.querySelectorAll('input,textarea,button').forEach(element => {element.disabled = true;});
 
-        const endpoints = [
-          `${API_URL}/testimonials`,
-          'http://127.0.0.1:8080/api/public/testimonials',
-          '/api/public/testimonials'
-        ];
+        const isLocal = ['localhost', '127.0.0.1'].includes(window.location.hostname);
+        const endpoints = isLocal
+          ? [`${API_URL}/testimonials`, 'http://127.0.0.1:8080/api/public/testimonials', '/api/public/testimonials']
+          : [`${API_URL}/testimonials`];
 
         let sent = false;
         let failureMessage = 'Não foi possível enviar sua avaliação. Tente novamente.';

@@ -13,11 +13,7 @@ import FAQ from '../components/FAQ.astro';
 import Footer from '../components/Footer.astro';
 import ProceduresModal from '../components/ProceduresModal.astro';
 import WhatsAppButton from '../components/WhatsAppButton.astro';
-
-// Configurações do sistema local / produção
-const BOOKING_URL = import.meta.env.PUBLIC_BOOKING_URL || "http://localhost:8080/agendar";
-const API_URL = import.meta.env.PUBLIC_API_URL || "http://localhost:8080/api/public";
-const ADMIN_URL = import.meta.env.PUBLIC_ADMIN_URL || "http://localhost:8080";
+import { BOOKING_URL, API_URL, ADMIN_URL } from '../config/urls.js';
 
 // Dados atualizados do estúdio (com fallback resiliente para build estático ou offline)
 let clinicProfile = {
@@ -29,11 +25,13 @@ let clinicProfile = {
 };
 
 try {
-  const candidates = [
-    `${API_URL}/info`,
-    "http://127.0.0.1:8080/api/public/info",
-    "http://localhost:8080/api/public/info"
-  ];
+  const candidates = import.meta.env.DEV
+    ? [
+        `${API_URL}/info`,
+        "http://127.0.0.1:8080/api/public/info",
+        "http://localhost:8080/api/public/info"
+      ]
+    : [`${API_URL}/info`];
   for (const url of candidates) {
     try {
       const res = await fetch(url, { signal: AbortSignal.timeout(1500) });
@@ -41,8 +39,9 @@ try {
         const data = await res.json();
         const prof = (data.settings && data.settings.profile) || {};
         const rawPhone = prof.phone || data.phone;
+        const rawName = prof.clinic_name || prof.name || data.clinic_name || clinicProfile.clinic_name;
         clinicProfile = {
-          clinic_name: prof.clinic_name || prof.name || data.clinic_name || clinicProfile.clinic_name,
+          clinic_name: rawName === "Doutora da Beleza" ? "Doutoras da Beleza" : rawName,
           phone: rawPhone || clinicProfile.phone,
           instagram: prof.instagram || clinicProfile.instagram,
           address: prof.address || clinicProfile.address,

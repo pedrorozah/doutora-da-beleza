@@ -1,4 +1,6 @@
 ---
+import { DEFAULT_API_URL } from '../config/urls.js';
+
 interface Props {
   apiUrl?: string;
   whatsappNumber?: string;
@@ -6,7 +8,7 @@ interface Props {
 }
 
 const {
-  apiUrl = "http://localhost:8080/api/public",
+  apiUrl = DEFAULT_API_URL,
   whatsappNumber = "11987654321",
   defaultMessage = "Olá! Gostaria de tirar dúvidas sobre os atendimentos no estúdio Doutoras da Beleza."
 } = Astro.props;
@@ -37,12 +39,10 @@ const initialHref = `https://wa.me/55${cleanPhone}?text=${encodeURIComponent(def
   (async function() {
     async function syncFAB() {
       try {
-        const candidates = [
-          `${apiUrl}/info`,
-          'http://localhost:8080/api/public/info',
-          'http://127.0.0.1:8080/api/public/info',
-          '/api/public/info'
-        ];
+        const isLocal = ['localhost', '127.0.0.1'].includes(window.location.hostname);
+        const candidates = isLocal
+          ? [`${apiUrl}/info`, 'http://localhost:8080/api/public/info', 'http://127.0.0.1:8080/api/public/info', '/api/public/info']
+          : [`${apiUrl}/info`];
         for (const url of candidates) {
           try {
             const res = await fetch(url);

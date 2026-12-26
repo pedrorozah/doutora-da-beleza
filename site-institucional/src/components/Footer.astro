@@ -1,5 +1,6 @@
 ---
 import { formatBrazilianPhone } from '../utils/formatters.js';
+import { DEFAULT_BOOKING_URL, DEFAULT_ADMIN_URL, DEFAULT_API_URL } from '../config/urls.js';
 
 interface Props {
   bookingUrl?: string;
@@ -11,9 +12,9 @@ interface Props {
 }
 
 const {
-  bookingUrl = "http://localhost:8080/agendar",
-  adminUrl = "http://localhost:8080",
-  apiUrl = "http://localhost:8080/api/public",
+  bookingUrl = DEFAULT_BOOKING_URL,
+  adminUrl = DEFAULT_ADMIN_URL,
+  apiUrl = DEFAULT_API_URL,
   instagramUser = "doutoras_da_beleza",
   whatsappNumber = "11987654321",
   address = "Atendimento com hora marcada no estúdio"
@@ -124,12 +125,10 @@ const formattedPhone = formatBrazilianPhone(whatsappNumber);
 
     async function syncFooter() {
       try {
-        const candidates = [
-          `${apiUrl}/info`,
-          'http://localhost:8080/api/public/info',
-          'http://127.0.0.1:8080/api/public/info',
-          '/api/public/info'
-        ];
+        const isLocal = ['localhost', '127.0.0.1'].includes(window.location.hostname);
+        const candidates = isLocal
+          ? [`${apiUrl}/info`, 'http://localhost:8080/api/public/info', 'http://127.0.0.1:8080/api/public/info', '/api/public/info']
+          : [`${apiUrl}/info`];
         for (const url of candidates) {
           try {
             const res = await fetch(url);

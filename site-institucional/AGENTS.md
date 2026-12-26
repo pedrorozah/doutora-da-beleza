@@ -63,13 +63,13 @@ Para localizar e editar elementos da landing page ou das páginas do site, consu
 
 ## 4. Variáveis de Ambiente (.env)
 
-Configuradas em `site-institucional/.env` (ou `.env.example`):
+Configuradas em `site-institucional/.env` (ou `.env.example`) e centralizadas em `src/config/urls.js`:
 
-| Variável | Padrão Local | Descrição |
+| Variável | Padrão de Produção (Vercel) | Descrição |
 | :--- | :--- | :--- |
-| `PUBLIC_BOOKING_URL` | `http://localhost:8080/agendar` | URL de destino do fluxo de autoagendamento |
-| `PUBLIC_API_URL` | `http://localhost:8080/api/public` | URL base dos endpoints públicos da clínica |
-| `PUBLIC_ADMIN_URL` | `http://localhost:8080` | URL da área administrativa (acesso interno da equipe) |
+| `PUBLIC_BOOKING_URL` | `https://doutora-da-beleza-painel.vercel.app/agendar` | URL de destino do fluxo de autoagendamento |
+| `PUBLIC_API_URL` | `https://doutora-da-beleza-painel.vercel.app/api/public` | URL base dos endpoints públicos do painel |
+| `PUBLIC_ADMIN_URL` | `https://doutora-da-beleza-painel.vercel.app/painel` | URL da área administrativa (acesso interno da equipe) |
 
 ---
 

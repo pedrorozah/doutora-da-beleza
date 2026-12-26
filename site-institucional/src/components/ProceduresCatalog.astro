@@ -1,12 +1,14 @@
 ---
+import { DEFAULT_BOOKING_URL, DEFAULT_API_URL } from '../config/urls.js';
+
 interface Props {
   bookingUrl?: string;
   apiUrl?: string;
 }
 
 const {
-  bookingUrl = "http://localhost:8080/agendar",
-  apiUrl = "http://localhost:8080/api/public"
+  bookingUrl = DEFAULT_BOOKING_URL,
+  apiUrl = DEFAULT_API_URL
 } = Astro.props;
 
 const categories = [
@@ -571,12 +573,10 @@ const categories = [
 
     async function fetchLocalProcedures() {
       try {
-        const candidates = [
-          `${apiUrl}/procedures`,
-          'http://localhost:8080/api/public/procedures',
-          'http://127.0.0.1:8080/api/public/procedures',
-          '/api/public/procedures'
-        ];
+        const isLocal = ['localhost', '127.0.0.1'].includes(window.location.hostname);
+        const candidates = isLocal
+          ? [`${apiUrl}/procedures`, 'http://localhost:8080/api/public/procedures', 'http://127.0.0.1:8080/api/public/procedures', '/api/public/procedures']
+          : [`${apiUrl}/procedures`];
         for (const url of candidates) {
           try {
             const res = await fetch(url);

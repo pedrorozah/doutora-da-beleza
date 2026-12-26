@@ -1,4 +1,6 @@
 ---
+import { DEFAULT_BOOKING_URL, DEFAULT_API_URL } from '../config/urls.js';
+
 interface Props {
   bookingUrl?: string;
   apiUrl?: string;
@@ -7,8 +9,8 @@ interface Props {
 }
 
 const {
-  bookingUrl = "http://localhost:8080/agendar",
-  apiUrl = "http://localhost:8080/api/public",
+  bookingUrl = DEFAULT_BOOKING_URL,
+  apiUrl = DEFAULT_API_URL,
   instagramUser = "doutoras_da_beleza",
   whatsappNumber = "11987654321"
 } = Astro.props;
@@ -172,12 +174,10 @@ const {
 
     // Sincroniza redes sociais, telefone e resolve URL de agendamento ativa para evitar crash
     async function syncHeader() {
-      const candidates = [
-        `${apiUrl}/info`,
-        'http://localhost:8080/api/public/info',
-        'http://127.0.0.1:8080/api/public/info',
-        '/api/public/info'
-      ];
+      const isLocal = ['localhost', '127.0.0.1'].includes(window.location.hostname);
+      const candidates = isLocal
+        ? [`${apiUrl}/info`, 'http://localhost:8080/api/public/info', 'http://127.0.0.1:8080/api/public/info', '/api/public/info']
+        : [`${apiUrl}/info`];
       for (const url of candidates) {
         try {
           const res = await fetch(url);
