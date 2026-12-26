@@ -92,7 +92,7 @@ O painel possui configurações em seção própria, resumo com gráficos e mét
 O painel usa componentes responsivos nativos em `painel-clinica/js/ui.js` e `painel-clinica/css/components.css`. O contrato de formulários, filtros, ações, grades e tabelas e a verificação por tamanho estão em `painel-clinica/docs/UI.md`. O site institucional mantém Astro/Tailwind e avaliação exclusiva em `/avaliar`; a prévia e a vitrine reutilizam `site-institucional/public/js/testimonial-card.js` e `public/css/testimonial.css`. Os READMEs e AGENTS de cada módulo documentam os consumidores e a integração com a API.
 
 ### Animação dos procedimentos
-Os cards da página principal usam revelação de seda em tom areia ao entrar na tela, uma vez por procedimento por carregamento da página, seguida da entrada do título e preço. Implementação em `site-institucional/src/components/ProceduresCatalog.astro` (no módulo: `src/components/ProceduresCatalog.astro`), sem dependências. Preservar movimento reduzido, foco imediato por teclado e galeria por toque.
+Os cards da página principal usam revelação de seda em tom obsidiana e dourado ao entrar na tela, uma vez por procedimento por carregamento da página, seguida da entrada do título e preço. Implementação em `site-institucional/src/components/ProceduresCatalog.astro` (no módulo: `src/components/ProceduresCatalog.astro`), sem dependências. Preservar movimento reduzido, foco imediato por teclado e galeria por toque.
 
 Atualizações idênticas vindas da modal e do fetch local não recriam o catálogo, para não interromper a animação de entrada.
 
@@ -101,3 +101,9 @@ A revelação dura 1,6 s e aguarda a foto ativa carregar (ou o fallback de erro)
 Em Configurações → Segurança, a alteração exige a senha atual e encerra
 as sessões. Gere e guarde um código de recuperação fora do painel para usar
 “Esqueci minha senha” no login. O código é de uso único.
+
+## Redesign Estúdio Doutoras da Beleza (Editorial Dark Luxury)
+- **Identidade e tema:** site institucional e autoagendamento público (`/agendar`) em tema escuro único (Preto, Dourado e Branco, sem rosa/bege), com exceção técnica do QR Code do Instagram sobre fundo branco puro (`site-institucional/public/js/qrcode-svg.js`). O painel administrativo mantém tema claro por padrão com alternância opcional para modo escuro.
+- **Agenda para 3 profissionais / 4 categorias:** procedimentos categorizados em `estetica`, `cilios`, `cabelo` e `unhas`, permitindo atendimentos simultâneos entre áreas distintas e bloqueio global opcional (`blocks_other_areas`) exclusivo de procedimentos de estética.
+- **Fluxos de atendimento:** reagendamento online por telefone (`/agendar`), horários reservados clicáveis direcionando ao WhatsApp, calendário mensal padrão com feriados e dias fechados, filtro por intervalo de datas, botão direto de ligação (`tel:`), reativação de cancelados, reagendamento assistido em conflito manual e ranking de frequência de clientes por telefone. Especificação consolidada em `SPEC.md`.
+

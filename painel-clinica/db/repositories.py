@@ -34,8 +34,8 @@ def get_default_settings() -> Dict[str, Any]:
         'break_end': '13:00',
         'day_schedules': {},
         'profile': {
-            'clinic_name': 'Doutora da Beleza',
-            'tagline': 'Excelência em Estética Facial e Corporal',
+            'clinic_name': 'Doutoras da Beleza',
+            'tagline': 'Estúdio de Beleza · Estética Facial, Cabelo, Unhas e Cílios',
             'phone': '(11) 98765-4321',
             'instagram': 'doutoras_da_beleza',
             'address': 'Av. Paulista, 1000 - Bela Vista, São Paulo - SP',

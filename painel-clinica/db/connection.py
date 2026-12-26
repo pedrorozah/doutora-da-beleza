@@ -110,6 +110,11 @@ def init_db(db: sqlite3.Connection):
         db.execute("ALTER TABLE procedures ADD COLUMN promo_price INTEGER NOT NULL DEFAULT 0")
     except sqlite3.OperationalError:
         pass
+    proc_cols = {row[1] for row in db.execute('PRAGMA table_info(procedures)')}
+    if 'category' not in proc_cols:
+        db.execute("ALTER TABLE procedures ADD COLUMN category TEXT NOT NULL DEFAULT 'estetica'")
+    if 'blocks_other_areas' not in proc_cols:
+        db.execute("ALTER TABLE procedures ADD COLUMN blocks_other_areas INTEGER NOT NULL DEFAULT 0")
 
     initial = {
         'days': [0, 1, 2, 3, 4],
@@ -119,8 +124,8 @@ def init_db(db: sqlite3.Connection):
         'break_end': '13:00',
         'day_schedules': {},
         'profile': {
-            'clinic_name': 'Doutora da Beleza',
-            'tagline': 'Excelência em Estética Facial e Corporal',
+            'clinic_name': 'Doutoras da Beleza',
+            'tagline': 'Estúdio de Beleza · Estética Facial, Cabelo, Unhas e Cílios',
             'phone': '(11) 98765-4321',
             'instagram': 'doutoras_da_beleza',
             'address': 'Av. Paulista, 1000 - Bela Vista, São Paulo - SP',

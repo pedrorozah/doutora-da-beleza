@@ -251,3 +251,131 @@
 }
 
 .panel-ui #completion-installments-label[hidden] { display: none; }
+
+/* Agenda visual: feriados, dias fechados, dia selecionado e filtro por período */
+.panel-ui .agenda-period-bar { margin-top: -6px; margin-bottom: 16px; align-items: center; }
+.panel-ui .online-booking-banner {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  padding: 14px 18px; margin-bottom: 16px;
+  border: 1px solid var(--gold-border); background: var(--gold-light); border-radius: 12px;
+}
+.panel-ui .online-banner-info { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.panel-ui .online-banner-info p { margin: 2px 0 0; font-size: 13px; }
+.panel-ui .online-banner-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--gold); flex: 0 0 auto; }
+.panel-ui .online-badge { background: var(--gold-light); color: var(--gold-hover); border: 1px solid var(--gold-border); font-size: 11px; margin-left: 6px; }
+.panel-ui .day-status-badges { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.panel-ui .holiday-badge { background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; }
+.panel-ui .closed-badge { background: var(--bg-subtle); color: var(--muted); border: 1px solid var(--line-strong); }
+.panel-ui .day-cell-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 4px; }
+.panel-ui .day-cell.selected-day { outline: 2px solid var(--gold); outline-offset: -2px; }
+.panel-ui .day-cell.closed-day { background: repeating-linear-gradient(-45deg, var(--bg-subtle), var(--bg-subtle) 6px, var(--bg-main) 6px, var(--bg-main) 12px); }
+.panel-ui .day-cell.holiday-day { border-top: 3px solid var(--gold); }
+.panel-ui .holiday-tag {
+  font-size: 11px; font-weight: 700; color: #92400e; background: #fef3c7;
+  border: 1px solid #fcd34d; border-radius: 6px; padding: 2px 6px; margin-bottom: 4px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.panel-ui .closed-tag {
+  font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+  color: var(--muted); background: var(--bg-card); border: 1px solid var(--line-strong);
+  border-radius: 999px; padding: 1px 6px;
+}
+.panel-ui .selected-day-desktop-card { margin-top: 18px; }
+.panel-ui .month-day-btn.closed-day, .panel-ui .week-strip-day.closed-day { opacity: 0.6; }
+.panel-ui .month-day-btn.holiday-day, .panel-ui .week-strip-day.holiday-day { border-color: var(--gold); box-shadow: inset 0 -2px 0 var(--gold); }
+.panel-ui .calendar-legend-row { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 12px; font-size: 12px; color: var(--muted); }
+.panel-ui .calendar-legend-row span { display: inline-flex; align-items: center; gap: 6px; }
+.panel-ui .legend-swatch { display: inline-block; width: 10px; height: 10px; border-radius: 3px; }
+.panel-ui .swatch-holiday { background: #f59e0b; }
+.panel-ui .swatch-closed { background: var(--line-strong); }
+.panel-ui .swatch-today { background: var(--gold); }
+@media (max-width: 768px) {
+  .panel-ui .selected-day-desktop-card { display: none; }
+}
+
+/* Botão ligar e caixa de conflito assistido */
+.panel-ui .btn-call { color: var(--ink); }
+.panel-ui .conflict-assist-box {
+  margin-top: 14px; padding: 14px; border-radius: 10px;
+  border: 1px solid var(--gold-border); background: var(--gold-light);
+}
+.panel-ui .conflict-assist-box[hidden] { display: none; }
+.panel-ui .conflict-assist-title { font-weight: 700; margin: 0 0 6px; color: var(--ink); }
+.panel-ui .conflict-assist-list { margin: 0 0 8px; padding-left: 18px; font-size: 13.5px; color: var(--ink-soft); }
+.panel-ui .conflict-assist-summary {
+  padding: 12px 14px; border-radius: 10px; background: var(--bg-subtle); border: 1px solid var(--line);
+}
+.panel-ui .conflict-assist-summary p { margin: 0 0 4px; }
+
+/* Rodapé da barra lateral com toggle de modo escuro */
+.panel-ui .sidebar-footer { display: flex; flex-direction: column; gap: 10px; align-items: stretch; }
+.panel-ui .sidebar-footer-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.panel-ui .theme-toggle-btn { width: 100%; justify-content: center; }
+
+/* Modo Escuro Opcional do Painel (Preto, Dourado e Branco) */
+body.panel-ui.panel-dark {
+  color-scheme: dark;
+  --bg-main: #0c0c0e;
+  --bg-card: #151518;
+  --bg-sidebar: #111114;
+  --bg-subtle: #1c1c21;
+  --line: #2a2a30;
+  --line-strong: #3a3a42;
+  --ink: #f5f5f5;
+  --ink-soft: #d4d4d8;
+  --muted: #9e9ea7;
+  --gold: #d4af37;
+  --gold-hover: #f3dc96;
+  --gold-light: rgba(212, 175, 55, 0.14);
+  --gold-border: rgba(212, 175, 55, 0.42);
+  --gold-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+  --success: #4ade80;
+  --success-bg: rgba(34, 197, 94, 0.16);
+  --danger: #f87171;
+  --danger-bg: rgba(239, 68, 68, 0.16);
+}
+body.panel-ui.panel-dark,
+body.panel-ui.panel-dark .main { background: var(--bg-main); color: var(--ink); }
+body.panel-ui.panel-dark :is(.sidebar, .mobile-header, .bottom-bar) {
+  background: var(--bg-sidebar); border-color: var(--line); color: var(--ink);
+}
+body.panel-ui.panel-dark :is(.card, .stat, dialog, .day-cell, .proc-select-card, .block-card, .desktop-action-options) {
+  background: var(--bg-card); border-color: var(--line); color: var(--ink);
+}
+body.panel-ui.panel-dark :is(input, select, textarea) {
+  background: var(--bg-subtle); border-color: var(--line-strong); color: var(--ink);
+}
+body.panel-ui.panel-dark :is(.btn-secondary, .btn-nav, .nav-item, .tab-btn, .segmented button, .day-number, .month-day-btn, .week-strip-day) {
+  color: var(--ink); border-color: var(--line-strong);
+}
+body.panel-ui.panel-dark .btn-secondary { background: var(--bg-subtle); }
+body.panel-ui.panel-dark .btn-secondary:hover { background: #26262c; border-color: var(--gold-border); }
+body.panel-ui.panel-dark .btn-primary { color: #0a0a0a; text-shadow: none; }
+body.panel-ui.panel-dark .btn-dark { background: #f5f5f5; color: #0a0a0a; border-color: #f5f5f5; }
+body.panel-ui.panel-dark .btn-dark:hover { background: #e5e5e5; border-color: #e5e5e5; }
+body.panel-ui.panel-dark .nav-item:hover,
+body.panel-ui.panel-dark .nav-item.active { background: var(--gold-light); color: var(--gold-hover); }
+body.panel-ui.panel-dark table th { background: var(--bg-subtle); color: var(--ink-soft); border-color: var(--line); }
+body.panel-ui.panel-dark table td { border-color: var(--line); color: var(--ink); }
+body.panel-ui.panel-dark .weekday { background: var(--bg-subtle); color: var(--ink-soft); border-color: var(--line); }
+body.panel-ui.panel-dark .day-cell.outside { background: #101013; color: var(--muted); }
+body.panel-ui.panel-dark .day-cell.today { background: rgba(212, 175, 55, 0.1); }
+body.panel-ui.panel-dark .day-cell.closed-day { background: repeating-linear-gradient(-45deg, #121215, #121215 6px, #19191d 6px, #19191d 12px); }
+body.panel-ui.panel-dark .holiday-tag,
+body.panel-ui.panel-dark .holiday-badge { background: rgba(245, 158, 11, 0.18); color: #fcd34d; border-color: rgba(245, 158, 11, 0.45); }
+body.panel-ui.panel-dark .calendar-event { background: var(--bg-subtle); color: var(--ink); border-color: var(--line-strong); }
+body.panel-ui.panel-dark .calendar-event.agendado { border-left-color: var(--gold); }
+body.panel-ui.panel-dark .calendar-event.concluido { border-left-color: var(--success); }
+body.panel-ui.panel-dark .calendar-event.cancelado { border-left-color: var(--danger); opacity: 0.72; }
+body.panel-ui.panel-dark .appointment-readonly :is(input, select, textarea):disabled,
+body.panel-ui.panel-dark .appointment-readonly .proc-select-card {
+  background: #141417; color: var(--muted); border-color: var(--line);
+}
+body.panel-ui.panel-dark .segmented { background: var(--bg-subtle); border-color: var(--line); }
+body.panel-ui.panel-dark .segmented button.active { background: var(--gold); color: #0a0a0a; border-color: var(--gold); }
+body.panel-ui.panel-dark dialog::backdrop { background: rgba(0, 0, 0, 0.75); }
+body.panel-ui.panel-dark .badge.agendado { background: var(--gold-light); color: var(--gold-hover); border: 1px solid var(--gold-border); }
+body.panel-ui.panel-dark .badge.concluido { background: var(--success-bg); color: var(--success); }
+body.panel-ui.panel-dark .badge.cancelado { background: var(--danger-bg); color: var(--danger); }
+body.panel-ui.panel-dark #notice { background: #1f1f24; color: var(--ink); border: 1px solid var(--gold-border); }
+

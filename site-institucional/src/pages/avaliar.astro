@@ -1,33 +1,32 @@
 ---
 import Layout from '../layouts/Layout.astro';
-
-const API_URL = import.meta.env.PUBLIC_API_URL || "http://localhost:8080/api/public";
+import { API_URL } from '../config/urls.js';
 ---
 
 <Layout 
-  title="Deixe sua Avaliação · Doutora da Beleza"
-  description="Compartilhe sua experiência e ajude outras mulheres a conhecerem os cuidados da Doutora da Beleza."
+  title="Deixe sua Avaliação · Doutoras da Beleza"
+  description="Compartilhe sua experiência e ajude outras mulheres a conhecerem os cuidados da Doutoras da Beleza."
 >
-  <div class="min-h-screen bg-sand-light py-12 px-4 sm:px-6 lg:px-8 flex flex-col justify-center items-center">
+  <div class="min-h-screen bg-white py-12 px-4 sm:px-6 lg:px-8 flex flex-col justify-center items-center">
     
     <!-- Link de Retorno e Logo -->
     <div class="text-center mb-8">
-      <a href="/" class="inline-block group mb-4">
+      <a href="/" class="inline-block group mb-4 bg-obsidian px-5 py-2.5 rounded-2xl border border-gold/35 shadow-md">
         <img 
           src="/logo.png" 
-          alt="Doutora da Beleza" 
-          class="h-12 w-auto object-contain mx-auto"
+          alt="Doutoras da Beleza" 
+          class="h-11 w-auto object-contain mx-auto"
           onerror="this.src='/monograma-logo.png'"
         />
       </a>
-      <h1 class="text-2xl sm:text-3xl font-serif font-bold text-ink">Sua Opinião Faz a Diferença</h1>
-      <p class="text-xs sm:text-sm text-ink/70 mt-1 max-w-md mx-auto">
+      <h1 class="text-2xl sm:text-3xl font-serif font-bold text-obsidian">Sua Opinião Faz a Diferença</h1>
+      <p class="text-xs sm:text-sm text-neutral-600 mt-1 max-w-md mx-auto">
         Conte-nos como foi seu procedimento e o resultado alcançado.
       </p>
     </div>
 
     <!-- Card do Formulário -->
-    <div class="w-full max-w-lg bg-white rounded-3xl p-6 sm:p-10 border border-sand-dark shadow-xl">
+    <div class="w-full max-w-lg bg-obsidian-card rounded-3xl p-6 sm:p-10 border border-gold/30 shadow-2xl">
       
       <!-- Formulário Ativo -->
       <form id="form-review" class="space-y-6">
@@ -35,7 +34,7 @@ const API_URL = import.meta.env.PUBLIC_API_URL || "http://localhost:8080/api/pub
         
         <!-- Nome -->
         <div>
-          <label for="client_name" class="block text-xs font-bold uppercase tracking-wider text-ink/80 mb-1">
+          <label for="client_name" class="block text-xs font-bold uppercase tracking-wider text-gold-light mb-1">
             Seu Nome Completo *
           </label>
           <input 
@@ -46,13 +45,13 @@ const API_URL = import.meta.env.PUBLIC_API_URL || "http://localhost:8080/api/pub
             maxlength="80"
             required 
             placeholder="Ex: Ana Carolina Silva"
-            class="w-full px-4 py-3 rounded-2xl bg-sand-light/50 border border-sand-dark text-ink focus:outline-none focus:border-gold focus:ring-1 focus:ring-gold text-sm"
+            class="w-full px-4 py-3 rounded-2xl bg-obsidian border border-obsidian-border text-chalk focus:outline-none focus:border-gold focus:ring-1 focus:ring-gold text-sm"
           />
         </div>
 
         <!-- Procedimento Realizado (Dropdown Estilizado com Opções Cadastradas) -->
         <div class="relative" id="procedure-dropdown-wrapper">
-          <label for="procedure_select_btn" class="block text-xs font-bold uppercase tracking-wider text-ink/80 mb-1">
+          <label for="procedure_select_btn" class="block text-xs font-bold uppercase tracking-wider text-gold-light mb-1">
             Procedimento Realizado *
           </label>
           
@@ -61,9 +60,9 @@ const API_URL = import.meta.env.PUBLIC_API_URL || "http://localhost:8080/api/pub
             id="procedure_select_btn"
             aria-haspopup="listbox"
             aria-expanded="false"
-            class="w-full flex items-center justify-between px-4 py-3 rounded-2xl bg-sand-light/50 border border-sand-dark text-ink focus:outline-none focus:border-gold focus:ring-1 focus:ring-gold text-sm text-left transition-all duration-200 cursor-pointer shadow-sm hover:border-gold/60"
+            class="w-full flex items-center justify-between px-4 py-3 rounded-2xl bg-obsidian border border-obsidian-border text-chalk focus:outline-none focus:border-gold focus:ring-1 focus:ring-gold text-sm text-left transition-all duration-200 cursor-pointer shadow-sm hover:border-gold/60"
           >
-            <span id="procedure_selected_label" class="text-ink/60 truncate font-normal">
+            <span id="procedure_selected_label" class="text-chalk-muted truncate font-normal">
               Selecione o procedimento...
             </span>
             <svg id="procedure_chevron" class="w-4 h-4 text-gold shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -77,29 +76,29 @@ const API_URL = import.meta.env.PUBLIC_API_URL || "http://localhost:8080/api/pub
           <!-- Painel Suspenso das Opções Cadastradas -->
           <div 
             id="procedure_dropdown_menu" 
-            class="hidden absolute z-30 left-0 right-0 mt-2 bg-white rounded-2xl border border-sand-dark shadow-2xl overflow-hidden py-1 max-h-56 overflow-y-auto"
+            class="hidden absolute z-30 left-0 right-0 mt-2 bg-obsidian-card rounded-2xl border border-obsidian-border shadow-2xl overflow-hidden py-1 max-h-56 overflow-y-auto"
             role="listbox"
             aria-multiselectable="true"
           >
-            <div id="procedure_loading" class="px-4 py-3 text-xs text-gold-dark flex items-center gap-2">
+            <div id="procedure_loading" class="px-4 py-3 text-xs text-gold-light flex items-center gap-2">
               <svg class="animate-spin h-3.5 w-3.5 text-gold" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
               </svg>
               <span>Carregando procedimentos cadastrados...</span>
             </div>
-            <ul id="procedure_options_list" class="divide-y divide-sand-light">
+            <ul id="procedure_options_list" class="divide-y divide-obsidian-border">
               <!-- Opções carregadas dinamicamente da clínica -->
             </ul>
           </div>
-          <p id="procedure_error" class="hidden text-xs text-red-600 mt-1 font-medium">
+          <p id="procedure_error" class="hidden text-xs text-red-400 mt-1 font-medium">
             Por favor, selecione um procedimento para continuar.
           </p>
         </div>
 
         <!-- Seletor de Estrelas -->
         <div>
-          <label class="block text-xs font-bold uppercase tracking-wider text-ink/80 mb-2">
+          <label class="block text-xs font-bold uppercase tracking-wider text-gold-light mb-2">
             Sua Avaliação (1 a 5 estrelas) *
           </label>
           <div class="flex items-center gap-2" id="star-rating-container">
@@ -108,14 +107,14 @@ const API_URL = import.meta.env.PUBLIC_API_URL || "http://localhost:8080/api/pub
             <button type="button" data-val="3" class="star-btn text-3xl text-gold focus:outline-none transition-transform hover:scale-110">★</button>
             <button type="button" data-val="4" class="star-btn text-3xl text-gold focus:outline-none transition-transform hover:scale-110">★</button>
             <button type="button" data-val="5" class="star-btn text-3xl text-gold focus:outline-none transition-transform hover:scale-110">★</button>
-            <span id="star-rating-label" class="text-xs text-gold-dark font-semibold ml-2">Excelente (5 estrelas)</span>
+            <span id="star-rating-label" class="text-xs text-gold-light font-semibold ml-2">Excelente (5 estrelas)</span>
           </div>
           <input type="hidden" id="rating-input" name="rating" value="5" />
         </div>
 
         <!-- Depoimento / Comentário -->
         <div>
-          <label for="comment" class="block text-xs font-bold uppercase tracking-wider text-ink/80 mb-1">
+          <label for="comment" class="block text-xs font-bold uppercase tracking-wider text-gold-light mb-1">
             Seu Depoimento / Relato de Experiência *
           </label>
           <textarea 
@@ -125,28 +124,28 @@ const API_URL = import.meta.env.PUBLIC_API_URL || "http://localhost:8080/api/pub
             minlength="3"
             maxlength="1000"
             required 
-            placeholder="Conte o que achou do atendimento, dos resultados e do carinho da clínica..."
-            class="w-full px-4 py-3 rounded-2xl bg-sand-light/50 border border-sand-dark text-ink focus:outline-none focus:border-gold focus:ring-1 focus:ring-gold text-sm resize-none"
+            placeholder="Conte o que achou do atendimento, dos resultados e do carinho do estúdio..."
+            class="w-full px-4 py-3 rounded-2xl bg-obsidian border border-obsidian-border text-chalk focus:outline-none focus:border-gold focus:ring-1 focus:ring-gold text-sm resize-none"
           ></textarea>
         </div>
 
-        <fieldset class="rounded-2xl border border-gold/30 bg-sand-light p-4 space-y-4">
-          <legend class="font-serif font-bold text-lg text-ink px-1">Compartilhe seu resultado: antes e depois</legend>
-          <p class="text-xs text-ink/70">Opcional. Adicione até 6 fotos no total, JPG, PNG ou WebP, até 5 MB cada. Compartilhe somente imagens suas.</p>
+        <fieldset class="rounded-2xl border border-gold/30 bg-obsidian p-4 space-y-4">
+          <legend class="font-serif font-bold text-lg text-chalk px-1">Compartilhe seu resultado: antes e depois</legend>
+          <p class="text-xs text-chalk-muted">Opcional. Adicione até 6 fotos no total, JPG, PNG ou WebP, até 5 MB cada. Compartilhe somente imagens suas.</p>
           <div class="grid grid-cols-2 gap-4">
-            <div><button type="button" data-pick-stage="before" class="w-full rounded-2xl border-2 border-gold bg-white px-3 py-4 text-sm font-bold text-gold-dark">＋ Fotos do antes</button><input id="photos-before" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden /><div id="selected-before" class="review-selected mt-3"></div></div>
-            <div><button type="button" data-pick-stage="after" class="w-full rounded-2xl bg-gold-dark px-3 py-4 text-sm font-bold text-white">＋ Fotos do depois</button><input id="photos-after" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden /><div id="selected-after" class="review-selected mt-3"></div></div>
+            <div><button type="button" data-pick-stage="before" class="w-full rounded-2xl border-2 border-gold bg-obsidian-card px-3 py-4 text-sm font-bold text-gold-light">＋ Fotos do antes</button><input id="photos-before" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden /><div id="selected-before" class="review-selected mt-3"></div></div>
+            <div><button type="button" data-pick-stage="after" class="w-full rounded-2xl bg-gold px-3 py-4 text-sm font-bold text-white">＋ Fotos do depois</button><input id="photos-after" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden /><div id="selected-after" class="review-selected mt-3"></div></div>
           </div>
-          <p id="photo-selection-status" class="text-xs text-ink/70" aria-live="polite"></p>
-          <label id="photo-consent-label" class="hidden flex items-start gap-3 text-xs leading-relaxed text-ink/80"><input id="photo-consent" type="checkbox" class="mt-1" />Autorizo a publicação destas fotos junto ao meu depoimento no site da Doutora da Beleza, após aprovação da clínica.</label>
+          <p id="photo-selection-status" class="text-xs text-chalk-muted" aria-live="polite"></p>
+          <label id="photo-consent-label" class="hidden flex items-start gap-3 text-xs leading-relaxed text-gold-light"><input id="photo-consent" type="checkbox" class="mt-1" />Autorizo a publicação destas fotos junto ao meu depoimento no site da Doutoras da Beleza, após aprovação do estúdio.</label>
         </fieldset>
-        <div><h2 class="font-serif text-lg font-bold mb-3">Prévia do seu depoimento</h2><div id="testimonial-preview"></div><p class="text-xs text-ink/60 mt-2">No site, aparecem até 3 fotos. Ao abrir o depoimento, todas ficam disponíveis.</p></div>
-        <p id="review-error" class="hidden text-sm text-red-700" role="alert"></p>
+        <div><h2 class="font-serif text-lg font-bold mb-3">Prévia do seu depoimento</h2><div id="testimonial-preview"></div><p class="text-xs text-chalk-muted mt-2">No site, aparecem até 3 fotos. Ao abrir o depoimento, todas ficam disponíveis.</p></div>
+        <p id="review-error" class="hidden text-sm text-red-400" role="alert"></p>
         <!-- Botão de Envio -->
         <button 
           type="submit" 
           id="btn-submit-review"
-          class="w-full inline-flex items-center justify-center gap-2 bg-gradient-to-r from-gold to-gold-dark hover:from-gold-dark hover:to-gold text-white py-3.5 rounded-full font-bold text-sm tracking-wide shadow-lg shadow-gold/25 hover:shadow-gold/40 transition-all duration-200"
+          class="w-full inline-flex items-center justify-center gap-2 bg-gradient-to-r from-gold-light via-gold to-gold-dark hover:brightness-110 text-obsidian py-3.5 rounded-full font-bold text-sm tracking-wide shadow-lg shadow-gold/25 hover:shadow-gold/40 transition-all duration-200"
         >
           <span>Enviar Avaliação</span>
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -158,18 +157,18 @@ const API_URL = import.meta.env.PUBLIC_API_URL || "http://localhost:8080/api/pub
 
       <!-- Mensagem de Sucesso (Oculta por padrão) -->
       <div id="review-success" class="hidden text-center py-6 space-y-4">
-        <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center text-3xl mx-auto">
+        <div class="w-16 h-16 bg-emerald-500/20 text-emerald-400 rounded-full flex items-center justify-center text-3xl mx-auto">
           ✓
         </div>
-        <h3 class="text-2xl font-serif font-bold text-ink">Muito obrigado!</h3>
-        <p class="text-sm text-ink/75 max-w-sm mx-auto">
-          Sua avaliação foi recebida! O depoimento e as fotos enviadas serão publicados após aprovação da clínica.
+        <h3 class="text-2xl font-serif font-bold text-chalk">Muito obrigada!</h3>
+        <p class="text-sm text-chalk-soft max-w-sm mx-auto">
+          Sua avaliação foi recebida! O depoimento e as fotos enviadas serão publicados após aprovação do estúdio.
         </p>
         
         <div class="pt-4 flex flex-col gap-3">
           <a 
             href="/"
-            class="inline-block bg-sand-light border border-sand-dark text-ink hover:text-gold-dark px-6 py-2.5 rounded-full text-xs font-bold tracking-wide transition-colors"
+            class="inline-block bg-obsidian border border-obsidian-border text-chalk hover:text-gold-light px-6 py-2.5 rounded-full text-xs font-bold tracking-wide transition-colors"
           >
             ← Voltar para a página inicial
           </a>
@@ -322,10 +321,10 @@ const API_URL = import.meta.env.PUBLIC_API_URL || "http://localhost:8080/api/pub
         item.setAttribute('aria-selected', isSelected ? 'true' : 'false');
         if (isSelected) {
           orderedSelected.push(itemName);
-          item.classList.add('bg-sand-light/60', 'text-gold-dark');
+          item.classList.add('bg-gold/15', 'text-gold-light');
           if (check) check.classList.remove('hidden');
         } else {
-          item.classList.remove('bg-sand-light/60', 'text-gold-dark');
+          item.classList.remove('bg-gold/15', 'text-gold-light');
           if (check) check.classList.add('hidden');
         }
       });
@@ -334,26 +333,25 @@ const API_URL = import.meta.env.PUBLIC_API_URL || "http://localhost:8080/api/pub
       hiddenProcedureInput.value = combined;
       if (orderedSelected.length > 0) {
         selectedLabel.textContent = combined;
-        selectedLabel.classList.remove('text-ink/60', 'font-normal');
-        selectedLabel.classList.add('text-ink', 'font-semibold');
+        selectedLabel.classList.remove('text-chalk-muted', 'font-normal');
+        selectedLabel.classList.add('text-chalk', 'font-semibold');
         selectBtn.classList.remove('border-red-400');
         if (procedureError) procedureError.classList.add('hidden');
       } else {
         selectedLabel.textContent = 'Selecione o procedimento...';
-        selectedLabel.classList.add('text-ink/60', 'font-normal');
-        selectedLabel.classList.remove('text-ink', 'font-semibold');
+        selectedLabel.classList.add('text-chalk-muted', 'font-normal');
+        selectedLabel.classList.remove('text-chalk', 'font-semibold');
       }
 
       updatePreview();
     }
 
-    // Carregar procedimentos cadastrados da clínica
+    // Carregar serviços cadastrados do estúdio
     async function fetchProcedures() {
-      const endpoints = [
-        `${API_URL}/procedures`,
-        'http://127.0.0.1:8080/api/public/procedures',
-        '/api/public/procedures'
-      ];
+      const isLocal = ['localhost', '127.0.0.1'].includes(window.location.hostname);
+      const endpoints = isLocal
+        ? [`${API_URL}/procedures`, 'http://127.0.0.1:8080/api/public/procedures', '/api/public/procedures']
+        : [`${API_URL}/procedures`];
 
       let procedures = [];
       for (const url of endpoints) {
@@ -384,7 +382,7 @@ const API_URL = import.meta.env.PUBLIC_API_URL || "http://localhost:8080/api/pub
         <li 
           role="option"
           aria-selected="false"
-          class="procedure-option flex items-center justify-between px-4 py-3 text-sm text-ink/90 hover:bg-sand-light hover:text-gold-dark cursor-pointer transition-colors duration-150 font-medium"
+          class="procedure-option flex items-center justify-between px-4 py-3 text-sm text-chalk-soft hover:bg-obsidian hover:text-gold-light cursor-pointer transition-colors duration-150 font-medium"
           data-name="${escapeHtml(p.name)}"
         >
           <span>${escapeHtml(p.name)}</span>
@@ -465,11 +463,10 @@ const API_URL = import.meta.env.PUBLIC_API_URL || "http://localhost:8080/api/pub
         };
         form.querySelectorAll('input,textarea,button').forEach(element => {element.disabled = true;});
 
-        const endpoints = [
-          `${API_URL}/testimonials`,
-          'http://127.0.0.1:8080/api/public/testimonials',
-          '/api/public/testimonials'
-        ];
+        const isLocal = ['localhost', '127.0.0.1'].includes(window.location.hostname);
+        const endpoints = isLocal
+          ? [`${API_URL}/testimonials`, 'http://127.0.0.1:8080/api/public/testimonials', '/api/public/testimonials']
+          : [`${API_URL}/testimonials`];
 
         let sent = false;
         let failureMessage = 'Não foi possível enviar sua avaliação. Tente novamente.';
@@ -507,6 +504,6 @@ const API_URL = import.meta.env.PUBLIC_API_URL || "http://localhost:8080/api/pub
 <style is:global>
   .review-selected {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   .review-selected img {width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px}
-  .review-selected button {width:100%;min-height:36px;font-size:11px;color:#8b6814}
+  .review-selected button {width:100%;min-height:36px;font-size:11px;color:#F3DC96}
   [data-pick-stage]:disabled {opacity:.5}
 </style>

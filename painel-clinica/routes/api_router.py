@@ -12,7 +12,10 @@ from services.auth_service import (
     is_authenticated, get_session_info, handle_setup, handle_login, handle_logout,
     create_recovery_code, recover_password, change_password
 )
-from services.scheduling_service import available, get_available_slots, create_public_appointment
+from services.scheduling_service import (
+    VALID_CATEGORIES, available, get_available_slots, create_public_appointment,
+    lookup_public_appointments, reschedule_public_appointment
+)
 from services.procedure_service import (
     procedures_with_photos, save_procedure_photos, get_procedure_photo
 )
@@ -51,7 +54,7 @@ def handle_get(handler, parsed_url, db, token: str):
         owner = get_owner(db)
         settings = get_settings(db)
         profile = settings.get('profile', {})
-        clinic_name = profile.get('name') or profile.get('clinic_name') or 'Doutora da Beleza'
+        clinic_name = profile.get('name') or profile.get('clinic_name') or 'Doutoras da Beleza'
 
         enriched_profile = dict(profile)
         addr = enriched_profile.get('address', '')
@@ -78,7 +81,7 @@ def handle_get(handler, parsed_url, db, token: str):
         return
 
     if path == '/api/public/procedures':
-        procedures = rows(db, 'SELECT id,name,description,duration,price,is_featured,promo_price FROM procedures WHERE active=1 AND deleted=0 ORDER BY is_featured DESC, name ASC')
+        procedures = rows(db, 'SELECT id,name,description,duration,price,is_featured,promo_price,category,blocks_other_areas FROM procedures WHERE active=1 AND deleted=0 ORDER BY is_featured DESC, name ASC')
         photos = rows(db, 'SELECT id,procedure_id,name,position FROM procedure_photos ORDER BY position,id')
         for proc in procedures:
             proc_photos = [
@@ -87,15 +90,31 @@ def handle_get(handler, parsed_url, db, token: str):
             ]
             proc['photos'] = proc_photos
             proc['photo_url'] = proc_photos[0]['url'] if proc_photos else None
-        handler.json_response(200, {'procedures': procedures})
+        packages = rows(db, '''
+            SELECT pk.id, pk.name, pk.total_sessions, pk.price, pk.procedure_id, pk.notes,
+                   p.name AS procedure_name, p.category AS procedure_category
+            FROM packages pk
+            LEFT JOIN procedures p ON p.id = pk.procedure_id
+            WHERE pk.active=1
+            ORDER BY pk.name ASC
+        ''')
+        handler.json_response(200, {'procedures': procedures, 'packages': packages})
         return
 
     if path == '/api/public/available-slots':
         query = parse_qs(parsed_url.query)
         date_val = query.get('date', [''])[0]
         dur_val = int(query.get('duration', ['60'])[0])
+        raw_proc_ids = query.get('procedure_ids', query.get('procs', ['']))[0]
+        proc_ids = None
+        if raw_proc_ids:
+            parsed_ids = [int(x) for x in raw_proc_ids.split(',') if x.strip().isdigit() and int(x) > 0]
+            if parsed_ids:
+                proc_ids = parsed_ids
+        raw_excl = query.get('exclude_appointment_id', ['0'])[0]
+        excluded_id = int(raw_excl) if raw_excl.isdigit() else 0
         try:
-            availability = get_available_slots(db, date_val, dur_val)
+            availability = get_available_slots(db, date_val, dur_val, proc_ids=proc_ids, excluded=excluded_id)
             handler.json_response(200, {
                 'date': date_val,
                 'duration': dur_val,
@@ -204,6 +223,18 @@ def handle_post(handler, path: str, data: dict, db, token: str, client_address: 
         handler.json_response(200, result)
         return
 
+    if path == '/api/public/appointments/lookup':
+        result = lookup_public_appointments(db, data)
+        db.commit()
+        handler.json_response(200, result)
+        return
+
+    if path == '/api/public/appointments/reschedule':
+        result = reschedule_public_appointment(db, data)
+        db.commit()
+        handler.json_response(200, result)
+        return
+
     if path == '/api/public/testimonials':
         create_testimonial(db, data)
         db.commit()
@@ -274,14 +305,19 @@ def handle_post(handler, path: str, data: dict, db, token: str, client_address: 
         return_days = number(data, 'return_days', 0, 365) if 'return_days' in data else 0
         is_featured = number(data, 'is_featured', 0, 1) if 'is_featured' in data else 0
         promo_price = number(data, 'promo_price', 0, 100000000) if 'promo_price' in data else 0
+        category = string(data, 'category', 1, 30).lower() if 'category' in data and data.get('category') is not None else 'estetica'
+        if category not in VALID_CATEGORIES:
+            raise Invalid('Categoria de procedimento inválida.')
+        raw_blocks = number(data, 'blocks_other_areas', 0, 1) if 'blocks_other_areas' in data else 0
+        blocks_other_areas = raw_blocks if category == 'estetica' else 0
         if ident:
             if not db.execute('SELECT 1 FROM procedures WHERE id=?', (ident,)).fetchone():
                 raise Invalid('Procedimento não encontrado.')
-            db.execute('UPDATE procedures SET name=?,description=?,duration=?,price=?,active=?,return_days=?,is_featured=?,promo_price=? WHERE id=?',
-                       (name, description, duration, price, active, return_days, is_featured, promo_price, ident))
+            db.execute('UPDATE procedures SET name=?,description=?,duration=?,price=?,active=?,return_days=?,is_featured=?,promo_price=?,category=?,blocks_other_areas=? WHERE id=?',
+                       (name, description, duration, price, active, return_days, is_featured, promo_price, category, blocks_other_areas, ident))
         else:
-            ident = db.execute('INSERT INTO procedures(name,description,duration,price,active,return_days,is_featured,promo_price) VALUES(?,?,?,?,?,?,?,?)',
-                               (name, description, duration, price, active, return_days, is_featured, promo_price)).lastrowid
+            ident = db.execute('INSERT INTO procedures(name,description,duration,price,active,return_days,is_featured,promo_price,category,blocks_other_areas) VALUES(?,?,?,?,?,?,?,?,?,?)',
+                               (name, description, duration, price, active, return_days, is_featured, promo_price, category, blocks_other_areas)).lastrowid
         if 'photos' in data:
             save_procedure_photos(db, ident, data['photos'])
 
@@ -301,6 +337,61 @@ def handle_post(handler, path: str, data: dict, db, token: str, client_address: 
 
     elif path == '/api/appointments/complete':
         complete_appointment(db, data, ident)
+
+    elif path == '/api/appointments/reactivate':
+        if not ident:
+            raise Invalid('Agendamento não encontrado.')
+        appt = db.execute('SELECT * FROM appointments WHERE id=?', (ident,)).fetchone()
+        if not appt:
+            raise Invalid('Agendamento não encontrado.')
+        if appt['status'] != 'cancelado':
+            raise Invalid('Apenas agendamentos cancelados podem ser reativados.')
+        appt_proc_ids = appointment_procedure_ids(db, appt)
+        available(db, appt['start'], appt['end'], excluded=ident, proc_ids=appt_proc_ids)
+        db.execute("UPDATE appointments SET status='agendado' WHERE id=?", (ident,))
+
+    elif path == '/api/appointments/reschedule-and-create':
+        existing_id = number(data, 'existing_id', 1, 1000000000)
+        existing_start = string(data, 'existing_start', 16, 16)
+        new_data = data.get('new_appointment')
+        if not isinstance(new_data, dict):
+            raise Invalid('Dados do novo agendamento inválidos.')
+
+        existing = db.execute('SELECT * FROM appointments WHERE id=?', (existing_id,)).fetchone()
+        if not existing or existing['status'] != 'agendado':
+            raise Invalid('O atendimento existente não está mais agendado.')
+
+        existing_proc_ids = appointment_procedure_ids(db, existing)
+        existing_end = (stamp(existing_start) + timedelta(minutes=existing['duration'])).strftime('%Y-%m-%dT%H:%M')
+        available(db, existing_start, existing_end, excluded=existing_id, proc_ids=existing_proc_ids)
+        db.execute('UPDATE appointments SET start=?, end=? WHERE id=?', (existing_start, existing_end, existing_id))
+
+        new_client_id = number(new_data, 'client_id', 1, 1000000000)
+        if not db.execute('SELECT 1 FROM clients WHERE id=?', (new_client_id,)).fetchone():
+            raise Invalid('Selecione uma cliente cadastrada.')
+        new_proc_ids = new_data.get('procedure_ids')
+        if not isinstance(new_proc_ids, list) or not new_proc_ids or any(type(pid) is not int or pid <= 0 for pid in new_proc_ids) or len(set(new_proc_ids)) != len(new_proc_ids):
+            raise Invalid('Selecione pelo menos um procedimento válido.')
+        selected_procedures = []
+        for pid in new_proc_ids:
+            p = db.execute('SELECT * FROM procedures WHERE id=? AND active=1 AND deleted=0', (pid,)).fetchone()
+            if not p:
+                raise Invalid('Selecione apenas procedimentos ativos.')
+            selected_procedures.append(p)
+        new_start = string(new_data, 'start', 16, 16)
+        new_duration = sum(p['duration'] for p in selected_procedures)
+        new_end = (stamp(new_start) + timedelta(minutes=new_duration)).strftime('%Y-%m-%dT%H:%M')
+        new_price = number(new_data, 'price', 0, 100000000)
+        new_notes = string(new_data, 'notes', 0, 1000)
+        available(db, new_start, new_end, excluded=0, proc_ids=new_proc_ids)
+        new_names = ', '.join([p['name'] for p in selected_procedures])
+        new_id = db.execute(
+            'INSERT INTO appointments(client_id,procedure_id,procedure_name,procedure_ids,start,end,duration,price,status,received,notes) VALUES(?,?,?,?,?,?,?,?,?,?,?)',
+            (new_client_id, new_proc_ids[0], new_names, json.dumps(new_proc_ids), new_start, new_end, new_duration, new_price, 'agendado', 0, new_notes)
+        ).lastrowid
+        db.commit()
+        handler.json_response(200, {'ok': True, 'existing_id': existing_id, 'new_id': new_id})
+        return
 
     elif path == '/api/appointments':
         client_id = number(data, 'client_id', 1, 1000000000)
@@ -360,9 +451,9 @@ def handle_post(handler, path: str, data: dict, db, token: str, client_address: 
             elif previous and previous['status'] == 'concluido' and status != 'concluido':
                 db.execute('UPDATE client_packages SET used_sessions=MAX(0, used_sessions-1) WHERE id=?', (client_package_id,))
 
-        changed_slot = not previous or previous['start'] != start or previous['end'] != end or previous['status'] == 'cancelado'
+        changed_slot = not previous or previous['start'] != start or previous['end'] != end or previous['status'] == 'cancelado' or not same_procedures
         if status != 'cancelado' and changed_slot:
-            available(db, start, end, ident)
+            available(db, start, end, ident, proc_ids=proc_ids)
         values = (client_id, primary_procedure_id, procedure_name, start, end, duration, price, status, received, string(data, 'notes', 0, 1000))
         if ident:
             db.execute('UPDATE appointments SET client_id=?,procedure_id=?,procedure_name=?,start=?,end=?,duration=?,price=?,status=?,received=?,notes=? WHERE id=?', values + (ident,))
@@ -524,7 +615,7 @@ def handle_post(handler, path: str, data: dict, db, token: str, client_address: 
             if not isinstance(prof, dict):
                 raise Invalid('Dados de perfil inválidos.')
             current_profile = current.get('profile', {})
-            c_name = prof.get('name') or prof.get('clinic_name') or current_profile.get('name') or current_profile.get('clinic_name', 'Doutora da Beleza')
+            c_name = prof.get('name') or prof.get('clinic_name') or current_profile.get('name') or current_profile.get('clinic_name', 'Doutoras da Beleza')
             raw_maps_url = string(prof, 'maps_url', 0, 500) if 'maps_url' in prof else current_profile.get('maps_url', '')
             if raw_maps_url and not (raw_maps_url.startswith('https://') or raw_maps_url.startswith('http://')):
                 raise Invalid('O link do Google Maps deve começar com http:// ou https://.')

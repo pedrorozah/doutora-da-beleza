@@ -6,7 +6,7 @@ import { closeDesktopActionMenu, toggleDesktopActionMenu, closeDisplacedActionMe
 import { renderAuth } from './views/auth.js';
 import { submitSecurity } from './views/security.js';
 import { renderAgenda } from './views/agenda.js';
-import { renderAppointments, editAppointment, confirmCancelAppointment, updateProcedureTotals } from './views/appointments.js';
+import { renderAppointments, editAppointment, confirmCancelAppointment, openAssistedReschedule, updateProcedureTotals } from './views/appointments.js';
 import { renderClients, editClient, viewClient } from './views/clients.js';
 import { renderProcedures, editProcedure, renderProcedurePhotos, addProcedurePhotos } from './views/procedures.js';
 import { renderPackages, editPackageModel, newClientPackage } from './views/packages.js';
@@ -22,8 +22,41 @@ const app = document.querySelector('#app');
 const dialog = document.querySelector('#editor');
 const homeIcon = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7M5 9v12h14V9M9 21v-8h6v8"/></svg>';
 const bookingIcon = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3M9 3h6v4H9zM12 12h9m-3-3 3 3-3 3"/></svg>';
-const siteUrl = document.body.dataset.siteUrl || (['localhost', '127.0.0.1'].includes(location.hostname) ? `${location.protocol}//${location.hostname}:4321/` : `${location.protocol}//${location.hostname.replace(/^app\./, '')}/`);
+const moonIcon = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+const sunIcon = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>';
+const siteUrl = document.body.dataset.siteUrl || (['localhost', '127.0.0.1'].includes(location.hostname) ? `${location.protocol}//${location.hostname}:4321/` : location.hostname.endsWith('.vercel.app') ? 'https://doutora-da-beleza.vercel.app/' : `${location.protocol}//${location.hostname.replace(/^app\./, '')}/`);
+
 let appointmentDraft = null;
+let pendingConflict = null;
+
+function getPanelTheme() {
+  try {
+    const saved = localStorage.getItem('panel-color-scheme');
+    if (saved === 'dark' || saved === 'light') return saved;
+  } catch {}
+  const meta = document.querySelector('meta[name="color-scheme"]');
+  return meta?.content === 'dark' ? 'dark' : 'light';
+}
+
+function applyPanelTheme(scheme, persist = true) {
+  const next = scheme === 'dark' ? 'dark' : 'light';
+  const meta = document.querySelector('meta[name="color-scheme"]');
+  if (meta) meta.content = next;
+  document.body.classList.toggle('panel-dark', next === 'dark');
+  if (persist) {
+    try { localStorage.setItem('panel-color-scheme', next); } catch {}
+  }
+}
+
+applyPanelTheme(getPanelTheme(), false);
+
+window.addEventListener('storage', event => {
+  if (event.key === 'panel-color-scheme' && (event.newValue === 'dark' || event.newValue === 'light')) {
+    applyPanelTheme(event.newValue, false);
+    if (state.owner) render();
+  }
+});
+
 function restoreAppointmentDraft(clientId = 0) {
   if (!appointmentDraft) return;
   const content = document.querySelector('#editor-content');
@@ -88,6 +121,7 @@ export async function reload() {
 
 export function render() {
   if (!app) return;
+  const isDark = getPanelTheme() === 'dark';
   const currentMonthStr = String(new Date().getMonth() + 1).padStart(2, '0');
   const monthBirthdaysCount = (state.data.clients || []).filter(c => {
     if (!c.birth_date) return false;
@@ -97,19 +131,20 @@ export function render() {
     return m === currentMonthStr && hasCompleted;
   }).length;
   const pendingTestimonialsCount = (state.data.testimonials || []).filter(t => !t.approved).length;
+  const normalizedSiteUrl = siteUrl.endsWith('/') ? siteUrl : `${siteUrl}/`;
 
   app.innerHTML = `
     <div class="layout">
       <!-- Header Mobile Superior Fixo -->
       <header class="mobile-header">
         <div class="mobile-header-brand">
-          <img src="/monograma-logo.png" alt="Monograma Doutora da Beleza" class="mobile-header-logo" onerror="this.style.display='none'">
+          <img src="/monograma-logo.png" alt="Monograma Doutoras da Beleza" class="mobile-header-logo" onerror="this.style.display='none'">
           <div class="mobile-header-text">
-            <strong>Doutora da Beleza</strong>
+            <strong>Doutoras da Beleza</strong>
             <span class="mobile-header-page">${(state.page === 'configuracoes' || state.page === 'disponibilidade') ? (configSections.find(s => s.id === state.configTab)?.label || 'Configurações') : labels[state.page]}</span>
           </div>
         </div>
-        <div class="mobile-header-actions"><a class="btn btn-secondary header-icon-link" href="${escape(siteUrl)}" target="_blank" rel="noopener" aria-label="Abrir site institucional" title="Site institucional">${homeIcon}</a><a class="btn btn-dark header-icon-link" href="/agendar" target="_blank" rel="noopener" aria-label="Abrir agendamento online" title="Agendamento online">${bookingIcon}</a><button class="btn-menu-drawer" data-action="toggle-drawer" aria-label="Abrir menu de navegação" title="Abrir todas as abas">
+        <div class="mobile-header-actions"><button type="button" class="btn btn-secondary header-icon-link" data-action="toggle-panel-theme" aria-label="${isDark ? 'Ativar modo claro' : 'Ativar modo escuro'}" title="${isDark ? 'Ativar modo claro' : 'Ativar modo escuro'}">${isDark ? sunIcon : moonIcon}</button><a class="btn btn-secondary header-icon-link" href="${escape(normalizedSiteUrl)}" target="_blank" rel="noopener" aria-label="Abrir site institucional" title="Site institucional">${homeIcon}</a><a class="btn btn-dark header-icon-link" href="/agendar" target="_blank" rel="noopener" aria-label="Abrir agendamento online" title="Agendamento online">${bookingIcon}</a><button class="btn-menu-drawer" data-action="toggle-drawer" aria-label="Abrir menu de navegação" title="Abrir todas as abas">
           <span class="btn-menu-icon">☰</span>
           ${(monthBirthdaysCount || pendingTestimonialsCount) ? `<span class="badge-dot" title="${monthBirthdaysCount ? `${monthBirthdaysCount} aniversariante(s)` : ''}${pendingTestimonialsCount ? ` · ${pendingTestimonialsCount} depoimento(s) pendente(s)` : ''}"></span>` : ''}
         </button></div>
@@ -122,9 +157,9 @@ export function render() {
       <aside class="sidebar" id="app-sidebar">
         <div class="sidebar-header">
           <div class="brand">
-            <img src="/monograma-logo.png" alt="Monograma Doutora da Beleza" class="brand-logo" onerror="this.style.display='none'">
+            <img src="/monograma-logo.png" alt="Monograma Doutoras da Beleza" class="brand-logo" onerror="this.style.display='none'">
             <div class="brand-text">
-              <strong>Doutora da Beleza</strong>
+              <strong>Doutoras da Beleza</strong>
               <small>PAINEL EXCLUSIVO</small>
             </div>
           </div>
@@ -133,7 +168,7 @@ export function render() {
 
         <nav class="nav" aria-label="Menu principal">
           <div class="nav-group public-navigation"><span class="nav-group-title">Links públicos</span>
-            <a class="nav-item" href="${escape(siteUrl)}" target="_blank" rel="noopener">${homeIcon}<span>Site institucional</span></a>
+            <a class="nav-item" href="${escape(normalizedSiteUrl)}" target="_blank" rel="noopener">${homeIcon}<span>Site institucional</span></a>
             <a class="nav-item" href="/agendar" target="_blank" rel="noopener">${bookingIcon}<span>Agendamento online</span></a>
           </div>
           ${navGroups.map(group => `
@@ -142,10 +177,8 @@ export function render() {
               ${group.items.map(key => {
                 if (key === 'configuracoes') {
                   const isConfigActive = state.page === 'configuracoes' || state.page === 'disponibilidade';
-                  const isOpen = state.configMenuOpen !== undefined ? state.configMenuOpen : isConfigActive;
                   return `
                     <div class="clinic-config-navigation">
-
                       <div class="clinic-config-items">
                         ${configSections.map(sec => `
                           <button type="button" data-config-nav="${sec.id}" class="nav-item ${isConfigActive && state.configTab === sec.id ? 'active' : ''}">
@@ -171,31 +204,37 @@ export function render() {
         </nav>
 
         <div class="sidebar-footer">
-          <div class="user-greeting">
-            <span class="avatar-dot"></span>
-            <div>
-              <small class="muted">Conectada como</small>
-              <p><strong>${escape(state.owner)}</strong></p>
+          <button type="button" class="btn btn-secondary small theme-toggle-btn" data-action="toggle-panel-theme" aria-pressed="${isDark}">
+            ${isDark ? sunIcon : moonIcon}
+            <span>${isDark ? 'Modo claro' : 'Modo escuro'}</span>
+          </button>
+          <div class="sidebar-footer-row">
+            <div class="user-greeting">
+              <span class="avatar-dot"></span>
+              <div>
+                <small class="muted">Conectada como</small>
+                <p><strong>${escape(state.owner)}</strong></p>
+              </div>
             </div>
+            <button class="btn btn-secondary small" data-action="logout">Sair</button>
           </div>
-          <button class="btn btn-secondary small" data-action="logout">Sair</button>
         </div>
       </aside>
 
       <main class="main">
         <header class="heading">
           <div>
-            <p class="eyebrow">Clínica Estética & Bem-estar</p>
-            <h1>${(state.page === 'configuracoes' || state.page === 'disponibilidade') ? (configSections.find(s => s.id === state.configTab)?.title || 'Configurações da Clínica') : labels[state.page]}</h1>
-            <p class="muted">${(state.page === 'configuracoes' || state.page === 'disponibilidade') ? (configSections.find(s => s.id === state.configTab)?.description || 'Personalize horários, perfil da clínica, aviso online, Pix e mensagens do WhatsApp.') : ({
-              agenda: 'Cada horário, um momento especial de cuidado.',
-              agendamentos: 'Acompanhe e gerencie todos os atendimentos da clínica.',
-              clientes: 'Cadastro de clientes, aniversários e histórico estético.',
-              procedimentos: 'Tabela de serviços técnicos estéticos, valores e retornos recomendados.',
+            <p class="eyebrow">Estúdio de Beleza · Estética, Cabelo, Unhas & Cílios</p>
+            <h1>${(state.page === 'configuracoes' || state.page === 'disponibilidade') ? (configSections.find(s => s.id === state.configTab)?.title || 'Configurações do Estúdio') : labels[state.page]}</h1>
+            <p class="muted">${(state.page === 'configuracoes' || state.page === 'disponibilidade') ? (configSections.find(s => s.id === state.configTab)?.description || 'Personalize horários, perfil do estúdio, aviso online, Pix e mensagens do WhatsApp.') : ({
+              agenda: 'Calendário visual do estúdio com feriados, dias fechados e atendimentos do dia.',
+              agendamentos: 'Acompanhe e gerencie todos os atendimentos do estúdio.',
+              clientes: 'Cadastro de clientes, frequência por telefone, aniversários e histórico.',
+              procedimentos: 'Catálogo por área (Estética, Cílios, Cabelo e Unhas), regras de bloqueio e valores.',
               pacotes: 'Planos de tratamento e pacotes de sessões das clientes.',
               financeiro: 'Fluxo de caixa detalhado, meios de pagamento (Pix, Cartão, Dinheiro) e controle de despesas.',
               crm: 'Alertas de retoque/retorno de procedimentos e aniversariantes do mês.',
-              depoimentos: 'Modere e aprove os relatos e avaliações enviados pelas pacientes para exibição no site institucional.',
+              depoimentos: 'Modere e aprove os relatos e avaliações enviados pelas clientes para exibição no site institucional.',
               resumo: 'Relatório financeiro e visão executiva de resultados.'
             })[state.page]}</p>
           </div>
@@ -205,7 +244,7 @@ export function render() {
             ${state.page === 'procedimentos' ? '<button class="btn btn-primary" data-action="procedure">💆‍♀️ + Novo Procedimento</button>' : ''}
             ${state.page === 'pacotes' ? '<button class="btn btn-primary" data-action="new-client-package">🎁 + Vender Pacote</button> <button class="btn btn-secondary" data-action="new-package-model">+ Cadastrar Modelo de Pacote</button>' : ''}
             ${state.page === 'financeiro' ? '<button class="btn btn-primary" data-action="new-payment">💰 + Lançar Recebimento</button> <button class="btn btn-secondary" data-action="new-expense">📉 + Lançar Despesa</button>' : ''}
-            ${state.page === 'depoimentos' ? '<a href="/avaliar" target="_blank" class="btn btn-secondary" title="Abrir página pública de avaliação para pacientes">⭐ Link de Avaliação Pública</a>' : ''}
+            ${state.page === 'depoimentos' ? `<a href="${escape(normalizedSiteUrl)}avaliar" target="_blank" rel="noopener" class="btn btn-secondary" title="Abrir página pública de avaliação para clientes">⭐ Link de Avaliação Pública</a>` : ''}
           </div>
         </header>
 
@@ -224,7 +263,7 @@ export function render() {
             resumo: renderSummary
           })[state.page]()}
         </section>
-        <p class="footer-note">Doutora da Beleza · Excelência em Estética Facial e Corporal · Horário de Brasília</p>
+        <p class="footer-note">Doutoras da Beleza · Estúdio de Beleza · Horário de Brasília</p>
       </main>
 
       <!-- Barra de Navegação Inferior Rápida (Mobile) -->
@@ -408,6 +447,8 @@ document.addEventListener('click', async event => {
   const modeBtn = event.target.closest('[data-mode]');
   if (modeBtn) {
     state.mode = modeBtn.dataset.mode;
+    state.agendaStart = '';
+    state.agendaEnd = '';
     render();
     return;
   }
@@ -415,7 +456,8 @@ document.addEventListener('click', async event => {
   const dateBtn = event.target.closest('[data-date]');
   if (dateBtn) {
     state.selectedDate = dateBtn.dataset.date;
-    state.mode = 'dia';
+    state.agendaStart = '';
+    state.agendaEnd = '';
     render();
     return;
   }
@@ -426,6 +468,28 @@ document.addEventListener('click', async event => {
   try {
     const action = target.dataset.action;
     const id = Number(target.dataset.id || 0);
+    if (action === 'toggle-panel-theme') {
+      const next = getPanelTheme() === 'dark' ? 'light' : 'dark';
+      applyPanelTheme(next, true);
+      render();
+      return;
+    }
+    if (action === 'clear-agenda-filter') {
+      state.agendaStart = '';
+      state.agendaEnd = '';
+      render();
+      return;
+    }
+    if (action === 'assist-reschedule-conflict') {
+      if (pendingConflict) openAssistedReschedule(pendingConflict.conflict, pendingConflict.newPayload);
+      return;
+    }
+    if (action === 'reactivate-appointment') {
+      await api('appointments/reactivate', {id});
+      await reload();
+      notify('Agendamento reativado com sucesso.');
+      return;
+    }
     if (action === 'appointment-new-client') {
       appointmentDraft = {clientIds: state.data.clients.map(client => client.id), nodes: [...document.querySelector('#editor-content').childNodes]};
       editClient();
@@ -442,8 +506,8 @@ document.addEventListener('click', async event => {
     if (action === 'edit-schedule-pause-day') editSchedulePauseDay(target);
     if (action === 'add-schedule-pause-day') addSchedulePauseDay(target);
 
-    if (action === 'appointment') editAppointment(id);
-    if (action === 'reschedule-appointment') editAppointment(id, true);
+    if (action === 'appointment') { pendingConflict = null; editAppointment(id); }
+    if (action === 'reschedule-appointment') { pendingConflict = null; editAppointment(id, true); }
     if (action === 'cancel-appointment') confirmCancelAppointment(id);
     if (action === 'client') editClient(id);
     if (action === 'view-client') viewClient(id);
@@ -500,6 +564,8 @@ document.addEventListener('click', async event => {
     }
     if (action === 'today') {
       state.selectedDate = localDate(new Date());
+      state.agendaStart = '';
+      state.agendaEnd = '';
       render();
     }
     if (action === 'prev' || action === 'next') {
@@ -512,6 +578,8 @@ document.addEventListener('click', async event => {
         date.setDate(date.getDate() + step * (state.mode === 'semana' ? 7 : 1));
       }
       state.selectedDate = localDate(date);
+      state.agendaStart = '';
+      state.agendaEnd = '';
       render();
     }
   } catch (error) {
@@ -555,8 +623,31 @@ document.addEventListener('change', event => {
     addProcedurePhotos(target);
     return;
   }
+  if (target.id === 'proc-category-select') {
+    const wrap = target.form?.querySelector('#aesthetic-block-flag-wrap');
+    const flagInput = target.form?.elements.blocks_other_areas;
+    const isEstetica = target.value === 'estetica';
+    if (wrap) wrap.hidden = !isEstetica;
+    if (flagInput && !isEstetica) flagInput.checked = false;
+  }
   if (target.id === 'agenda-date' && target.value) {
     state.selectedDate = target.value;
+    state.agendaStart = '';
+    state.agendaEnd = '';
+    render();
+  }
+  if (target.id === 'agenda-start') {
+    state.agendaStart = target.value;
+    if (state.agendaEnd && state.agendaStart && state.agendaEnd < state.agendaStart) state.agendaEnd = state.agendaStart;
+    render();
+  }
+  if (target.id === 'agenda-end') {
+    state.agendaEnd = target.value;
+    if (state.agendaEnd && state.agendaStart && state.agendaStart > state.agendaEnd) state.agendaStart = state.agendaEnd;
+    render();
+  }
+  if (target.id === 'client-sort-select') {
+    state.clientSort = target.value;
     render();
   }
   if (target.id === 'search') {
@@ -615,6 +706,8 @@ document.addEventListener('submit', async event => {
   if (form.photosLoading) return;
   let payload = Object.fromEntries(new FormData(form));
   const errorBox = form.querySelector('.error');
+  const conflictBox = form.querySelector('#appointment-conflict-box');
+  if (conflictBox) { conflictBox.hidden = true; conflictBox.innerHTML = ''; }
   const button = form.querySelector('button:not([type="button"])');
   if (!button || button.disabled) return;
   const shouldNotify = form.id === 'cancel-appointment-form' && form.querySelector('[name="notify_client"]')?.checked;
@@ -628,7 +721,15 @@ document.addEventListener('submit', async event => {
 
   try {
     let endpoint;
-    if (form.id === 'completion-appointment-form') {
+    if (form.id === 'reschedule-conflict-form') {
+      if (!pendingConflict) throw new Error('Os dados do reagendamento expiraram. Tente novamente.');
+      endpoint = 'appointments/reschedule-and-create';
+      payload = {
+        existing_appointment_id: pendingConflict.conflict.id,
+        existing_new_start: form.elements.existing_new_start.value,
+        new_appointment: pendingConflict.newPayload
+      };
+    } else if (form.id === 'completion-appointment-form') {
       endpoint = 'appointments/complete';
       payload = completionPayload(form);
     } else if (form.id === 'cancel-appointment-form') {
@@ -686,6 +787,8 @@ document.addEventListener('submit', async event => {
       if (form.id === 'procedure-form') {
         payload.return_days = Number(payload.return_days || 0);
         payload.is_featured = form.elements.is_featured?.checked ? 1 : 0;
+        payload.category = form.elements.category?.value || 'estetica';
+        payload.blocks_other_areas = (payload.category === 'estetica' && form.elements.blocks_other_areas?.checked) ? 1 : 0;
         payload.promo_price = payload.promo_price ? Number(payload.promo_price) : 0;
         payload.photos = form.procedurePhotos.map(photo => photo.id ? {id: photo.id} : {name: photo.name, data: photo.data});
       }
@@ -770,6 +873,7 @@ document.addEventListener('submit', async event => {
         notify('Cliente cadastrada. Continue o agendamento.');
         return;
       }
+      if (form.id === 'reschedule-conflict-form') pendingConflict = null;
       dialog.close();
       if (form.dataset.reschedule === 'true') state.statusTab = 'agendado';
       await reload();
@@ -777,12 +881,25 @@ document.addEventListener('submit', async event => {
         if (whatsappWindow && form.dataset.whatsappUrl) whatsappWindow.location.href = form.dataset.whatsappUrl;
         else if (whatsappWindow) whatsappWindow.close();
         notify('Atendimento cancelado.');
+      } else if (form.id === 'reschedule-conflict-form') {
+        notify('Atendimento anterior reagendado e novo agendamento criado!');
       } else {
         notify(form.id === 'completion-appointment-form' ? 'Atendimento concluído e recebimento atualizado.' : form.dataset.reschedule === 'true' ? 'Atendimento reagendado.' : 'Salvo com sucesso!');
       }
     }
   } catch (error) {
     if (whatsappWindow) whatsappWindow.close();
+    if (form.id === 'appointment-form' && !Number(form.dataset.id) && error.data?.code === 'appointment_conflict' && Array.isArray(error.data?.conflicts) && error.data.conflicts.length && conflictBox) {
+      pendingConflict = { conflict: error.data.conflicts[0], newPayload: payload };
+      conflictBox.innerHTML = `
+        <p class="conflict-assist-title">Horário em conflito com atendimento existente</p>
+        <ul class="conflict-assist-list">
+          ${error.data.conflicts.map(c => `<li><strong>${escape(c.client_name)}</strong> · ${escape(c.procedure_name)} (${escape(c.start.slice(11))}–${escape(c.end.slice(11))})</li>`).join('')}
+        </ul>
+        <p class="help" style="margin: 6px 0 10px;">Altere o horário acima ou reagende o atendimento existente para encaixar esta cliente:</p>
+        <button type="button" class="btn btn-dark small" data-action="assist-reschedule-conflict">Reagendar atendimento existente</button>`;
+      conflictBox.hidden = false;
+    }
     errorBox.textContent = error.message || 'Não foi possível salvar. Verifique sua conexão e tente novamente.';
     errorBox.hidden = false;
     errorBox.scrollIntoView({ behavior: 'smooth', block: 'center' });

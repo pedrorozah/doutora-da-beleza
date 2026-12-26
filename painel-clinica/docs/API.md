@@ -355,3 +355,17 @@ POST settings aceita card_fees com debit_bps/credit_bps/installment_bps inteiros
   O código é de uso único. Cinco códigos inválidos bloqueiam novas tentativas por IP por 15 minutos.
 - `POST /api/password/change` exige sessão e recebe `{"current_password":"...","password":"..."}`.
 - Recuperação e alteração invalidam todas as sessões e removem o código. A senha deve ter 10 a 256 caracteres.
+
+---
+
+### Categorias, 3 Profissionais, Bloqueio de Estética e Reagendamento (`Doutoras da Beleza`)
+
+- **Categorias e áreas de agenda:** `POST /api/procedures` aceita `category` (`"estetica"` | `"cilios"` | `"cabelo"` | `"unhas"`, padrão `"estetica"`) e `blocks_other_areas` (`0` ou `1`, persistido como `1` somente quando `category === "estetica"`). As áreas simultâneas são `estetica_facial` (`estetica` + `cilios`), `cabelo` (`cabelo`) e `unhas` (`unhas`). Profissionais de áreas distintas podem atender no mesmo horário, exceto quando o atendimento novo ou o existente possui um procedimento de `estetica` com `blocks_other_areas = 1`.
+- **`GET /api/public/procedures`:** retorna `category` e `blocks_other_areas` em cada procedimento, além de `packages` com modelos de pacotes/combos ativos (`id`, `name`, `total_sessions`, `price`, `procedure_id`, `procedure_name`, `notes`).
+- **`GET /api/public/available-slots`:** aceita opcionalmente `procedure_ids` (ou `procs`, lista separada por vírgula) e `exclude_appointment_id` para calcular `slots` e `reserved_slots` conforme a área e a flag `blocks_other_areas`.
+- **`POST /api/public/appointments/lookup`:** público; recebe `{ "phone": "..." }` (validado com DDD) e retorna `{ "appointments": [...] }` somente com agendamentos futuros ativos (`status = 'agendado'`) pertencentes à cliente daquele telefone (sem expor dados de outras clientes).
+- **`POST /api/public/appointments/reschedule`:** público; recebe `{ "appointment_id": int, "phone": "...", "start": "YYYY-MM-DDTHH:MM" }`, valida posse pelo telefone e disponibilidade do novo horário (ignorando o próprio atendimento) e move o agendamento mantendo duração e procedimentos.
+- **Conflito assistido em `POST /api/appointments`:** em caso de sobreposição de agenda, mantém HTTP `400` com `{ "error": "...", "code": "appointment_conflict", "conflicts": [{ "id", "client_id", "client_name", "procedure_name", "start", "end" }] }`.
+- **`POST /api/appointments/reactivate`:** autenticado; recebe `{ "id": int }` e reativa um agendamento cancelado (`status = 'agendado'`) somente se o horário original ainda estiver livre; retorna `400` em caso de conflito.
+- **`POST /api/appointments/reschedule-and-create`:** autenticado; recebe `{ "existing_appointment_id": int, "existing_new_start": "YYYY-MM-DDTHH:MM", "new_appointment": { ... } }` e, na mesma transação `BEGIN IMMEDIATE`, move o atendimento existente para `existing_new_start` e cria o novo atendimento no horário liberado.
+

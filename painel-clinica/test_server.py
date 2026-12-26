@@ -438,7 +438,7 @@ class ClinicTest(unittest.TestCase):
         # Consulta de info e procedimentos públicos
         status, info = self.request('public/info')
         self.assertEqual(status, 200)
-        self.assertEqual(info['clinic_name'], 'Doutora da Beleza')
+        self.assertEqual(info['clinic_name'], 'Doutoras da Beleza')
 
         status, procs = self.request('public/procedures')
         self.assertEqual(status, 200)
@@ -922,7 +922,155 @@ class ClinicTest(unittest.TestCase):
         with self.module.connect() as db:
             self.assertEqual(db.execute('SELECT COUNT(*) FROM testimonial_photos').fetchone()[0], 0)
 
+    def test_categories_three_professionals_and_aesthetic_blocking_flag(self):
+        self.bootstrap()
+        # Cria procedimentos nas 4 categorias (cabelo e unhas ignoram flag de bloqueio)
+        self.assertEqual(self.request('procedures', {
+            'name': 'Escova Modelada', 'duration': 60, 'price': 12000, 'active': 1,
+            'category': 'cabelo', 'blocks_other_areas': 1
+        })[0], 200)
+        self.assertEqual(self.request('procedures', {
+            'name': 'Alongamento de Unhas', 'duration': 60, 'price': 15000, 'active': 1,
+            'category': 'unhas', 'blocks_other_areas': 1
+        })[0], 200)
+        self.assertEqual(self.request('procedures', {
+            'name': 'Extensão de Cílios', 'duration': 60, 'price': 18000, 'active': 1,
+            'category': 'cilios', 'blocks_other_areas': 1
+        })[0], 200)
+        self.assertEqual(self.request('procedures', {
+            'name': 'Limpeza Relaxante Exclusiva', 'duration': 60, 'price': 22000, 'active': 1,
+            'category': 'estetica', 'blocks_other_areas': 1
+        })[0], 200)
+
+        procs = {p['name']: p for p in self.request('data')[1]['procedures']}
+        self.assertEqual(procs['Escova Modelada']['blocks_other_areas'], 0)
+        self.assertEqual(procs['Alongamento de Unhas']['blocks_other_areas'], 0)
+        self.assertEqual(procs['Extensão de Cílios']['blocks_other_areas'], 0)
+        self.assertEqual(procs['Limpeza Relaxante Exclusiva']['blocks_other_areas'], 1)
+
+        cabelo_id = procs['Escova Modelada']['id']
+        unhas_id = procs['Alongamento de Unhas']['id']
+        cilios_id = procs['Extensão de Cílios']['id']
+        relax_id = procs['Limpeza Relaxante Exclusiva']['id']
+
+        # Agendar Cabelo, Unhas e Cílios no mesmo horário (3 profissionais distintas) -> permitido!
+        self.assertEqual(self.request('public/appointments', {
+            'name': 'Ana Cabelo', 'phone': '11911111111', 'procedure_ids': [cabelo_id], 'start': '2030-01-07T10:00'
+        })[0], 200)
+        self.assertEqual(self.request('public/appointments', {
+            'name': 'Bia Unhas', 'phone': '11922222222', 'procedure_ids': [unhas_id], 'start': '2030-01-07T10:00'
+        })[0], 200)
+        self.assertEqual(self.request('public/appointments', {
+            'name': 'Carla Cílios', 'phone': '11933333333', 'procedure_ids': [cilios_id], 'start': '2030-01-07T10:00'
+        })[0], 200)
+
+        # Estética (id 1) divide agenda com Cílios (mesma profissional Estética Facial) -> conflito às 10:00!
+        self.assertEqual(self.request('public/appointments', {
+            'name': 'Duda Estética', 'phone': '11944444444', 'procedure_ids': [1], 'start': '2030-01-07T10:00'
+        })[0], 400)
+
+        # Estética com flag de bloqueio às 14:00 bloqueia Cabelo e Unhas às 14:00
+        self.assertEqual(self.request('public/appointments', {
+            'name': 'Eva Relax', 'phone': '11955555555', 'procedure_ids': [relax_id], 'start': '2030-01-07T14:00'
+        })[0], 200)
+        self.assertEqual(self.request('public/appointments', {
+            'name': 'Fabi Cabelo', 'phone': '11966666666', 'procedure_ids': [cabelo_id], 'start': '2030-01-07T14:00'
+        })[0], 400)
+
+        # Slots públicos para Cabelo: 14:00 está reservado (por causa da estética bloqueadora), 16:00 livre
+        status, slots_cabelo = self.request(f'public/available-slots?date=2030-01-07&duration=60&procedure_ids={cabelo_id}')
+        self.assertEqual(status, 200)
+        self.assertIn('14:00', slots_cabelo['reserved_slots'])
+        self.assertNotIn('14:00', slots_cabelo['slots'])
+        self.assertIn('16:00', slots_cabelo['slots'])
+
+        # Reciprocidade: se Cabelo está às 16:00, estética com flag de bloqueio NÃO pode ser marcada às 16:00
+        self.assertEqual(self.request('public/appointments', {
+            'name': 'Gabi Cabelo', 'phone': '11977777777', 'procedure_ids': [cabelo_id], 'start': '2030-01-07T16:00'
+        })[0], 200)
+        self.assertEqual(self.request('public/appointments', {
+            'name': 'Helena Relax', 'phone': '11988888888', 'procedure_ids': [relax_id], 'start': '2030-01-07T16:00'
+        })[0], 400)
+
+    def test_reactivate_canceled_and_assisted_reschedule_and_public_reschedule(self):
+        self.bootstrap()
+        # Criar 2 clientes
+        self.request('clients', {'name': 'Cliente Dois', 'phone': '11922223333'})
+        data = self.request('data')[1]
+        c2 = [c['id'] for c in data['clients'] if c['phone'] == '11922223333'][0]
+        c1 = [c['id'] for c in data['clients'] if c['id'] != c2][0]
+
+        # Criar pacote ativo e conferir exposição pública
+        self.assertEqual(self.request('packages', {
+            'name': 'Combo 4 Sessões', 'total_sessions': 4, 'price': 50000, 'procedure_id': 1, 'active': 1
+        })[0], 200)
+        pub_procs = self.request('public/procedures')[1]
+        self.assertEqual(len(pub_procs['packages']), 1)
+        self.assertEqual(pub_procs['packages'][0]['name'], 'Combo 4 Sessões')
+
+        # Criar atendimento e cancelar
+        self.assertEqual(self.request('appointments', {
+            'client_id': c1, 'procedure_ids': [1], 'start': '2030-01-08T09:00', 'status': 'agendado', 'price': 15000, 'received': 0
+        })[0], 200)
+        appt1_id = self.request('data')[1]['appointments'][0]['id']
+        self.assertEqual(self.request('appointments', {
+            'id': appt1_id, 'client_id': c1, 'procedure_ids': [1], 'start': '2030-01-08T09:00', 'status': 'cancelado', 'price': 15000, 'received': 0
+        })[0], 200)
+
+        # Reativar cancelado com horário livre -> sucesso
+        self.assertEqual(self.request('appointments/reactivate', {'id': appt1_id})[0], 200)
+        self.assertEqual(self.request('data')[1]['appointments'][0]['status'], 'agendado')
+
+        # Cancelar novamente, ocupar horário com c2, tentar reativar appt1 -> bloqueado (400)
+        self.request('appointments', {
+            'id': appt1_id, 'client_id': c1, 'procedure_ids': [1], 'start': '2030-01-08T09:00', 'status': 'cancelado', 'price': 15000, 'received': 0
+        })
+        self.assertEqual(self.request('appointments', {
+            'client_id': c2, 'procedure_ids': [1], 'start': '2030-01-08T09:00', 'status': 'agendado', 'price': 15000, 'received': 0
+        })[0], 200)
+        self.assertEqual(self.request('appointments/reactivate', {'id': appt1_id})[0], 400)
+
+        # Tentar criar agendamento em horário ocupado por c2 -> retorna code=appointment_conflict e conflicts
+        appt2_id = [a['id'] for a in self.request('data')[1]['appointments'] if a['client_id'] == c2][0]
+        status, conflict_body = self.request('appointments', {
+            'client_id': c1, 'procedure_ids': [1], 'start': '2030-01-08T09:00', 'status': 'agendado', 'price': 15000, 'received': 0
+        })
+        self.assertEqual(status, 400)
+        self.assertEqual(conflict_body.get('code'), 'appointment_conflict')
+        self.assertEqual(conflict_body['conflicts'][0]['id'], appt2_id)
+
+        # Sobreposição assistida: move appt2 para 11:00 e cria novo para c1 às 09:00 atomicamente
+        status, swap_res = self.request('appointments/reschedule-and-create', {
+            'existing_id': appt2_id,
+            'existing_start': '2030-01-08T11:00',
+            'new_appointment': {
+                'client_id': c1, 'procedure_ids': [1], 'start': '2030-01-08T09:00', 'price': 15000, 'notes': 'Encaixe combinado'
+            }
+        })
+        self.assertEqual(status, 200)
+        appts_map = {a['id']: a for a in self.request('data')[1]['appointments']}
+        self.assertEqual(appts_map[appt2_id]['start'], '2030-01-08T11:00')
+        self.assertEqual(appts_map[swap_res['new_id']]['start'], '2030-01-08T09:00')
+
+        # RN-08 / RN-13: Consulta pública por telefone mostra apenas os agendamentos de c2 e permite reagendar
+        status, lookup = self.request('public/appointments/lookup', {'phone': '11922223333'})
+        self.assertEqual(status, 200)
+        self.assertEqual(len(lookup['appointments']), 1)
+        self.assertEqual(lookup['appointments'][0]['id'], appt2_id)
+
+        status, resched = self.request('public/appointments/reschedule', {
+            'phone': '11922223333', 'appointment_id': appt2_id, 'start': '2030-01-08T15:00'
+        })
+        self.assertEqual(status, 200)
+        self.assertEqual(resched['start'], '2030-01-08T15:00')
+        # Não pode reagendar atendimento de outra cliente
+        status, _ = self.request('public/appointments/reschedule', {
+            'phone': '11922223333', 'appointment_id': swap_res['new_id'], 'start': '2030-01-08T16:00'
+        })
+        self.assertEqual(status, 400)
+
 
 if __name__ == '__main__':
     unittest.main()
+
 

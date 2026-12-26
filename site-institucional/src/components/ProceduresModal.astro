@@ -1,43 +1,41 @@
 ---
+import { DEFAULT_BOOKING_URL, DEFAULT_API_URL } from '../config/urls.js';
+
 interface Props {
   bookingUrl?: string;
   apiUrl?: string;
 }
 
 const {
-  bookingUrl = "http://localhost:8080/agendar",
-  apiUrl = "http://localhost:8080/api/public"
+  bookingUrl = DEFAULT_BOOKING_URL,
+  apiUrl = DEFAULT_API_URL
 } = Astro.props;
 ---
 
-<!-- Modal / Bottom Sheet de Todos os Procedimentos -->
-<div 
-  id="procedures-modal-backdrop" 
-  class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm hidden opacity-0 transition-opacity duration-300 flex items-end sm:items-center justify-center p-0 sm:p-4"
+<div
+  id="procedures-modal-backdrop"
+  class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden opacity-0 transition-opacity duration-300 flex items-end sm:items-center justify-center p-0 sm:p-4"
   role="dialog"
   aria-modal="true"
   aria-labelledby="modal-title"
 >
-  <!-- Container do Sheet / Modal -->
-  <div 
+  <div
     id="procedures-modal-panel"
-    class="w-full sm:max-w-2xl bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col max-h-[90vh] sm:max-h-[85vh] transform translate-y-full sm:translate-y-6 transition-all duration-300 overflow-hidden"
+    class="w-full sm:max-w-2xl bg-obsidian-soft border border-gold/35 rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col max-h-[90vh] sm:max-h-[85vh] transform translate-y-full sm:translate-y-6 transition-all duration-300 overflow-hidden"
   >
-    <!-- Handle de arrastar (Mobile) -->
     <div class="sm:hidden pt-3 pb-2 flex justify-center cursor-grab active:cursor-grabbing touch-none" id="sheet-handle">
-      <div class="w-12 h-1.5 bg-gray-300 rounded-full"></div>
+      <div class="w-12 h-1.5 bg-obsidian-border rounded-full"></div>
     </div>
 
-    <!-- Header do Modal -->
-    <div class="px-6 py-4 border-b border-sand-dark flex items-center justify-between shrink-0">
+    <div class="px-6 py-4 border-b border-obsidian-border flex items-center justify-between shrink-0">
       <div>
-        <h3 id="modal-title" class="text-xl sm:text-2xl font-serif font-bold text-ink">Catálogo de Procedimentos</h3>
-        <p class="text-xs sm:text-sm text-ink/70">Selecione os procedimentos que deseja incluir no seu agendamento</p>
+        <h3 id="modal-title" class="text-xl sm:text-2xl font-serif font-bold text-chalk">Catálogo de Serviços</h3>
+        <p class="text-xs sm:text-sm text-chalk-muted">Selecione um ou mais procedimentos para agendar online</p>
       </div>
-      <button 
+      <button
         id="btn-close-modal"
-        type="button" 
-        class="text-ink/60 hover:text-ink p-2 rounded-full hover:bg-sand-light transition-colors min-w-[40px] min-h-[40px] inline-flex items-center justify-center"
+        type="button"
+        class="text-chalk-muted hover:text-gold p-2 rounded-full hover:bg-obsidian-card transition-colors min-w-[40px] min-h-[40px] inline-flex items-center justify-center"
         aria-label="Fechar janela"
       >
         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -46,58 +44,63 @@ const {
       </button>
     </div>
 
-    <!-- Busca Rápida -->
-    <div class="px-6 py-3 bg-sand-light/50 border-b border-sand-dark shrink-0">
+    <div class="px-6 py-3 bg-obsidian border-b border-obsidian-border space-y-2.5 shrink-0">
       <div class="relative">
-        <svg class="w-4 h-4 text-ink/40 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <svg class="w-4 h-4 text-chalk-muted absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
         </svg>
-        <input 
-          type="text" 
-          id="search-procedure-input" 
-          placeholder="Buscar por nome do procedimento..." 
-          class="w-full pl-9 pr-4 py-2.5 bg-white rounded-xl text-sm border border-sand-dark focus:outline-none focus:border-gold-dark focus:ring-1 focus:ring-gold-dark"
+        <input
+          type="text"
+          id="search-procedure-input"
+          placeholder="Buscar por procedimento ou área..."
+          class="w-full pl-9 pr-4 py-2.5 bg-obsidian-card text-chalk placeholder:text-chalk-muted rounded-xl text-sm border border-obsidian-border focus:outline-none focus:border-gold focus:ring-1 focus:ring-gold"
         />
+      </div>
+      <div class="flex flex-wrap gap-1.5" id="modal-category-filters">
+        <button type="button" data-modal-cat="todos" class="modal-cat-pill px-3 py-1 rounded-full text-xs font-bold bg-gold text-obsidian">Todos</button>
+        <button type="button" data-modal-cat="estetica" class="modal-cat-pill px-3 py-1 rounded-full text-xs font-semibold bg-obsidian-card text-chalk-soft border border-obsidian-border">Estética</button>
+        <button type="button" data-modal-cat="cilios" class="modal-cat-pill px-3 py-1 rounded-full text-xs font-semibold bg-obsidian-card text-chalk-soft border border-obsidian-border">Cílios</button>
+        <button type="button" data-modal-cat="cabelo" class="modal-cat-pill px-3 py-1 rounded-full text-xs font-semibold bg-obsidian-card text-chalk-soft border border-obsidian-border">Cabelo</button>
+        <button type="button" data-modal-cat="unhas" class="modal-cat-pill px-3 py-1 rounded-full text-xs font-semibold bg-obsidian-card text-chalk-soft border border-obsidian-border">Unhas</button>
       </div>
     </div>
 
-    <!-- Lista de Procedimentos com Scroll Interno Independente -->
-    <div id="modal-procedures-list" class="p-6 overflow-y-auto space-y-3 divide-y divide-sand/50 grow overscroll-contain">
-      <!-- Loading State -->
-      <div id="modal-loading-state" class="py-12 text-center text-ink/60">
-        <div class="inline-block animate-spin rounded-full h-8 w-8 border-2 border-gold-dark border-t-transparent mb-2"></div>
+    <div id="modal-procedures-list" class="p-6 overflow-y-auto space-y-3 grow overscroll-contain">
+      <div id="modal-loading-state" class="py-12 text-center text-chalk-muted">
+        <div class="inline-block animate-spin rounded-full h-8 w-8 border-2 border-gold border-t-transparent mb-2"></div>
         <p class="text-sm">Carregando catálogo atualizado...</p>
       </div>
     </div>
 
-    <!-- Rodapé Fixo com Resumo da Seleção e Botão de Agendamento -->
-    <div class="px-6 py-4 bg-sand-light border-t border-sand-dark flex flex-col sm:flex-row items-center justify-between gap-3 shrink-0">
+    <div class="px-6 py-4 bg-obsidian border-t border-gold/25 flex flex-col sm:flex-row items-center justify-between gap-3 shrink-0">
       <div class="text-left w-full sm:w-auto">
-        <span id="selected-summary-count" class="font-bold text-ink text-sm sm:text-base">0 procedimentos selecionados</span>
-        <span id="selected-summary-time" class="block text-xs text-ink/70">Duração estimada: 0 min</span>
+        <span id="selected-summary-count" class="font-bold text-chalk text-sm sm:text-base">0 procedimentos selecionados</span>
+        <span id="selected-summary-time" class="block text-xs text-chalk-muted">Duração estimada: 0 min</span>
       </div>
 
-      <button 
+      <button
         id="btn-confirm-booking-modal"
-        type="button" 
+        type="button"
         disabled
         data-base-url={bookingUrl}
-        class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-gradient-to-r from-gold to-gold-dark hover:from-gold-dark hover:to-gold disabled:opacity-40 disabled:cursor-not-allowed text-white px-6 py-3 rounded-full font-bold text-sm tracking-wide shadow-md transition-all duration-200"
+        class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-gradient-to-r from-gold-light via-gold to-gold-dark hover:brightness-110 disabled:opacity-40 disabled:cursor-not-allowed text-obsidian px-6 py-3 rounded-full font-bold text-sm tracking-wide shadow-md transition-all duration-200"
       >
-        <span>Agendar Procedimentos Selecionados</span>
+        <span>Agendar Selecionados</span>
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
         </svg>
       </button>
     </div>
-
   </div>
 </div>
 
 <script is:inline define:vars={{ apiUrl }}>
   (function() {
+    const CAT_LABELS = { estetica: 'Estética', cilios: 'Cílios', cabelo: 'Cabelo', unhas: 'Unhas' };
     let allProcedures = [];
+    let allPackages = [];
     let selectedIds = new Set();
+    let activeModalCat = 'todos';
 
     const backdrop = document.getElementById('procedures-modal-backdrop');
     const panel = document.getElementById('procedures-modal-panel');
@@ -108,6 +111,7 @@ const {
     const timeEl = document.getElementById('selected-summary-time');
     const submitBtn = document.getElementById('btn-confirm-booking-modal');
     const handleEl = document.getElementById('sheet-handle');
+    const catButtons = document.querySelectorAll('[data-modal-cat]');
 
     function formatMoney(cents) {
       return (cents / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -143,115 +147,89 @@ const {
 
     if (closeBtn) closeBtn.addEventListener('click', closeModal);
     if (backdrop) {
-      backdrop.addEventListener('click', (e) => {
-        if (e.target === backdrop) closeModal();
-      });
+      backdrop.addEventListener('click', (e) => { if (e.target === backdrop) closeModal(); });
     }
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && backdrop && !backdrop.classList.contains('hidden')) closeModal();
+    });
 
-    // Suporte ao gesto de puxar para baixo no mobile apenas pelo handle superior
     if (handleEl && panel) {
-      let startY = 0;
-      let currentY = 0;
-      handleEl.addEventListener('touchstart', (e) => {
-        startY = e.touches[0].clientY;
-      }, { passive: true });
+      let startY = 0, currentY = 0;
+      handleEl.addEventListener('touchstart', (e) => { startY = e.touches[0].clientY; }, { passive: true });
       handleEl.addEventListener('touchmove', (e) => {
         currentY = e.touches[0].clientY;
         const diff = currentY - startY;
-        if (diff > 0) {
-          panel.style.transform = `translateY(${diff}px)`;
-        }
+        if (diff > 0) panel.style.transform = `translateY(${diff}px)`;
       }, { passive: true });
       handleEl.addEventListener('touchend', () => {
         const diff = currentY - startY;
         panel.style.transform = '';
-        if (diff > 100) {
-          closeModal();
-        }
+        if (diff > 100) closeModal();
       });
     }
 
     function updateSummary() {
       const count = selectedIds.size;
       let totalMinutes = 0;
-      allProcedures.forEach(p => {
-        if (selectedIds.has(p.id)) {
-          totalMinutes += p.duration || 0;
-        }
-      });
-
-      if (countEl) {
-        countEl.textContent = count === 1 ? '1 procedimento selecionado' : `${count} procedimentos selecionados`;
-      }
-      if (timeEl) {
-        timeEl.textContent = `Duração estimada: ${totalMinutes} min`;
-      }
-      if (submitBtn) {
-        submitBtn.disabled = count === 0;
-      }
+      allProcedures.forEach(p => { if (selectedIds.has(p.id)) totalMinutes += p.duration || 0; });
+      if (countEl) countEl.textContent = count === 1 ? '1 procedimento selecionado' : `${count} procedimentos selecionados`;
+      if (timeEl) timeEl.textContent = `Duração estimada: ${totalMinutes} min`;
+      if (submitBtn) submitBtn.disabled = count === 0;
     }
 
     let modalApiOrigin = '';
 
     function resolvePhotoUrl(proc) {
       let rawUrl = '';
-      if (proc.photos && proc.photos.length > 0 && proc.photos[0].url) {
-        rawUrl = proc.photos[0].url;
-      } else if (proc.photo_url) {
-        rawUrl = proc.photo_url;
-      }
+      if (proc.photos && proc.photos.length > 0 && proc.photos[0].url) rawUrl = proc.photos[0].url;
+      else if (proc.photo_url) rawUrl = proc.photo_url;
       if (!rawUrl) return null;
       if (rawUrl.startsWith('http://') || rawUrl.startsWith('https://')) return rawUrl;
-      const base = modalApiOrigin || 'http://localhost:8080';
+      let apiOrigin = '';
+      try { apiOrigin = new URL(apiUrl).origin; } catch (_) {}
+      const base = modalApiOrigin || apiOrigin;
       return `${base}${rawUrl.startsWith('/') ? '' : '/'}${rawUrl}`;
     }
 
     function renderList(query = '') {
       if (!listEl) return;
       const q = query.toLowerCase().trim();
-      const filtered = allProcedures.filter(p => 
-        p.name.toLowerCase().includes(q) || (p.description && p.description.toLowerCase().includes(q))
-      );
+      const filtered = allProcedures.filter(p => {
+        const matchesCat = activeModalCat === 'todos' || (p.category || 'estetica') === activeModalCat;
+        const matchesQ = !q || p.name.toLowerCase().includes(q) || (p.description && p.description.toLowerCase().includes(q));
+        return matchesCat && matchesQ;
+      });
 
       if (!filtered.length) {
-        listEl.innerHTML = '<p class="py-8 text-center text-ink/60 text-sm">Nenhum procedimento encontrado.</p>';
+        listEl.innerHTML = '<p class="py-8 text-center text-chalk-muted text-sm">Nenhum procedimento encontrado.</p>';
         return;
       }
 
       listEl.innerHTML = filtered.map(p => {
         const isChecked = selectedIds.has(p.id);
         const hasPromo = p.promo_price && p.promo_price > 0 && p.promo_price < p.price;
-        const priceStr = hasPromo 
-          ? `<span class="line-through text-ink/50 text-xs mr-1">${formatMoney(p.price)}</span><span class="text-emerald-700 font-bold">${formatMoney(p.promo_price)}</span>`
-          : `<span class="text-ink font-bold">${formatMoney(p.price)}</span>`;
-
+        const priceStr = hasPromo
+          ? `<span class="line-through text-chalk-muted text-xs mr-1">${formatMoney(p.price)}</span><span class="text-emerald-400 font-bold">${formatMoney(p.promo_price)}</span>`
+          : `<span class="text-gold-light font-bold">${formatMoney(p.price)}</span>`;
         const photoUrl = resolvePhotoUrl(p);
+        const catLabel = CAT_LABELS[p.category || 'estetica'] || 'Estúdio';
 
         return `
-          <label class="flex items-center gap-3.5 p-3 rounded-2xl cursor-pointer hover:bg-sand-light/70 transition-colors border ${isChecked ? 'border-gold bg-gold-light/20' : 'border-transparent'}">
-            <input 
-              type="checkbox" 
-              value="${p.id}" 
-              ${isChecked ? 'checked' : ''}
-              class="proc-checkbox w-5 h-5 rounded text-gold-dark focus:ring-gold-dark accent-gold-dark cursor-pointer shrink-0"
-            />
-            <div class="w-12 h-12 rounded-xl bg-sand-light border border-sand-dark/60 overflow-hidden shrink-0 flex items-center justify-center">
-              ${photoUrl ? `
-                <img src="${photoUrl}" alt="${p.name}" class="w-full h-full object-cover" loading="lazy" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='block';" />
-                <span class="hidden text-gold-dark text-xs font-serif font-bold">✨</span>
-              ` : `
-                <span class="text-gold-dark text-xs font-serif font-bold">✨</span>
-              `}
+          <label class="flex items-center gap-3.5 p-3.5 rounded-2xl cursor-pointer transition-colors border ${isChecked ? 'border-gold bg-gold/10' : 'border-obsidian-border bg-obsidian-card hover:border-gold/50'}">
+            <input type="checkbox" value="${p.id}" ${isChecked ? 'checked' : ''} class="proc-checkbox w-5 h-5 rounded accent-[#D4AF37] cursor-pointer shrink-0" />
+            <div class="w-12 h-12 rounded-xl bg-obsidian border border-obsidian-border overflow-hidden shrink-0 flex items-center justify-center">
+              ${photoUrl ? `<img src="${photoUrl}" alt="${p.name}" class="w-full h-full object-cover" loading="lazy" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='block';" /><span class="hidden text-gold text-xs font-serif font-bold">✦</span>` : `<span class="text-gold text-xs font-serif font-bold">✦</span>`}
             </div>
             <div class="grow min-w-0">
               <div class="flex items-center justify-between gap-2">
-                <span class="font-bold text-ink text-sm sm:text-base truncate">${p.name}</span>
+                <span class="font-bold text-chalk text-sm sm:text-base truncate">${p.name}</span>
                 <span class="text-sm shrink-0">${priceStr}</span>
               </div>
-              ${p.description ? `<p class="text-xs text-ink/70 mt-0.5 line-clamp-1">${p.description}</p>` : ''}
-              <div class="mt-1 flex items-center gap-3 text-xs text-ink/60">
+              ${p.description ? `<p class="text-xs text-chalk-muted mt-0.5 line-clamp-1">${p.description}</p>` : ''}
+              <div class="mt-1 flex items-center gap-3 text-xs text-chalk-muted">
                 <span>⏱ ${p.duration} min</span>
-                ${p.is_featured ? '<span class="text-gold-dark font-semibold">★ Destaque</span>' : ''}
+                <span class="text-gold-light">${catLabel}</span>
+                ${p.is_featured ? '<span class="text-gold font-semibold">★ Destaque</span>' : ''}
               </div>
             </div>
           </label>
@@ -261,43 +239,44 @@ const {
       listEl.querySelectorAll('.proc-checkbox').forEach(input => {
         input.addEventListener('change', (e) => {
           const id = Number(e.target.value);
-          if (e.target.checked) {
-            selectedIds.add(id);
-          } else {
-            selectedIds.delete(id);
-          }
+          if (e.target.checked) selectedIds.add(id); else selectedIds.delete(id);
           renderList(searchInput ? searchInput.value : '');
           updateSummary();
         });
       });
     }
 
-    if (searchInput) {
-      searchInput.addEventListener('input', (e) => {
-        renderList(e.target.value);
+    catButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeModalCat = btn.dataset.modalCat || 'todos';
+        catButtons.forEach(b => {
+          const active = b === btn;
+          b.className = active
+            ? 'modal-cat-pill px-3 py-1 rounded-full text-xs font-bold bg-gold text-obsidian'
+            : 'modal-cat-pill px-3 py-1 rounded-full text-xs font-semibold bg-obsidian-card text-chalk-soft border border-obsidian-border';
+        });
+        renderList(searchInput ? searchInput.value : '');
       });
-    }
+    });
+
+    if (searchInput) searchInput.addEventListener('input', (e) => renderList(e.target.value));
 
     if (submitBtn) {
       submitBtn.addEventListener('click', () => {
         if (!selectedIds.size) return;
         const ids = Array.from(selectedIds).join(',');
-        const baseUrl = submitBtn.getAttribute('data-base-url') || 'http://localhost:8080/agendar';
-        const targetUrl = `${baseUrl}?procs=${ids}`;
-        window.open(targetUrl, '_blank');
+        const fallbackBooking = submitBtn.getAttribute('data-base-url') || `${new URL(apiUrl).origin}/agendar`;
+        const baseUrl = window.__resolvedBookingUrl || (modalApiOrigin ? `${modalApiOrigin}/agendar` : fallbackBooking);
+        window.location.href = `${baseUrl}?procs=${ids}`;
       });
     }
 
-    // Carregar procedimentos da API pública da clínica
     async function loadProcedures() {
       try {
-        const candidates = [
-          `${apiUrl}/procedures`,
-          'http://localhost:8080/api/public/procedures',
-          'http://127.0.0.1:8080/api/public/procedures',
-          '/api/public/procedures'
-        ];
-        
+        const isLocal = ['localhost', '127.0.0.1'].includes(window.location.hostname);
+        const candidates = isLocal
+          ? [`${apiUrl}/procedures`, 'http://localhost:8080/api/public/procedures', 'http://127.0.0.1:8080/api/public/procedures', '/api/public/procedures']
+          : [`${apiUrl}/procedures`];
         let data = null;
         for (const url of candidates) {
           try {
@@ -307,27 +286,21 @@ const {
               if (data && data.procedures) {
                 try {
                   modalApiOrigin = url.startsWith('http') ? new URL(url).origin : (typeof window !== 'undefined' ? window.location.origin : '');
-                } catch (_) {
-                  modalApiOrigin = '';
-                }
+                } catch (_) { modalApiOrigin = ''; }
                 break;
               }
             }
           } catch (_) {}
         }
 
-        if (data && data.procedures && data.procedures.length) {
-          allProcedures = data.procedures;
-        } else {
-          allProcedures = [];
-        }
+        allProcedures = (data && Array.isArray(data.procedures)) ? data.procedures : [];
+        allPackages = (data && Array.isArray(data.packages)) ? data.packages : [];
 
         renderList();
         updateSummary();
 
-        // Dispara evento para sincronizar os cards da Home
-        window.dispatchEvent(new CustomEvent('procedures-loaded', { 
-          detail: { procedures: allProcedures, apiOrigin: modalApiOrigin } 
+        window.dispatchEvent(new CustomEvent('procedures-loaded', {
+          detail: { procedures: allProcedures, packages: allPackages, apiOrigin: modalApiOrigin }
         }));
       } catch (err) {
         console.warn('Erro ao carregar procedimentos da API:', err);

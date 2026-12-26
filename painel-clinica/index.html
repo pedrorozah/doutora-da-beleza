@@ -3,7 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Doutora da Beleza · Painel</title>
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      var saved = localStorage.getItem('panel-color-scheme');
+      var meta = document.querySelector('meta[name="color-scheme"]');
+      if (saved === 'dark' || saved === 'light') {
+        meta.content = saved;
+      } else {
+        meta.content = 'light';
+      }
+    } catch (_) {}
+  </script>
+  <title>Doutoras da Beleza · Painel</title>
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/css/components.css">
   <script type="module" src="/js/main.js"></script>

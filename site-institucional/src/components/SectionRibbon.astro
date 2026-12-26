@@ -1,0 +1,112 @@
+---
+interface Props {
+  variant?: 'wave-right' | 'wave-left' | 'flourish';
+  className?: string;
+}
+
+const { variant = 'wave-right', className = '' } = Astro.props;
+---
+
+<div class={`w-full overflow-hidden pointer-events-none select-none bg-white ${className}`} aria-hidden="true">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    {variant === 'wave-right' && (
+      <svg
+        data-motion-svg
+        data-svg-start="top 94%"
+        data-svg-end="bottom 35%"
+        viewBox="0 0 1200 72"
+        fill="none"
+        class="w-full h-12 sm:h-16"
+        preserveAspectRatio="none"
+      >
+        <path
+          data-draw-path
+          d="M 8 54 C 220 6, 420 68, 660 32 C 860 4, 1020 56, 1192 18"
+          stroke="url(#goldRibbonA)"
+          stroke-width="1.5"
+          stroke-linecap="round"
+        />
+        <path
+          data-draw-path
+          d="M 140 60 C 380 28, 620 64, 920 26 C 1030 12, 1120 26, 1190 22"
+          stroke="#D4AF37"
+          stroke-opacity="0.35"
+          stroke-width="1"
+          stroke-linecap="round"
+        />
+        <defs>
+          <linearGradient id="goldRibbonA" x1="0" y1="0" x2="1200" y2="0" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#D4AF37" stop-opacity="0.15" />
+            <stop offset="0.35" stop-color="#B88D1D" />
+            <stop offset="0.65" stop-color="#D4AF37" />
+            <stop offset="1" stop-color="#D4AF37" stop-opacity="0.15" />
+          </linearGradient>
+        </defs>
+      </svg>
+    )}
+
+    {variant === 'wave-left' && (
+      <svg
+        data-motion-svg
+        data-svg-start="top 94%"
+        data-svg-end="bottom 35%"
+        viewBox="0 0 1200 72"
+        fill="none"
+        class="w-full h-12 sm:h-16"
+        preserveAspectRatio="none"
+      >
+        <path
+          data-draw-path
+          d="M 1192 54 C 980 6, 780 68, 540 32 C 340 4, 180 56, 8 18"
+          stroke="url(#goldRibbonB)"
+          stroke-width="1.5"
+          stroke-linecap="round"
+        />
+        <path
+          data-draw-path
+          d="M 1060 60 C 820 28, 580 64, 280 26 C 170 12, 80 26, 10 22"
+          stroke="#D4AF37"
+          stroke-opacity="0.35"
+          stroke-width="1"
+          stroke-linecap="round"
+        />
+        <defs>
+          <linearGradient id="goldRibbonB" x1="1200" y1="0" x2="0" y2="0" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#D4AF37" stop-opacity="0.15" />
+            <stop offset="0.35" stop-color="#B88D1D" />
+            <stop offset="0.65" stop-color="#D4AF37" />
+            <stop offset="1" stop-color="#D4AF37" stop-opacity="0.15" />
+          </linearGradient>
+        </defs>
+      </svg>
+    )}
+
+    {variant === 'flourish' && (
+      <svg
+        data-motion-svg
+        data-svg-start="top 94%"
+        data-svg-end="bottom 40%"
+        viewBox="0 0 1200 64"
+        fill="none"
+        class="w-full h-11 sm:h-14"
+        preserveAspectRatio="none"
+      >
+        <path
+          data-draw-path
+          d="M 20 32 L 520 32 C 560 32, 578 12, 600 12 C 622 12, 640 32, 680 32 L 1180 32"
+          stroke="#D4AF37"
+          stroke-width="1.35"
+          stroke-linecap="round"
+        />
+        <path
+          data-draw-path
+          d="M 556 32 C 578 32, 588 50, 600 50 C 612 50, 622 32, 644 32"
+          stroke="#B88D1D"
+          stroke-opacity="0.7"
+          stroke-width="1.2"
+          stroke-linecap="round"
+        />
+      </svg>
+    )}
+  </div>
+</div>

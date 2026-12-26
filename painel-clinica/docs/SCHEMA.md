@@ -63,6 +63,8 @@ Conta única da dona do sistema.
   - `active`: INTEGER NOT NULL DEFAULT 1 (1 = ativo, 0 = inativo)
   - `return_days`: INTEGER NOT NULL DEFAULT 0 (Dias para aviso de retorno no CRM; 0 = sem retorno)
   - `deleted`: INTEGER NOT NULL DEFAULT 0 (1 = exclusão lógica quando possui atendimentos históricos)
+  - `category`: TEXT NOT NULL DEFAULT 'estetica' (`'estetica'` | `'cilios'` | `'cabelo'` | `'unhas'`; migração idempotente)
+  - `blocks_other_areas`: INTEGER NOT NULL DEFAULT 0 (1 = quando `category = 'estetica'`, bloqueia agendamentos simultâneos de Cabelo e Unhas; forçado a 0 nas demais categorias)
 - `procedure_photos`:
   - `id`: INTEGER PRIMARY KEY AUTOINCREMENT
   - `procedure_id`: INTEGER NOT NULL REFERENCES procedures(id)

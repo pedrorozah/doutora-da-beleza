@@ -100,12 +100,15 @@ class Handler(BaseHTTPRequestHandler):
                 handle_api_post(self, path, data, db, token, client_address)
 
         except (Invalid, ValueError, json.JSONDecodeError) as error:
-            self.json_response(400, {'error': str(error) if isinstance(error, Invalid) else 'Dados inválidos.'})
+            body = {'error': str(error) if isinstance(error, Invalid) else 'Dados inválidos.'}
+            if isinstance(error, Invalid) and getattr(error, 'extra', None):
+                body.update(error.extra)
+            self.json_response(400, body)
         except sqlite3.Error:
             self.json_response(500, {'error': 'Não foi possível salvar. Tente novamente.'})
 
 
 if __name__ == '__main__':
     host = os.environ.get('HOST', '127.0.0.1')
-    print(f'Painel da Doutora da Beleza: http://{host}:{PORT}')
+    print(f'Painel da Doutoras da Beleza: http://{host}:{PORT}')
     ThreadingHTTPServer((host, PORT), Handler).serve_forever()

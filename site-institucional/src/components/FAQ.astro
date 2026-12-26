@@ -2,57 +2,70 @@
 const faqs = [
   {
     q: "Como funciona o agendamento online?",
-    a: "É muito simples: você escolhe os <strong>procedimentos desejados</strong>, seleciona a <strong>data e horário disponível</strong> na grade em tempo real. Ao confirmar, todos os detalhes chegam instantaneamente no seu <strong>WhatsApp</strong> com as orientações pré-atendimento."
+    a: "Escolha os serviços desejados (estética facial, cílios, cabelo ou unhas), selecione o dia e o horário livre na grade em tempo real e informe seu nome e telefone. Sem cadastros longos nem CPF."
   },
   {
-    q: "Quais são as formas de pagamento aceitas?",
-    a: "Aceitamos <strong>Pix</strong>, <strong>cartões de débito</strong> e <strong>cartões de crédito</strong> (com possibilidade de parcelamento), além de pagamentos em <strong>dinheiro</strong> diretamente na clínica."
+    q: "E se o horário que eu quero já estiver reservado?",
+    a: "Ao tocar em um horário ocupado na página de agendamento, aparece um botão direto para falar com a nossa equipe pelo <strong>WhatsApp</strong> e verificar possibilidade de encaixe."
   },
   {
-    q: "Posso agendar mais de um procedimento no mesmo atendimento?",
-    a: "<strong>Sim!</strong> Nosso sistema calcula a <strong>duração total somada</strong> de todos os procedimentos selecionados e só exibe horários em que a profissional terá o <strong>tempo completo disponível</strong> para lhe atender com calma."
+    q: "Quais formas de pagamento são aceitas?",
+    a: "Aceitamos <strong>Pix</strong>, <strong>cartão de débito</strong>, <strong>cartão de crédito</strong> e <strong>dinheiro</strong> no estúdio. Não trabalhamos com boleto bancário."
   },
   {
-    q: "Preciso de avaliação antes de procedimentos injetáveis?",
-    a: "Antes de iniciar qualquer aplicação (como harmonização ou bioestimuladores), é feita uma <strong>análise minuciosa</strong> da sua anatomia, histórico de saúde e objetivos para assegurar um procedimento <strong>seguro</strong> e com <strong>resultado natural</strong>."
+    q: "Posso agendar mais de um serviço no mesmo dia?",
+    a: "<strong>Sim!</strong> Você pode combinar procedimentos no mesmo agendamento. Nosso sistema calcula a duração total automaticamente e respeita a agenda de cada especialista."
   },
   {
-    q: "Como faço para remarcar ou cancelar um horário?",
-    a: "Caso precise reagendar, pedimos a gentileza de nos avisar pelo <strong>WhatsApp</strong> com pelo menos <strong>24 horas de antecedência</strong> para que possamos liberar a vaga para outra paciente da fila de espera."
+    q: "Consigo remarcar meu horário sozinha pelo site?",
+    a: "<strong>Sim!</strong> Na página de agendamento online, basta acessar a aba <strong>Reagendar meu horário</strong>, informar o telefone usado na reserva e escolher uma nova data e horário disponíveis."
   }
 ];
 ---
 
-<section id="faq" class="py-12 sm:py-16 md:py-24 bg-white relative">
+<section id="faq" class="py-14 sm:py-20 md:py-24 bg-white relative">
   <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-    
-    <div class="text-center mb-8 sm:mb-16 space-y-3">
-      <span class="text-xs uppercase tracking-widest text-gold-dark font-bold">Dúvidas Frequentes</span>
-      <h2 class="text-3xl sm:text-4xl font-serif font-bold text-ink">
-        Perguntas & <span class="text-transparent bg-clip-text bg-gradient-to-r from-gold to-gold-dark italic">Respostas</span>
-      </h2>
-      <p class="text-base text-ink/75">
-        Esclareça as dúvidas mais comuns sobre nossos atendimentos e agendamentos.
-      </p>
+
+    <div data-motion-chapter class="flex items-center justify-center gap-3 mb-5">
+      <span data-chapter-dot class="w-2 h-2 rounded-full bg-gold inline-block"></span>
+      <span data-chapter-line class="w-10 h-px bg-gold inline-block"></span>
+      <span data-chapter-label class="text-[11px] sm:text-xs font-bold uppercase tracking-[0.22em] text-gold-dark">06 · Dúvidas Frequentes</span>
     </div>
 
-    <div class="space-y-4">
-      {faqs.map((faq) => (
-        <details class="group bg-[#faf7f2] border border-sand-dark rounded-2xl p-5 shadow-sm hover:shadow-md hover:border-gold/50 [&_summary::-webkit-details-marker]:hidden transition-all duration-200">
-          <summary class="flex items-center justify-between cursor-pointer font-bold text-ink text-base sm:text-lg select-none">
-            <span>{faq.q}</span>
-            <span class="ml-4 shrink-0 text-gold-dark transition-transform duration-300 group-open:rotate-180">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/>
+    <div class="text-center mb-10 sm:mb-12 space-y-2.5">
+      <h2 data-motion-reveal class="text-3xl sm:text-4xl font-serif font-bold text-obsidian">
+        Perguntas & <span class="text-transparent bg-clip-text bg-gradient-to-r from-gold-dark via-gold to-gold-dark italic">Respostas</span>
+      </h2>
+    </div>
+
+    <!-- Accordion editorial aberto no fundo branco com linhas finas e ícone +/× animado -->
+    <div data-motion-stagger>
+      {faqs.map((faq, idx) => (
+        <details data-motion-item class="group relative py-5 [&_summary::-webkit-details-marker]:hidden">
+          <div data-motion-line class="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-gold/75 via-neutral-200 to-neutral-200"></div>
+          <summary class="flex items-center justify-between gap-4 cursor-pointer select-none py-1">
+            <div class="flex items-baseline gap-4 min-w-0">
+              <span class="font-serif text-sm font-bold text-gold-dark shrink-0">0{idx + 1}</span>
+              <span class="font-serif font-bold text-obsidian text-base sm:text-lg group-hover:text-gold-dark transition-colors">
+                {faq.q}
+              </span>
+            </div>
+            <span
+              class="ml-2 w-8 h-8 rounded-full border border-neutral-300 group-hover:border-gold group-open:border-gold group-open:bg-obsidian group-open:text-gold-light text-obsidian flex items-center justify-center shrink-0 transition-all duration-300"
+              aria-hidden="true"
+            >
+              <svg class="w-4 h-4 transition-transform duration-300 group-open:rotate-45" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <path d="M12 5v14M5 12h14" />
               </svg>
             </span>
           </summary>
-          <div 
-            class="mt-3 text-sm sm:text-base text-ink/75 leading-relaxed pt-3 border-t border-sand-dark/40 font-normal text-justify [&_strong]:text-ink [&_strong]:font-semibold"
+          <div
+            class="pl-8 sm:pl-9 pr-4 pt-3 text-sm sm:text-base text-neutral-600 leading-relaxed font-normal [&_strong]:text-obsidian [&_strong]:font-semibold"
             set:html={faq.a}
           />
         </details>
       ))}
+      <div data-motion-line class="h-px w-full bg-gradient-to-r from-gold/75 via-neutral-200 to-neutral-200"></div>
     </div>
 
   </div>
