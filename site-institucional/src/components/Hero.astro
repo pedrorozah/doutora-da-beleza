@@ -12,14 +12,32 @@ const {
 } = Astro.props;
 
 const whatsappLink = `https://wa.me/55${whatsappNumber.replace(/\D/g, '')}?text=${encodeURIComponent("Olá! Gostaria de agendar um atendimento no estúdio Doutoras da Beleza.")}`;
+
+const highlights = [
+  {
+    badge: "03",
+    title: "3 Especialistas",
+    subtitle: "Estética Facial, Cabelo & Unhas"
+  },
+  {
+    badge: "04",
+    title: "4 Áreas Completas",
+    subtitle: "Tudo em um único estúdio"
+  },
+  {
+    badge: "100%",
+    title: "Homologado Anvisa",
+    subtitle: "Linha certificada e biossegurança"
+  }
+];
 ---
 
-<section class="relative pt-28 pb-16 md:pt-36 md:pb-24 overflow-hidden bg-white">
+<section class="relative pt-28 pb-14 md:pt-36 md:pb-20 overflow-hidden bg-white">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
 
-      <!-- Coluna Editorial (7 colunas) -->
-      <div class="lg:col-span-7 text-center lg:text-left space-y-6">
+      <!-- Coluna Editorial (6 colunas no desktop) -->
+      <div class="lg:col-span-6 text-center lg:text-left space-y-6">
         <h1 class="text-4xl sm:text-5xl lg:text-6xl font-serif font-bold text-obsidian leading-[1.12] tracking-tight">
           Beleza autoral em um só espaço: <span class="text-transparent bg-clip-text bg-gradient-to-r from-gold-dark via-gold to-gold-dark italic">estética, cabelo, unhas e cílios</span>.
         </h1>
@@ -33,14 +51,14 @@ const whatsappLink = `https://wa.me/55${whatsappNumber.replace(/\D/g, '')}?text=
           <a
             href={bookingUrl}
             data-booking-link
-            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-gradient-to-r from-gold-light via-gold to-gold-dark hover:brightness-105 text-obsidian px-8 py-4 rounded-full font-bold text-sm uppercase tracking-wider shadow-lg shadow-gold/25 hover:-translate-y-0.5 transition-all duration-200"
+            class="w-full sm:w-auto inline-flex items-center justify-center bg-gradient-to-r from-gold-light via-gold to-gold-dark hover:brightness-105 text-obsidian px-8 py-4 rounded-full font-bold text-sm uppercase tracking-wider shadow-lg shadow-gold/25 hover:-translate-y-0.5 transition-all duration-200"
           >
             <span>Agendar agora</span>
           </a>
 
           <a
             href="#procedimentos"
-            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-obsidian hover:bg-obsidian-elevated text-chalk border border-gold/45 hover:border-gold px-7 py-4 rounded-full font-semibold text-sm tracking-wide shadow-md transition-all duration-200"
+            class="w-full sm:w-auto inline-flex items-center justify-center bg-obsidian hover:bg-obsidian-elevated text-chalk border border-gold/45 hover:border-gold px-7 py-4 rounded-full font-semibold text-sm tracking-wide shadow-md transition-all duration-200"
           >
             <span>Ver Serviços</span>
           </a>
@@ -59,59 +77,120 @@ const whatsappLink = `https://wa.me/55${whatsappNumber.replace(/\D/g, '')}?text=
             <span>WhatsApp</span>
           </a>
         </div>
-
-        <!-- Métricas Compactas na Dobra -->
-        <div class="pt-6 border-t border-neutral-200 grid grid-cols-3 gap-4 max-w-xl mx-auto lg:mx-0">
-          <div>
-            <p class="text-xl sm:text-2xl font-serif font-bold text-gold-dark">3 Especialistas</p>
-            <p class="text-xs text-neutral-600">Estética, Cabelo & Unhas</p>
-          </div>
-          <div>
-            <p class="text-xl sm:text-2xl font-serif font-bold text-obsidian">4 Áreas</p>
-            <p class="text-xs text-neutral-600">Em um único estúdio</p>
-          </div>
-          <div>
-            <p class="text-xl sm:text-2xl font-serif font-bold text-gold-dark">100% Anvisa</p>
-            <p class="text-xs text-neutral-600">Linha homologada</p>
-          </div>
-        </div>
       </div>
 
-      <!-- Coluna Fotográfica (5 colunas — moldura preta premium sobre fundo branco) -->
-      <div class="lg:col-span-5 relative flex justify-center">
-        <div class="relative w-full max-w-md">
-          <div class="relative bg-obsidian p-2.5 rounded-[2.2rem] border border-gold/45 shadow-2xl">
-            <div class="relative overflow-hidden rounded-[1.8rem] aspect-[4/5] bg-obsidian-soft">
-              <img
-                src="/images/hero-clinica.jpg"
-                alt="Estúdio de Beleza Doutoras da Beleza — Estética Facial, Cabelo, Unhas e Cílios"
-                class="w-full h-full object-cover transition-transform duration-700 hover:scale-105"
-                fetchpriority="high"
-                onerror="this.src='/monograma-logo.png'"
-              />
-              <div class="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/20 to-transparent pointer-events-none"></div>
+      <!-- Imagem Primeiro (ocupa 100% da largura horizontal no mobile) -->
+      <div class="lg:col-span-6 -mx-4 sm:-mx-6 lg:mx-0">
+        <div class="hero-photo-reveal relative w-full bg-obsidian lg:p-2 lg:rounded-[2rem] border-y lg:border border-gold/45 shadow-2xl overflow-hidden">
+          <div class="relative overflow-hidden lg:rounded-[1.6rem] aspect-[4/4.4] sm:aspect-[16/10] lg:aspect-[4/4.5] bg-obsidian-soft">
+            <img
+              src="/images/hero-clinica.jpg"
+              alt="Estúdio de Beleza Doutoras da Beleza — Estética Facial, Cabelo, Unhas e Cílios"
+              class="w-full h-full object-cover transition-transform duration-700 hover:scale-105"
+              fetchpriority="high"
+              onerror="this.src='/monograma-logo.png'"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/20 to-transparent pointer-events-none"></div>
 
-              <!-- Selo Compacto Inferior -->
-              <div class="absolute bottom-4 left-4 right-4 bg-obsidian/90 backdrop-blur-md p-3.5 rounded-2xl border border-gold/35">
-                <div class="flex items-center justify-between gap-3">
-                  <div>
-                    <p class="text-[11px] font-bold text-gold-light uppercase tracking-widest">Atendimento Individualizado</p>
-                    <p class="text-xs text-chalk-soft mt-0.5">Cabelo · Unhas · Cílios · Estética Facial</p>
-                  </div>
-                  <span class="w-9 h-9 rounded-full bg-gold/15 border border-gold/40 flex items-center justify-center text-gold-light shrink-0" aria-hidden="true">✦</span>
+            <!-- Selo Compacto Inferior -->
+            <div class="absolute bottom-4 left-4 right-4 bg-obsidian/90 backdrop-blur-md p-3.5 rounded-2xl border border-gold/35">
+              <div class="flex items-center justify-between gap-3">
+                <div>
+                  <p class="text-[11px] font-bold text-gold-light uppercase tracking-widest">Atendimento Individualizado</p>
+                  <p class="text-xs text-chalk-soft mt-0.5">Cabelo · Unhas · Cílios · Estética Facial</p>
                 </div>
+                <span class="w-9 h-9 rounded-full bg-gold/15 border border-gold/40 flex items-center justify-center text-gold-light shrink-0" aria-hidden="true">✦</span>
               </div>
             </div>
           </div>
         </div>
       </div>
 
+      <!-- Destaques abaixo da imagem — bem distribuídos e com animação escalonada -->
+      <div id="hero-highlights" class="lg:col-span-12 pt-2 lg:pt-4 grid grid-cols-1 sm:grid-cols-3 gap-3.5 sm:gap-5">
+        {highlights.map((item, idx) => (
+          <div
+            class="hero-metric-card bg-obsidian-card border border-gold/30 hover:border-gold rounded-2xl px-5 py-4 sm:py-5 shadow-lg flex items-center gap-4 transition-colors"
+            style={`--reveal-delay: ${idx * 130}ms;`}
+          >
+            <span class="w-12 h-12 rounded-xl bg-obsidian border border-gold/45 text-gold-light font-serif font-bold text-base flex items-center justify-center shrink-0">
+              {item.badge}
+            </span>
+            <div class="min-w-0 text-left">
+              <p class="text-lg sm:text-xl font-serif font-bold text-chalk leading-tight">{item.title}</p>
+              <p class="text-xs sm:text-sm text-chalk-muted mt-0.5 leading-snug">{item.subtitle}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+
     </div>
   </div>
 </section>
 
+<style>
+  .hero-photo-reveal {
+    animation: hero-photo-enter 750ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .hero-metric-card {
+    opacity: 0;
+    transform: translateY(18px);
+    transition:
+      opacity 600ms cubic-bezier(0.16, 1, 0.3, 1) var(--reveal-delay, 0ms),
+      transform 600ms cubic-bezier(0.16, 1, 0.3, 1) var(--reveal-delay, 0ms),
+      border-color 200ms ease;
+  }
+
+  .hero-metric-card.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @keyframes hero-photo-enter {
+    from {
+      opacity: 0.4;
+      transform: scale(0.985);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-photo-reveal {
+      animation: none;
+    }
+    .hero-metric-card {
+      opacity: 1;
+      transform: none;
+      transition: border-color 200ms ease;
+    }
+  }
+</style>
+
 <script is:inline define:vars={{ apiUrl }}>
   (async function() {
+    // Animação de entrada escalonada dos destaques abaixo da imagem
+    const metricCards = document.querySelectorAll('.hero-metric-card');
+    if (metricCards.length) {
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduced || !('IntersectionObserver' in window)) {
+        metricCards.forEach(el => el.classList.add('is-visible'));
+      } else {
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              observer.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.15 });
+        metricCards.forEach(el => observer.observe(el));
+      }
+    }
+
     async function syncHero() {
       try {
         const candidates = [
