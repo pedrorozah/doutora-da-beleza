@@ -21,108 +21,142 @@ const cleanInsta = instagramUser.replace(/^@/, '').trim();
 const instaUrl = `https://www.instagram.com/${cleanInsta}/`;
 ---
 
-<section id="localizacao" class="py-14 sm:py-20 bg-white relative">
+<section id="localizacao" class="py-14 sm:py-20 md:py-24 bg-white relative">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
 
-      <!-- Informações de Atendimento, Horários e Contato -->
-      <div class="lg:col-span-5 space-y-5">
-        <div class="inline-flex items-center gap-2 text-gold-dark text-xs sm:text-sm font-semibold tracking-[0.2em] uppercase">
-          <span class="w-8 h-[1px] bg-gold"></span>
-          Como Chegar & Contato
+      <!-- Informações abertas no fundo branco separadas por fios finos dourados -->
+      <div class="lg:col-span-5 space-y-6">
+        <div data-motion-chapter class="flex items-center gap-3">
+          <span data-chapter-dot class="w-2 h-2 rounded-full bg-gold inline-block"></span>
+          <span data-chapter-line class="w-10 h-px bg-gold inline-block"></span>
+          <span data-chapter-label class="text-[11px] sm:text-xs font-bold uppercase tracking-[0.22em] text-gold-dark">05 · Como Chegar & Contato</span>
         </div>
 
-        <h2 class="text-3xl sm:text-4xl font-serif font-bold text-obsidian leading-tight">
+        <h2 data-motion-reveal class="text-3xl sm:text-4xl font-serif font-bold text-obsidian leading-tight">
           Visite o estúdio <span class="text-transparent bg-clip-text bg-gradient-to-r from-gold-dark via-gold to-gold-dark italic">Doutoras da Beleza</span>
         </h2>
 
-        <div class="space-y-3 pt-1">
+        <div data-motion-stagger class="pt-1">
           <!-- Endereço -->
-          <div class="flex items-start gap-4 p-4 rounded-2xl bg-obsidian-card border border-gold/25 hover:border-gold/55 transition-colors">
-            <div class="w-10 h-10 rounded-xl bg-obsidian border border-gold/35 text-gold flex items-center justify-center shrink-0">
-              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z"/>
-                <circle cx="12" cy="10" r="3"/>
-              </svg>
-            </div>
-            <div class="min-w-0 flex-1">
-              <h3 class="font-serif font-bold text-chalk text-base">Endereço do Estúdio</h3>
-              <p id="clinic-address-text" class="text-xs sm:text-sm text-chalk-soft mt-1 leading-relaxed">{address}</p>
-              <a
-                id="btn-directions-link"
-                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="inline-flex items-center text-[11px] uppercase tracking-widest font-bold text-gold-light hover:text-gold mt-2 pb-0.5 border-b border-gold/40"
-              >
-                <span>Traçar rota no Maps / Waze</span>
-              </a>
+          <div data-motion-item class="py-5 relative">
+            <div data-motion-line class="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-gold via-neutral-200 to-transparent"></div>
+            <div class="flex items-start gap-4">
+              <div class="w-10 h-10 rounded-full border border-gold/55 text-gold-dark flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z"/>
+                  <circle cx="12" cy="10" r="3"/>
+                </svg>
+              </div>
+              <div class="min-w-0 flex-1">
+                <h3 class="font-serif font-bold text-obsidian text-base sm:text-lg">Endereço do Estúdio</h3>
+                <p id="clinic-address-text" class="text-sm text-neutral-600 mt-1 leading-relaxed">{address}</p>
+                <a
+                  id="btn-directions-link"
+                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center text-[11px] uppercase tracking-widest font-bold text-gold-dark hover:text-obsidian mt-2.5 pb-0.5 border-b border-gold/60 transition-colors"
+                >
+                  <span>Traçar rota no Maps / Waze</span>
+                </a>
+              </div>
             </div>
           </div>
 
           <!-- Horários -->
-          <div class="flex items-start gap-4 p-4 rounded-2xl bg-obsidian-card border border-gold/25 hover:border-gold/55 transition-colors">
-            <div class="w-10 h-10 rounded-xl bg-obsidian border border-gold/35 text-gold flex items-center justify-center shrink-0">
-              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="12" cy="12" r="9"/>
-                <path d="M12 7v5l3 3"/>
-              </svg>
-            </div>
-            <div class="min-w-0 flex-1">
-              <h3 class="font-serif font-bold text-chalk text-base">Horário de Atendimento</h3>
-              <p id="clinic-hours-text" class="text-xs sm:text-sm text-chalk-soft mt-1">Atendimento com hora marcada · Confira os horários em tempo real no agendamento online.</p>
+          <div data-motion-item class="py-5 relative">
+            <div data-motion-line class="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-gold/70 via-neutral-200 to-transparent"></div>
+            <div class="flex items-start gap-4">
+              <div class="w-10 h-10 rounded-full border border-gold/55 text-gold-dark flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9"/>
+                  <path d="M12 7v5l3 3"/>
+                </svg>
+              </div>
+              <div class="min-w-0 flex-1">
+                <h3 class="font-serif font-bold text-obsidian text-base sm:text-lg">Horário de Atendimento</h3>
+                <p id="clinic-hours-text" class="text-sm text-neutral-600 mt-1 leading-relaxed">Atendimento com hora marcada · Confira os horários em tempo real no agendamento online.</p>
+              </div>
             </div>
           </div>
 
-          <!-- WhatsApp e Instagram (ALT-07: links diretos clicáveis) -->
-          <div class="flex items-start gap-4 p-4 rounded-2xl bg-obsidian-card border border-gold/25 hover:border-gold/55 transition-colors">
-            <div class="w-10 h-10 rounded-xl bg-obsidian border border-gold/35 text-gold flex items-center justify-center shrink-0">
-              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M4 3h4l2 5-3 2a16 16 0 0 0 7 7l2-3 5 2v4c-9 2-19-8-17-17Z"/>
-              </svg>
-            </div>
-            <div class="min-w-0 flex-1">
-              <h3 class="font-serif font-bold text-chalk text-base">WhatsApp & Instagram</h3>
-              <p id="clinic-phone-text" data-clinic-phone-text class="text-xs sm:text-sm text-chalk-soft mt-1">{formattedPhone}</p>
-              <div class="mt-3 flex flex-wrap gap-2">
-                <a
-                  id="btn-whatsapp-direct"
-                  data-clinic-wpp-link
-                  href={`https://wa.me/55${cleanPhone}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#25D366] hover:bg-[#1fb857] text-obsidian font-bold text-xs transition-colors"
-                >
-                  <span>WhatsApp</span>
-                </a>
-                <a
-                  id="btn-instagram-direct"
-                  href={instaUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-obsidian border border-gold/50 hover:border-gold text-gold-light hover:text-gold font-bold text-xs transition-colors"
-                >
-                  <span id="location-insta-handle">Instagram (@{cleanInsta})</span>
-                </a>
+          <!-- WhatsApp e Instagram -->
+          <div data-motion-item class="py-5 relative">
+            <div data-motion-line class="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-gold/70 via-neutral-200 to-transparent"></div>
+            <div class="flex items-start gap-4">
+              <div class="w-10 h-10 rounded-full border border-gold/55 text-gold-dark flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M4 3h4l2 5-3 2a16 16 0 0 0 7 7l2-3 5 2v4c-9 2-19-8-17-17Z"/>
+                </svg>
+              </div>
+              <div class="min-w-0 flex-1">
+                <h3 class="font-serif font-bold text-obsidian text-base sm:text-lg">WhatsApp & Instagram</h3>
+                <p id="clinic-phone-text" data-clinic-phone-text class="text-sm text-neutral-600 mt-1">{formattedPhone}</p>
+                <div class="mt-3.5 flex flex-wrap gap-2.5">
+                  <a
+                    id="btn-whatsapp-direct"
+                    data-clinic-wpp-link
+                    href={`https://wa.me/55${cleanPhone}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#25D366] hover:bg-[#1fb857] text-obsidian font-bold text-xs shadow-sm transition-colors"
+                  >
+                    <span>WhatsApp</span>
+                  </a>
+                  <a
+                    id="btn-instagram-direct"
+                    href={instaUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-obsidian hover:bg-obsidian-elevated border border-gold/50 hover:border-gold text-gold-light font-bold text-xs shadow-sm transition-colors"
+                  >
+                    <span id="location-insta-handle">Instagram (@{cleanInsta})</span>
+                  </a>
+                </div>
               </div>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Mapa -->
-      <div class="lg:col-span-7">
-        <div class="bg-obsidian-card p-2.5 rounded-3xl border border-gold/30 shadow-2xl overflow-hidden">
-          <div class="rounded-2xl overflow-hidden aspect-[16/10] bg-obsidian-soft">
-            <iframe
-              id="clinic-map-iframe"
-              src="https://maps.google.com/maps?q=São+Paulo&t=&z=13&ie=UTF8&iwloc=&output=embed"
-              class="w-full h-full border-0"
-              loading="lazy"
-              referrerpolicy="no-referrer-when-downgrade"
-              title="Localização do Estúdio Doutoras da Beleza"
-            ></iframe>
+      <!-- Apenas o Mapa emoldurado em preto + contorno vetorial dourado desenhado no scroll -->
+      <div class="lg:col-span-7 relative">
+        <div data-motion-reveal class="relative">
+          <svg
+            data-motion-svg
+            data-svg-start="top 88%"
+            data-svg-end="bottom 45%"
+            viewBox="0 0 640 420"
+            fill="none"
+            class="hidden sm:block absolute -bottom-3 -right-3 w-full h-full pointer-events-none"
+            aria-hidden="true"
+          >
+            <rect
+              data-draw-path
+              x="2"
+              y="2"
+              width="636"
+              height="416"
+              rx="26"
+              stroke="#D4AF37"
+              stroke-opacity="0.7"
+              stroke-width="1.4"
+            />
+          </svg>
+
+          <div class="relative bg-obsidian p-2.5 rounded-3xl border border-gold/35 shadow-2xl overflow-hidden">
+            <div class="rounded-2xl overflow-hidden aspect-[16/10] bg-obsidian-soft">
+              <iframe
+                id="clinic-map-iframe"
+                src="https://maps.google.com/maps?q=São+Paulo&t=&z=13&ie=UTF8&iwloc=&output=embed"
+                class="w-full h-full border-0"
+                loading="lazy"
+                referrerpolicy="no-referrer-when-downgrade"
+                title="Localização do Estúdio Doutoras da Beleza"
+              ></iframe>
+            </div>
           </div>
         </div>
       </div>

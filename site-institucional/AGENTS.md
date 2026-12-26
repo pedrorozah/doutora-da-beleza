@@ -108,11 +108,11 @@ A rota `/avaliar` é exclusiva deste site; não reative `painel-clinica/avaliar.
 
 Cabeçalho, mapa, rodapé e WhatsApp mantêm sincronização do perfil público e fallbacks. As regras responsivas novas do painel estão em `../painel-clinica/docs/UI.md`; não importar essa folha no site Astro.
 
-### Identidade Editorial Dark Luxury & Estúdio Doutoras da Beleza
-- **Tema único escuro:** `tailwind.config.mjs` e `src/layouts/Layout.astro` usam exclusivamente Preto (`obsidian`), Dourado (`gold`) e Branco (`chalk`), sem tons de rosa, bege, areia ou nude e sem alternador de tema no site institucional.
+### Identidade Editorial & Motion (`Doutoras da Beleza`)
+- **Paleta e contraste:** página com fundo branco puro (`#FFFFFF`), navegação/ticker/rodapé/Serviços/Depoimentos em preto (`obsidian`) com detalhes em dourado (`gold`) e branco (`chalk`), sem tons de rosa, bege, areia ou nude. Destaques do Hero, O Estúdio/Pilares, Como Agendar, Localização e FAQ usam composições editoriais abertas no fundo branco com linhas finas douradas.
 - **Marca e linguagem:** utilize sempre o plural **Doutoras da Beleza** e o posicionamento **Estúdio de Beleza** (3 profissionais: Estética Facial + Cílios, Cabelo e Unhas). Não utilize o termo `"consulta"` (use `"atendimento individualizado"`). Preserve os destaques `"Linha homologada"`, `"Anvisa"`, `"Excelência em cada etapa do seu atendimento"` e `"Avaliação personalizada"`.
 - **Catálogo por categorias e combos:** `ProceduresModal.astro` despacha `procedures-loaded` com `{ procedures, packages, apiOrigin }`, consumido por `ProceduresCatalog.astro` com abas para `Procedimentos Estéticos`, `Cílios`, `Cabelo`, `Unhas` e `Combos / Pacotes`.
-- **QR Code do Instagram:** `LocationMap.astro` renderiza o QR Code via `public/js/qrcode-svg.js` sempre sobre fundo branco puro (`#FFFFFF`) com zona de silêncio e rótulo `"Doutoras da Beleza"` para leitura garantida por câmera.
+- **Coreografia de Motion (`GSAP + ScrollTrigger`):** centralizada em `src/scripts/editorial-motion.js` com `ignoreMobileResize: true`, fio dourado de progresso de leitura (`#scroll-gold-progress`), divisores SVG orgânicos (`src/components/SectionRibbon.astro`), revelações bidirecionais (`toggleActions: "play none none reverse"`), parallax suave em fotos e timeline de `BookingSteps.astro` com `pin` cirúrgico no desktop e `scrub` livre no mobile. Respeita `prefers-reduced-motion` e preserva a revelação de seda de 1,6 s nos cards de procedimentos.
 
 ### Animação dos procedimentos
 Os cards da página principal usam revelação de seda em tom obsidiana e dourado ao entrar na tela, uma vez por procedimento por carregamento da página, seguida da entrada do título e preço. Implementação em `site-institucional/src/components/ProceduresCatalog.astro`, sem dependências. Preservar movimento reduzido, foco imediato por teclado e galeria por toque.

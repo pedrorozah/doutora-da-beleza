@@ -10,52 +10,145 @@ const {
 const steps = [
   {
     number: "01",
+    label: "Passo 01",
     title: "Escolha seus serviços",
-    description: "Selecione procedimentos de estética facial, cílios, cabelo ou unhas."
+    description: "Selecione procedimentos de estética facial, cílios, cabelo ou unhas — individuais ou combinados na mesma visita."
   },
   {
     number: "02",
+    label: "Passo 02",
     title: "Veja horários reais",
-    description: "Escolha dia e hora livres ou fale no WhatsApp para tentar encaixe."
+    description: "Consulte a grade em tempo real das nossas especialistas ou toque em um horário ocupado para solicitar encaixe pelo WhatsApp."
   },
   {
     number: "03",
+    label: "Passo 03",
     title: "Confirme pelo WhatsApp",
-    description: "Finalize com seu telefone — sem cadastros longos ou CPF."
+    description: "Finalize em segundos apenas com nome e telefone — sem cadastros longos, sem CPF e com reagendamento online sempre que precisar."
   }
 ];
 ---
 
-<section id="como-funciona" class="py-14 sm:py-20 bg-white relative">
+<section id="como-funciona" class="py-16 sm:py-24 bg-white relative overflow-hidden">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
-    <div class="text-center max-w-2xl mx-auto mb-10">
-      <span class="text-xs uppercase tracking-[0.2em] text-gold-dark font-bold">Autoagendamento Online</span>
-      <h2 class="text-3xl sm:text-4xl font-serif font-bold text-obsidian mt-2">
-        Agende em <span class="text-transparent bg-clip-text bg-gradient-to-r from-gold-dark via-gold to-gold-dark italic">menos de 2 minutos</span>
-      </h2>
-    </div>
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
 
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-      {steps.map((step) => (
-        <div class="bg-obsidian-card p-6 rounded-2xl border border-gold/30 hover:border-gold shadow-lg transition-colors flex flex-col justify-between">
-          <div>
-            <span class="text-3xl font-serif font-bold text-gold block mb-3">{step.number}</span>
-            <h3 class="text-lg font-serif font-bold text-chalk mb-1.5">{step.title}</h3>
-            <p class="text-sm text-chalk-muted leading-relaxed">{step.description}</p>
-          </div>
+      <!-- Coluna Esquerda: Narrativa + Line-Art Vetorial Dourada + CTA -->
+      <div class="lg:col-span-5 space-y-6">
+        <div data-motion-chapter class="flex items-center gap-3">
+          <span data-chapter-dot class="w-2 h-2 rounded-full bg-gold inline-block"></span>
+          <span data-chapter-line class="w-10 h-px bg-gold inline-block"></span>
+          <span data-chapter-label class="text-[11px] sm:text-xs font-bold uppercase tracking-[0.22em] text-gold-dark">03 · Como Agendar</span>
         </div>
-      ))}
-    </div>
 
-    <div class="mt-10 text-center">
-      <a
-        href={bookingUrl}
-        data-booking-link
-        class="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-gold-light via-gold to-gold-dark hover:brightness-105 text-obsidian px-8 py-3.5 rounded-full font-bold text-sm uppercase tracking-wider shadow-lg shadow-gold/25 hover:-translate-y-0.5 transition-all duration-200"
-      >
-        <span>Agendar agora</span>
-      </a>
+        <h2 data-motion-reveal class="text-3xl sm:text-4xl lg:text-[2.75rem] font-serif font-bold text-obsidian leading-[1.15]">
+          Agende em <span class="text-transparent bg-clip-text bg-gradient-to-r from-gold-dark via-gold to-gold-dark italic">menos de 2 minutos</span>
+        </h2>
+
+        <p data-motion-reveal data-motion-delay="0.08" class="text-sm sm:text-base text-neutral-600 leading-relaxed max-w-md">
+          Uma jornada pensada para respeitar o seu tempo — do primeiro clique até o momento no estúdio.
+        </p>
+
+        <!-- Ilustração Line-Art Minimalista Dourada (desenhada no scroll junto da timeline) -->
+        <div class="hidden sm:block py-2" aria-hidden="true">
+          <svg
+            id="booking-art-svg"
+            viewBox="0 0 360 150"
+            fill="none"
+            class="w-full max-w-[320px] h-auto"
+          >
+            <!-- Curva fluida principal -->
+            <path
+              data-art-path
+              d="M 10 120 C 70 25, 160 135, 240 48 C 280 8, 320 26, 350 18"
+              stroke="#D4AF37"
+              stroke-width="1.6"
+              stroke-linecap="round"
+            />
+            <!-- Arco delicado de equilíbrio -->
+            <path
+              data-art-path
+              d="M 42 132 C 122 80, 212 118, 318 66"
+              stroke="#B88D1D"
+              stroke-opacity="0.55"
+              stroke-width="1.1"
+              stroke-linecap="round"
+            />
+            <!-- Estrela minimalista editorial -->
+            <path
+              data-art-path
+              d="M 296 22 C 296 34, 302 40, 314 40 C 302 40, 296 46, 296 58 C 296 46, 290 40, 278 40 C 290 40, 296 34, 296 22 Z"
+              stroke="#D4AF37"
+              stroke-width="1.35"
+              stroke-linejoin="round"
+            />
+            <!-- Círculos orbitais sutis -->
+            <circle
+              data-art-path
+              cx="88"
+              cy="64"
+              r="18"
+              stroke="#D4AF37"
+              stroke-opacity="0.65"
+              stroke-width="1.1"
+            />
+          </svg>
+        </div>
+
+        <div data-motion-reveal data-motion-delay="0.12" class="pt-1">
+          <a
+            href={bookingUrl}
+            data-booking-link
+            class="inline-flex items-center justify-center bg-gradient-to-r from-gold-light via-gold to-gold-dark hover:brightness-105 text-obsidian px-8 py-4 rounded-full font-bold text-sm uppercase tracking-wider shadow-lg shadow-gold/25 hover:-translate-y-0.5 transition-all duration-200"
+          >
+            <span>Agendar agora</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Coluna Direita: Timeline Vertical Aberta guiada pelo Fio Dourado -->
+      <div id="booking-timeline" class="lg:col-span-7 relative pl-9 sm:pl-12">
+        <!-- Trilho de fundo -->
+        <div class="absolute left-3 sm:left-4 top-3 bottom-3 w-[2px] bg-neutral-200 rounded-full" aria-hidden="true"></div>
+        <!-- Fio dourado animado via GSAP ScrollTrigger -->
+        <div
+          id="booking-timeline-fill"
+          class="absolute left-3 sm:left-4 top-3 bottom-3 w-[2px] bg-gradient-to-b from-gold-light via-gold to-gold-dark rounded-full origin-top"
+          style="transform: scaleY(0);"
+          aria-hidden="true"
+        ></div>
+
+        <ol class="space-y-10 sm:space-y-12">
+          {steps.map((step, index) => (
+            <li data-booking-step={index} class="booking-step-node relative pb-8 border-b border-neutral-200 last:border-b-0 last:pb-0">
+              <!-- Nó do fio dourado -->
+              <span
+                class="booking-step-dot absolute -left-[30px] sm:-left-[38px] top-1.5 w-3.5 h-3.5 rounded-full bg-white border-2 border-neutral-300"
+                aria-hidden="true"
+              ></span>
+
+              <div class="flex flex-col sm:flex-row sm:items-baseline gap-2 sm:gap-5">
+                <span class="text-3xl sm:text-4xl font-serif font-bold text-transparent bg-clip-text bg-gradient-to-r from-gold-dark via-gold to-gold-dark leading-none shrink-0">
+                  {step.number}
+                </span>
+                <div class="space-y-1.5">
+                  <span class="text-[11px] font-bold uppercase tracking-[0.2em] text-gold-dark block">
+                    {step.label}
+                  </span>
+                  <h3 class="text-xl sm:text-2xl font-serif font-bold text-obsidian leading-snug">
+                    {step.title}
+                  </h3>
+                  <p class="text-sm sm:text-base text-neutral-600 leading-relaxed max-w-xl">
+                    {step.description}
+                  </p>
+                </div>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+
     </div>
 
   </div>

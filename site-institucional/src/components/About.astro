@@ -17,21 +17,45 @@ const pillars = [
 ];
 ---
 
-<section id="sobre" class="py-14 sm:py-20 bg-white border-y border-neutral-200 relative overflow-hidden">
+<section id="sobre" class="py-14 sm:py-20 md:py-24 bg-white relative overflow-hidden">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
     <!-- Bloco 1: O Estúdio e as 3 Especialistas -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center mb-14">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center mb-16 sm:mb-20">
 
+      <!-- Foto com moldura vetorial dourada desenhada no scroll + parallax suave -->
       <div class="lg:col-span-5 relative order-2 lg:order-1">
         <div class="relative mx-auto max-w-sm">
-          <div class="absolute -top-3 -left-3 w-full h-full border border-gold/60 rounded-3xl pointer-events-none"></div>
+          <!-- Moldura vetorial animada pelo scroll -->
+          <svg
+            data-motion-svg
+            data-svg-start="top 88%"
+            data-svg-end="bottom 45%"
+            viewBox="0 0 400 500"
+            fill="none"
+            class="absolute -top-3.5 -left-3.5 w-full h-full pointer-events-none"
+            aria-hidden="true"
+          >
+            <rect
+              data-draw-path
+              x="2"
+              y="2"
+              width="396"
+              height="496"
+              rx="28"
+              stroke="#D4AF37"
+              stroke-width="1.5"
+            />
+          </svg>
 
-          <div class="overflow-hidden rounded-3xl shadow-2xl bg-obsidian border border-gold/35 aspect-[4/5] relative">
+          <div
+            data-motion-parallax
+            class="overflow-hidden rounded-3xl shadow-2xl bg-obsidian border border-gold/35 aspect-[4/5] relative"
+          >
             <img
               src="/images/dra-sobre.jpg"
               alt={`Equipe e Estúdio ${clinicName}`}
-              class="w-full h-full object-cover transition-transform duration-700 hover:scale-105"
+              class="w-full h-full object-cover"
               loading="lazy"
               onerror="this.src='/monograma-logo.png'"
             />
@@ -46,52 +70,63 @@ const pillars = [
         </div>
       </div>
 
+      <!-- Texto editorial aberto no fundo branco -->
       <div class="lg:col-span-7 space-y-5 order-1 lg:order-2">
-        <div class="inline-flex items-center gap-2 text-gold-dark text-xs sm:text-sm font-semibold tracking-[0.2em] uppercase">
-          <span class="w-8 h-[1px] bg-gold"></span>
-          O Estúdio
+        <div data-motion-chapter class="flex items-center gap-3">
+          <span data-chapter-dot class="w-2 h-2 rounded-full bg-gold inline-block"></span>
+          <span data-chapter-line class="w-10 h-px bg-gold inline-block"></span>
+          <span data-chapter-label class="text-[11px] sm:text-xs font-bold uppercase tracking-[0.22em] text-gold-dark">02 · O Estúdio</span>
         </div>
 
-        <h2 class="text-3xl sm:text-4xl font-serif font-bold text-obsidian leading-tight">
+        <h2 data-motion-reveal class="text-3xl sm:text-4xl lg:text-[2.75rem] font-serif font-bold text-obsidian leading-[1.15]">
           Três profissionais dedicadas a valorizar a sua <span class="text-transparent bg-clip-text bg-gradient-to-r from-gold-dark via-gold to-gold-dark italic">beleza real</span>.
         </h2>
 
-        <p class="text-base text-neutral-700 leading-relaxed">
+        <p data-motion-reveal data-motion-delay="0.08" class="text-base sm:text-lg text-neutral-700 leading-relaxed">
           Na <strong class="text-obsidian">{clinicName}</strong>, reunimos estética facial, cabeleireira, unhas e cílios em um espaço pensado para oferecer conforto, privacidade e <strong class="text-gold-dark font-semibold">atendimento individualizado</strong>.
         </p>
 
-        <div class="pt-1 flex flex-wrap items-center gap-2.5 text-xs font-semibold text-gold-light">
-          <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-obsidian border border-gold/45">
-            ✓ Atendimento Individualizado
+        <div data-motion-line class="h-px w-full bg-gradient-to-r from-gold/60 via-neutral-200 to-transparent"></div>
+
+        <!-- Selos editoriais abertos (sem caixotes repetidos) -->
+        <div data-motion-stagger class="pt-1 flex flex-wrap items-center gap-x-6 gap-y-2.5 text-xs sm:text-sm font-semibold text-obsidian">
+          <span data-motion-item class="inline-flex items-center gap-2">
+            <span class="w-1.5 h-1.5 rounded-full bg-gold" aria-hidden="true"></span>
+            Atendimento Individualizado
           </span>
-          <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-obsidian border border-gold/45">
-            ✓ Ambiente Asséptico
+          <span data-motion-item class="inline-flex items-center gap-2">
+            <span class="w-1.5 h-1.5 rounded-full bg-gold" aria-hidden="true"></span>
+            Ambiente Asséptico
           </span>
-          <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-obsidian border border-gold/45">
-            ✓ Linha Homologada Anvisa
+          <span data-motion-item class="inline-flex items-center gap-2">
+            <span class="w-1.5 h-1.5 rounded-full bg-gold" aria-hidden="true"></span>
+            Linha Homologada Anvisa
           </span>
         </div>
       </div>
     </div>
 
-    <!-- Bloco 2: Cards Compactos e Objetivos (ALT-03) -->
-    <div class="pt-10 border-t border-neutral-200">
-      <div class="text-center max-w-2xl mx-auto mb-7">
-        <span class="text-xs uppercase tracking-[0.2em] text-gold-dark font-bold">Rigor e transparência</span>
-        <h3 class="text-2xl sm:text-3xl font-serif font-bold text-obsidian mt-1.5">
+    <!-- Bloco 2: 6 Pilares em grade editorial aberta no fundo branco (sem cards pretos) -->
+    <div class="pt-8">
+      <div class="max-w-2xl mb-10">
+        <span data-motion-reveal class="text-xs uppercase tracking-[0.2em] text-gold-dark font-bold block">Rigor e transparência</span>
+        <h3 data-motion-reveal data-motion-delay="0.06" class="text-2xl sm:text-3xl font-serif font-bold text-obsidian mt-1.5">
           Excelência em cada etapa do <span class="text-transparent bg-clip-text bg-gradient-to-r from-gold-dark via-gold to-gold-dark italic">seu atendimento</span>
         </h3>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+      <div data-motion-stagger class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-10 gap-y-8">
         {pillars.map((item) => (
-          <div class="px-4 py-3.5 rounded-2xl bg-obsidian-card border border-gold/30 hover:border-gold shadow-md transition-colors flex items-center gap-3.5">
-            <span class="w-9 h-9 rounded-xl bg-obsidian border border-gold/40 text-gold-light font-serif font-bold text-sm flex items-center justify-center shrink-0">
-              {item.num}
-            </span>
-            <div class="min-w-0">
-              <div class="font-serif font-bold text-chalk text-sm leading-snug">{item.title}</div>
-              <p class="text-xs text-chalk-muted mt-0.5 leading-snug">{item.summary}</p>
+          <div data-motion-item class="group pt-5 relative">
+            <div data-motion-line class="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-gold via-neutral-200 to-neutral-200"></div>
+            <div class="flex items-start gap-4">
+              <span class="font-serif font-bold text-2xl text-gold-dark leading-none shrink-0 pt-0.5 transition-transform duration-300 group-hover:translate-x-0.5">
+                {item.num}
+              </span>
+              <div class="min-w-0">
+                <div class="font-serif font-bold text-obsidian text-base sm:text-lg leading-snug">{item.title}</div>
+                <p class="text-xs sm:text-sm text-neutral-600 mt-1 leading-relaxed">{item.summary}</p>
+              </div>
             </div>
           </div>
         ))}

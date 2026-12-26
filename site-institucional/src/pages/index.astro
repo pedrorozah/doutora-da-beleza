@@ -3,6 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import Header from '../components/Header.astro';
 import Hero from '../components/Hero.astro';
 import TickerCredentials from '../components/TickerCredentials.astro';
+import SectionRibbon from '../components/SectionRibbon.astro';
 import ProceduresCatalog from '../components/ProceduresCatalog.astro';
 import About from '../components/About.astro';
 import BookingSteps from '../components/BookingSteps.astro';
@@ -76,11 +77,19 @@ try {
 
     <ProceduresCatalog bookingUrl={BOOKING_URL} apiUrl={API_URL} />
 
+    <SectionRibbon variant="wave-right" />
+
     <About clinicName={clinicProfile.clinic_name} />
+
+    <SectionRibbon variant="flourish" />
 
     <BookingSteps bookingUrl={BOOKING_URL} />
 
+    <SectionRibbon variant="wave-left" />
+
     <Testimonials apiUrl={API_URL} />
+
+    <SectionRibbon variant="wave-right" />
 
     <LocationMap
       apiUrl={API_URL}
@@ -88,6 +97,8 @@ try {
       instagramUser={clinicProfile.instagram}
       address={clinicProfile.address}
     />
+
+    <SectionRibbon variant="flourish" />
 
     <FAQ />
   </main>
@@ -107,4 +118,8 @@ try {
     apiUrl={API_URL}
     whatsappNumber={clinicProfile.phone}
   />
+
+  <script>
+    import '../scripts/editorial-motion.js';
+  </script>
 </Layout>
