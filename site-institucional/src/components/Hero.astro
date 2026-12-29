@@ -35,7 +35,7 @@ const highlights = [
 ---
 
 <section class="relative pt-28 pb-12 md:pt-36 md:pb-16 overflow-hidden bg-white">
-  <!-- Traço vetorial minimalista dourado ao fundo (sutil, sem poluir a leitura) -->
+  <!-- Traço vetorial dourado ao fundo -->
   <svg
     data-motion-svg
     data-svg-start="top top"
@@ -80,7 +80,7 @@ const highlights = [
         >
           <a
             href={bookingUrl}
-            data-booking-link
+            data-booking-link data-open-catalog
             class="w-full sm:w-auto inline-flex items-center justify-center bg-gradient-to-r from-gold-light via-gold to-gold-dark hover:brightness-105 text-obsidian px-8 py-4 rounded-full font-bold text-sm uppercase tracking-wider shadow-lg shadow-gold/25 hover:-translate-y-0.5 transition-all duration-200"
           >
             <span>Agendar agora</span>
@@ -117,7 +117,7 @@ const highlights = [
         >
           <div
             data-motion-parallax
-            class="relative overflow-hidden lg:rounded-[1.6rem] aspect-[4/4.4] sm:aspect-[16/10] lg:aspect-[4/4.5] bg-obsidian-soft"
+            class="relative overflow-hidden lg:rounded-[1.6rem] aspect-[4/5.5] sm:aspect-[16/10] lg:aspect-[4/4.2] bg-obsidian-soft"
           >
             <img
               src="/images/hero-clinica.jpg"
@@ -128,22 +128,16 @@ const highlights = [
             />
             <div class="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/20 to-transparent pointer-events-none"></div>
 
-            <!-- Selo Compacto Inferior sobre a foto -->
-            <div class="absolute bottom-4 left-4 right-4 bg-obsidian/90 backdrop-blur-md p-3.5 rounded-2xl border border-gold/35">
-              <div class="flex items-center justify-between gap-3">
-                <div>
-                  <p class="text-[11px] font-bold text-gold-light uppercase tracking-widest">Atendimento Individualizado</p>
-                  <p class="text-xs text-chalk-soft mt-0.5">Cabelo · Unhas · Cílios · Estética Facial</p>
-                </div>
-                <span class="w-9 h-9 rounded-full bg-gold/15 border border-gold/40 flex items-center justify-center text-gold-light shrink-0" aria-hidden="true">✦</span>
-              </div>
-            </div>
+            <h2 class="hero-photo-heading absolute inset-x-3 bottom-10 text-center font-serif font-bold text-white text-4xl sm:text-[2.75rem] lg:text-5xl leading-tight" aria-label="Toda beleza merece cuidado">
+              <span aria-hidden="true" class="block hero-typed-first">Toda beleza</span>
+              <span aria-hidden="true" class="block italic hero-typed-second">merece cuidado</span>
+            </h2>
           </div>
         </div>
       </div>
 
       <!-- Destaques abertos no fundo branco (sem cards pesados), com divisores finos dourados desenhados no scroll -->
-      <div class="lg:col-span-12 pt-4 lg:pt-8">
+      <div class="hidden sm:block lg:col-span-12 pt-4 lg:pt-8">
         <div data-motion-line class="h-px w-full bg-gradient-to-r from-gold/60 via-neutral-200 to-transparent mb-6"></div>
         <div data-motion-stagger class="grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-8">
           {highlights.map((item) => (
@@ -197,3 +191,11 @@ const highlights = [
     window.addEventListener('focus', syncHero);
   })();
 </script>
+
+<style is:global>
+.hero-photo-heading span {width:max-content;max-width:100%;margin-inline:auto}
+@media(prefers-reduced-motion:no-preference){.hero-typed-first{animation:hero-type-first 8s steps(11,end) infinite}.hero-typed-second{animation:hero-type-second 8s steps(14,end) infinite}
+@keyframes hero-type-first{0%{clip-path:inset(0 100% 0 0)}18%,78%{clip-path:inset(0)}100%{clip-path:inset(0 100% 0 0)}}
+@keyframes hero-type-second{0%,18%{clip-path:inset(0 100% 0 0)}40%,64%{clip-path:inset(0)}78%,100%{clip-path:inset(0 100% 0 0)}}
+}
+</style>

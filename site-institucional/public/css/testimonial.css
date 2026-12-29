@@ -1,18 +1,11 @@
-.testimonial-card {display:flex;flex-direction:column;gap:14px;width:100%;padding:24px;background:#171717;border:1px solid rgba(212,175,55,0.28);border-radius:24px;text-align:left;color:#FFFFFF;box-shadow:0 8px 26px rgba(0,0,0,0.45);font:inherit;min-width:0;transition:border-color .25s ease, box-shadow .25s ease, transform .25s ease}
-button.testimonial-card {cursor:pointer}
-button.testimonial-card:hover {border-color:rgba(212,175,55,0.7);box-shadow:0 14px 32px rgba(0,0,0,0.6);transform:translateY(-2px)}
-.testimonial-card:focus-visible {outline:3px solid #D4AF37;outline-offset:3px}
-.testimonial-stars {color:#D4AF37;letter-spacing:2px;font-size:16px}
-.testimonial-excerpt {font-size:14px;line-height:1.65;color:#E5E5E5;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin:0;min-height:67px}
-.testimonial-thumbnails {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.testimonial-thumbnail {position:relative;aspect-ratio:1;overflow:hidden;border-radius:10px;background:#0A0A0A;border:1px solid rgba(255,255,255,0.08)}
-.testimonial-thumbnail img {width:100%;height:100%;object-fit:cover;display:block}
-.testimonial-thumbnail span {position:absolute;left:4px;bottom:4px;background:rgba(10,10,10,0.88);border:1px solid rgba(212,175,55,0.4);border-radius:4px;padding:2px 5px;font-size:10px;color:#F3DC96}
-.testimonial-thumbnail b {position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.65);color:#FFFFFF;font-size:20px}
-.testimonial-author {border-top:1px solid rgba(212,175,55,0.2);padding-top:12px;display:flex;align-items:center;gap:10px;margin-top:auto}
-.testimonial-author>div {min-width:0}
-.testimonial-author strong,.testimonial-author small {display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.testimonial-author strong {font-size:14px;color:#FFFFFF}
-.testimonial-author small {font-size:12px;color:#F3DC96}
-.testimonial-initial {width:38px;height:38px;flex-shrink:0;border-radius:50%;background:rgba(212,175,55,0.16);border:1px solid rgba(212,175,55,0.4);color:#F3DC96;display:flex;align-items:center;justify-content:center;font-weight:700}
-.testimonial-view {font-size:11px;color:#D4AF37;font-weight:600}
+.story-card{display:flex;flex-direction:column;position:relative;min-width:0;gap:12px;text-align:left;align-self:stretch}
+.story-open{position:absolute;inset:0;z-index:2;border-radius:24px;cursor:pointer}.story-open:focus-visible{outline:2px solid #b88d1d;outline-offset:5px}
+.story-visual{position:relative;isolation:isolate;aspect-ratio:6/7;border-radius:24px;overflow:hidden;background-color:#2b1d16;background-image:repeating-radial-gradient(ellipse at 50% 100%,transparent 0,transparent 17px,#d4af3730 18px,#d4af3730 19px,transparent 20px,transparent 37px);border:1px solid #d4af3740}
+.story-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1s ease}.story-image.is-active{opacity:1}
+.story-shade{position:absolute;inset:0;background:linear-gradient(180deg,#0a0a0acc 0%,transparent 55%);pointer-events:none}
+.story-visual h3{position:absolute;inset:20px 20px auto;font-family:"Playfair Display",Georgia,serif;font-size:24px;font-weight:700;line-height:1.2;color:#fff;overflow-wrap:anywhere}
+.story-comment{font-size:14px;color:#404040;line-height:1.65;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}.story-comment strong{color:#0a0a0a}
+.story-meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:auto;padding-top:3px;font-size:12px;color:#525252}.story-stars{color:#b88d1d;letter-spacing:2px}
+.story-dots{position:absolute;left:16px;bottom:16px;z-index:3;display:flex;background:#0a0a0ab3;border-radius:999px;padding:0 4px}
+.story-dots button{width:26px;height:28px;display:grid;place-items:center;border-radius:50%}.story-dots button::after{content:'';width:8px;height:8px;background:#fff8;border-radius:99px}.story-dots button[aria-current=true]::after{background:#d4af37}.story-dots button:focus-visible{outline:2px solid #d4af37}
+@media(prefers-reduced-motion:reduce){.story-image{transition:none}}

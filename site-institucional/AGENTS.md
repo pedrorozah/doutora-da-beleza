@@ -22,11 +22,11 @@ Para localizar e editar elementos da landing page ou das páginas do site, consu
 | **Cabeçalho & Menu** | `src/components/Header.astro` | Logo, navegação de âncoras, telefone, link do Instagram e CTA mobile |
 | **Hero Section (Topo)** | `src/components/Hero.astro` | Chamada principal, imagem de destaque, botão de agendamento e selos rápidos |
 | **Faixa de Credenciais (Ticker)** | `src/components/TickerCredentials.astro` | Marquee infinito compacto com selos de biossegurança e qualidade |
-| **Catálogo de Procedimentos** | `src/components/ProceduresCatalog.astro` | Cards dos procedimentos com foto, valor, duração e botão “Visualizar procedimento”; agendamento na modal (`?procs=ID`) |
-| **Modal / Bottom Sheet de Procedimentos** | `src/components/ProceduresModal.astro` | Lista completa com busca instantânea e seleção múltipla (`?procs=1,2,3`) |
+| **Catálogo de Procedimentos** | `src/components/ProceduresCatalog.astro` | Cards quadrados com giro, carrossel mobile, modal branca de detalhes e galeria ampliada; agendamento pela seleção (`?procs=ID`) |
+| **Modal / Bottom Sheet de Procedimentos** | `src/components/ProceduresModal.astro` | Catálogo claro, filtros, busca, seleção múltipla e resumo de duração/valor (`?procs=1,2,3`) |
 | **Sobre a Clínica & Diferenciais** | `src/components/About.astro` | Filosofia da clínica, pilares de atendimento e infraestrutura |
 | **Passo a Passo de Agendamento** | `src/components/BookingSteps.astro` | Guia em 3 etapas de como funciona a reserva online |
-| **Depoimentos de Pacientes** | `src/components/Testimonials.astro` | Grade no desktop e carrossel de rolagem horizontal nativo no mobile |
+| **Depoimentos de Pacientes** | `src/components/Testimonials.astro` | Cards editoriais com ciclo de fotos, grade desktop, carrossel mobile e modal clara |
 | **Localização, Horários & Mapa** | `src/components/LocationMap.astro` | Endereço, mapa interativo (Google Maps iframe), horários de funcionamento e estacionamento |
 | **Perguntas Frequentes (FAQ)** | `src/components/FAQ.astro` | Accordion nativo com perguntas e respostas sobre protocolos e contraindicações |
 | **Rodapé (Footer)** | `src/components/Footer.astro` | Links institucionais, redes sociais, copyright e link de acesso ao painel admin |
@@ -95,29 +95,11 @@ O comando deve terminar com saída `Complete!` e gerar as páginas na pasta `dis
 ### Rodapé responsivo
 Footer.astro organiza marca, contato com ícones e localização; index.astro fornece o endereço do perfil. Preserve a sincronização de telefone, Instagram e endereço via API e os fallbacks estáticos.
 
-### Galeria dos procedimentos
-ProceduresCatalog.astro mantém a galeria de fotos e detalhes, alimentada por `photos`/`photo_url` da API. Preserve o evento `procedures-loaded`, o agendamento com `procs=ID`, a navegação por teclado/toque e a suspensão da alternância mobile por visibilidade, galeria aberta e movimento reduzido, sem controles nas fotos. Não confundir com ProceduresModal.astro, destinado à seleção múltipla.
-
-As fotos da galeria preenchem a área com `object-fit: cover`; setas usam SVG centralizado. O CTA dos cards abre detalhes mesmo sem fotos; agendamento permanece dentro da modal.
-
-### Depoimentos com antes e depois
-`avaliar.astro` oferece seleção separada before/after, até 6 fotos, autorização opcional sem fotos/obrigatória com fotos e prévia real. `public/js/testimonial-card.js` e `public/css/testimonial.css` são compartilhados entre prévia e vitrine: até 3 miniaturas 1:1 e texto limitado; modal mostra todas as fotos inteiras por etapa. Preserve carrossel mobile, moderação no painel e tratamento real de falhas no envio. Não envie fotos sem consentimento.
-
-### Manutenção da avaliação e contratos compartilhados
-A rota `/avaliar` é exclusiva deste site; não reative `painel-clinica/avaliar.html`. A prévia e a vitrine usam os mesmos `public/js/testimonial-card.js` e `public/css/testimonial.css`: valide ambos ao modificar o card ou sua modal. Preserve seleção múltipla de procedimentos (com indicador `✓` dourado e nomes concatenados por `, ` em `procedure_name`)/estrelas, remoção de fotos, autorização desmarcada inicialmente, limite de tamanho antes da conversão e envio pendente até resposta positiva. Endpoints e armazenamento estão documentados em `../painel-clinica/docs/API.md` e `SCHEMA.md`.
-
-Cabeçalho, mapa, rodapé e WhatsApp mantêm sincronização do perfil público e fallbacks. As regras responsivas novas do painel estão em `../painel-clinica/docs/UI.md`; não importar essa folha no site Astro.
-
-### Identidade Editorial & Motion (`Doutoras da Beleza`)
-- **Paleta e contraste:** página com fundo branco puro (`#FFFFFF`), navegação/ticker/rodapé/Serviços/Depoimentos em preto (`obsidian`) com detalhes em dourado (`gold`) e branco (`chalk`), sem tons de rosa, bege, areia ou nude. Destaques do Hero, O Estúdio/Pilares, Como Agendar, Localização e FAQ usam composições editoriais abertas no fundo branco com linhas finas douradas.
-- **Marca e linguagem:** utilize sempre o plural **Doutoras da Beleza** e o posicionamento **Estúdio de Beleza** (3 profissionais: Estética Facial + Cílios, Cabelo e Unhas). Não utilize o termo `"consulta"` (use `"atendimento individualizado"`). Preserve os destaques `"Linha homologada"`, `"Anvisa"`, `"Excelência em cada etapa do seu atendimento"` e `"Avaliação personalizada"`.
-- **Catálogo por categorias e combos:** `ProceduresModal.astro` despacha `procedures-loaded` com `{ procedures, packages, apiOrigin }`, consumido por `ProceduresCatalog.astro` com abas para `Procedimentos Estéticos`, `Cílios`, `Cabelo`, `Unhas` e `Combos / Pacotes`.
-- **Coreografia de Motion (`GSAP + ScrollTrigger`):** centralizada em `src/scripts/editorial-motion.js` com `ignoreMobileResize: true`, fio dourado de progresso de leitura (`#scroll-gold-progress`), divisores SVG orgânicos (`src/components/SectionRibbon.astro`), revelações bidirecionais (`toggleActions: "play none none reverse"`), parallax suave em fotos e timeline de `BookingSteps.astro` com `pin` cirúrgico no desktop e `scrub` livre no mobile. Respeita `prefers-reduced-motion` e preserva a revelação de seda de 1,6 s nos cards de procedimentos.
-
-### Animação dos procedimentos
-Os cards da página principal usam revelação de seda em tom obsidiana e dourado ao entrar na tela, uma vez por procedimento por carregamento da página, seguida da entrada do título e preço. Implementação em `site-institucional/src/components/ProceduresCatalog.astro`, sem dependências. Preservar movimento reduzido, foco imediato por teclado e galeria por toque.
-
-Atualizações idênticas vindas da modal e do fetch local não recriam o catálogo, para não interromper a animação de entrada.
-
-A revelação dura 1,6 s e aguarda a foto ativa carregar (ou o fallback de erro). As capas carregam imediatamente com prioridade alta; fotos secundárias só começam após a capa finalizar. A alternância mobile aguarda a próxima imagem estar pronta.
-
+### Migração do protótipo Magic Patterns (29/12/2026)
+- **Home:** mantém os componentes Astro, identidade editorial, motion GSAP e dados reais do painel. O hero usa título sobre a foto; o ticker e os destaques ficam ocultos no celular; navegação abre o catálogo de serviços sem sair da Home.
+- **Procedimentos:** cards quadrados com giro (hover, toque ou foco), deck mobile, paginação e navegação por gesto. A modal branca mostra fotos, descrição, duração e preço; a galeria escura ampliada mantém as setas, contador e CTA. Não inferir “antes/depois” pela posição das fotos de procedimentos: o endpoint público não informa etapas. Preserve fotos reais e placeholders neutros, sem associar IDs a dados do protótipo.
+- **Catálogo:** diálogo nativo com busca, filtros, quantidade, duração, valor, seleção real e envio de `procs=ID,ID` para o agendamento existente. `ProceduresModal.astro` permanece responsável pelo evento `procedures-loaded` com `{ procedures, packages, apiOrigin, error? }`. Pacotes são mostrados quando a API os fornece; contratação do pacote é diretamente com o estúdio, pois agendamento público aceita somente IDs de procedimentos.
+- **Depoimentos:** `public/js/testimonial-card.js` e `public/css/testimonial.css` implementam cards editoriais com fotos autorizadas, padrão neutro na ausência de foto, estrelas e texto; `Testimonials.astro` usa apenas dados aprovados da API. Não publicar depoimentos inventados como fallback.
+- **Avaliação:** `/avaliar` é a rota exclusiva do site. Formulário claro sem nome/procedimento, estrelas grandes, comentário, grid opcional até seis fotos. O POST envia `client_name: "Avaliação anônima"` (compatibilidade com a API), `procedure_name: ""`, a nota e os dados das fotos. Cada foto precisa de etapa before/after e consentimento explícito; validação de tipo/tamanho antes da conversão; sucesso somente após resposta positiva. A prévia antiga e o dropdown de procedimentos foram substituídos. Não reativar `painel-clinica/avaliar.html`.
+- **Menu mobile e compact:** reutiliza `Header.astro`, com navegação para âncoras da Home e redes sincronizadas; revisão e Home compartilham a estrutura sem perder estado do formulário.
+- **Identidade:** paleta branco, obsidiana e dourado, com marfim para títulos e cards de combos conforme protótipo. Use as fontes existentes. O painel administrativo continua independente.

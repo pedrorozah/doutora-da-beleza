@@ -37,7 +37,7 @@ const steps = [
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
 
       <!-- Coluna Esquerda: Narrativa + Line-Art Vetorial Dourada + CTA -->
-      <div class="lg:col-span-5 space-y-6">
+      <div class="lg:col-span-5 space-y-4 sm:space-y-6">
         <div data-motion-chapter class="flex items-center gap-3">
           <span data-chapter-dot class="w-2 h-2 rounded-full bg-gold inline-block"></span>
           <span data-chapter-line class="w-10 h-px bg-gold inline-block"></span>
@@ -53,7 +53,7 @@ const steps = [
         </p>
 
         <!-- Ilustração Line-Art Minimalista Dourada (desenhada no scroll junto da timeline) -->
-        <div class="hidden sm:block py-2" aria-hidden="true">
+        <div class="hidden py-2" aria-hidden="true">
           <svg
             id="booking-art-svg"
             viewBox="0 0 360 150"
@@ -101,7 +101,7 @@ const steps = [
         <div data-motion-reveal data-motion-delay="0.12" class="pt-1">
           <a
             href={bookingUrl}
-            data-booking-link
+            data-booking-link data-open-catalog
             class="inline-flex items-center justify-center bg-gradient-to-r from-gold-light via-gold to-gold-dark hover:brightness-105 text-obsidian px-8 py-4 rounded-full font-bold text-sm uppercase tracking-wider shadow-lg shadow-gold/25 hover:-translate-y-0.5 transition-all duration-200"
           >
             <span>Agendar agora</span>
