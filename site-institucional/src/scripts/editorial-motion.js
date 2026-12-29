@@ -1,313 +1,52 @@
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-
-gsap.registerPlugin(ScrollTrigger);
-ScrollTrigger.config({ ignoreMobileResize: true });
-
+// Original Magic Patterns one-shot reveal + measured sticky booking journey.
 export function initEditorialMotion() {
-  if (typeof window === 'undefined') return;
-
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const progressBar = document.getElementById('scroll-gold-progress');
-
-  if (reducedMotion) {
-    // Em modo movimento reduzido, garante que todos os elementos e etapas fiquem visíveis
-    document.querySelectorAll('[data-booking-step]').forEach((el) => el.classList.add('is-active'));
-    if (progressBar) progressBar.style.transform = 'scaleX(0)';
-    return;
-  }
-
-  // 1. Fio dourado de progresso de leitura no topo da página
-  if (progressBar) {
-    gsap.fromTo(
-      progressBar,
-      { scaleX: 0, transformOrigin: 'left center' },
-      {
-        scaleX: 1,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: document.documentElement,
-          start: 'top top',
-          end: 'bottom bottom',
-          scrub: 0.35
-        }
-      }
-    );
-  }
-
-  // 2. Entrada imediata cinematográfica do Hero (acima da dobra)
-  const heroTargets = document.querySelectorAll('[data-hero-enter]');
-  if (heroTargets.length) {
-    gsap.from(heroTargets, {
-      y: 26,
-      opacity: 0,
-      duration: 0.9,
-      stagger: 0.11,
-      ease: 'power3.out',
-      clearProps: 'transform,opacity'
-    });
-  }
-
-  // 3. Vetores SVG line-art dourados desenhados ao vivo com o scroll (bidirecional)
-  document.querySelectorAll('[data-motion-svg]').forEach((svg) => {
-    const paths = svg.querySelectorAll('[data-draw-path]');
-    if (!paths.length) return;
-
-    paths.forEach((path) => {
-      if (typeof path.getTotalLength !== 'function') return;
-      const length = path.getTotalLength();
-      gsap.set(path, {
-        strokeDasharray: length,
-        strokeDashoffset: length
-      });
-    });
-
-    gsap.to(paths, {
-      strokeDashoffset: 0,
-      ease: 'none',
-      stagger: 0.12,
-      scrollTrigger: {
-        trigger: svg,
-        start: svg.dataset.svgStart || 'top 90%',
-        end: svg.dataset.svgEnd || 'bottom 35%',
-        scrub: 0.8
-      }
-    });
-  });
-
-  // 4. Micro-guias editoriais de capítulo (bidirecional: sobe recolhe, desce entra)
-  document.querySelectorAll('[data-motion-chapter]').forEach((chapter) => {
-    const line = chapter.querySelector('[data-chapter-line]');
-    const label = chapter.querySelector('[data-chapter-label]');
-    const dot = chapter.querySelector('[data-chapter-dot]');
-
-    const tl = gsap.timeline({
-      scrollTrigger: {
-        trigger: chapter,
-        start: 'top 90%',
-        end: 'bottom 15%',
-        toggleActions: 'play none none reverse'
-      }
-    });
-
-    if (dot) {
-      tl.fromTo(dot, { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.35, ease: 'back.out(2)' }, 0);
-    }
-    if (line) {
-      tl.fromTo(
-        line,
-        { scaleX: 0, transformOrigin: 'left center' },
-        { scaleX: 1, duration: 0.55, ease: 'power3.out' },
-        0.05
-      );
-    }
-    if (label) {
-      tl.fromTo(label, { x: -12, opacity: 0 }, { x: 0, opacity: 1, duration: 0.45, ease: 'power2.out' }, 0.14);
-    }
-  });
-
-  // 5. Revelação editorial de títulos e textos por máscara (reanima ao subir e descer)
-  document.querySelectorAll('[data-motion-reveal]').forEach((el) => {
-    const delay = Number(el.dataset.motionDelay || 0);
-    gsap.fromTo(
-      el,
-      {
-        y: 30,
-        opacity: 0,
-        clipPath: 'inset(0 0 18% 0)'
-      },
-      {
-        y: 0,
-        opacity: 1,
-        clipPath: 'inset(0 0 0% 0)',
-        duration: 0.75,
-        delay,
-        ease: 'power3.out',
-        scrollTrigger: {
-          trigger: el,
-          start: 'top 89%',
-          toggleActions: 'play none none reverse'
-        }
-      }
-    );
-  });
-
-  // 6. Divisores horizontais finos desenhados da esquerda para a direita (bidirecional)
-  document.querySelectorAll('[data-motion-line]').forEach((line) => {
-    gsap.fromTo(
-      line,
-      { scaleX: 0, transformOrigin: 'left center' },
-      {
-        scaleX: 1,
-        duration: 0.75,
-        ease: 'power3.out',
-        scrollTrigger: {
-          trigger: line,
-          start: 'top 92%',
-          toggleActions: 'play none none reverse'
-        }
-      }
-    );
-  });
-
-  // 7. Grupos escalonados (Destaques do Hero, Pilares do Estúdio, Localização, FAQ, Abas)
-  document.querySelectorAll('[data-motion-stagger]').forEach((group) => {
-    const items = group.querySelectorAll('[data-motion-item]');
-    if (!items.length) return;
-
-    gsap.fromTo(
-      items,
-      { y: 26, opacity: 0 },
-      {
-        y: 0,
-        opacity: 1,
-        duration: 0.65,
-        stagger: 0.1,
-        ease: 'power3.out',
-        scrollTrigger: {
-          trigger: group,
-          start: 'top 87%',
-          toggleActions: 'play none none reverse'
-        }
-      }
-    );
-  });
-
-  // 8. Parallax suave em fotos (scrub bidirecional)
-  document.querySelectorAll('[data-motion-parallax]').forEach((container) => {
-    const media = container.querySelector('img') || container;
-    gsap.fromTo(
-      media,
-      { yPercent: -6, scale: 1.12 },
-      {
-        yPercent: 6,
-        scale: 1.12,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: container,
-          start: 'top bottom',
-          end: 'bottom top',
-          scrub: 0.8
-        }
-      }
-    );
-  });
-
-  // 9. Jornada "Como Agendar" (01 -> 02 -> 03)
-  // Desktop: pin cirúrgico suave enquanto o fio dourado acende cada etapa
-  // Mobile: scrub contínuo sem travar o dedo
-  const bookingSection = document.getElementById('como-funciona');
-  const timelineFill = document.getElementById('booking-timeline-fill');
-  const bookingSteps = Array.from(document.querySelectorAll('[data-booking-step]'));
-  const bookingArtPaths = Array.from(document.querySelectorAll('#booking-art-svg [data-art-path]'));
-
-  if (bookingSection && timelineFill && bookingSteps.length) {
-    bookingArtPaths.forEach((path) => {
-      if (typeof path.getTotalLength !== 'function') return;
-      const len = path.getTotalLength();
-      gsap.set(path, { strokeDasharray: len, strokeDashoffset: len });
-    });
-
-    const syncActiveSteps = (progress) => {
-      const thresholds = [0.08, 0.42, 0.74];
-      bookingSteps.forEach((step, idx) => {
-        const isReached = progress >= (thresholds[idx] ?? 0.8);
-        const isCurrent =
-          idx === bookingSteps.length - 1
-            ? progress >= thresholds[idx]
-            : progress >= thresholds[idx] && progress < thresholds[idx + 1];
-        step.classList.toggle('is-active', isReached);
-        step.classList.toggle('is-current', isCurrent);
-      });
-    };
-
-    const mm = gsap.matchMedia();
-
-    // Desktop (>= 1024px): Pin cirúrgico cinematográfico
-    mm.add('(min-width: 1024px)', () => {
-      const pinTl = gsap.timeline({
-        scrollTrigger: {
-          trigger: bookingSection,
-          start: 'top 10%',
-          end: '+=110%',
-          pin: true,
-          scrub: 0.8,
-          anticipatePin: 1,
-          onUpdate: (self) => syncActiveSteps(self.progress)
-        }
-      });
-
-      pinTl.fromTo(
-        timelineFill,
-        { scaleY: 0, transformOrigin: 'top center' },
-        { scaleY: 1, ease: 'none', duration: 1 },
-        0
-      );
-
-      if (bookingArtPaths.length) {
-        pinTl.to(
-          bookingArtPaths,
-          { strokeDashoffset: 0, stagger: 0.14, ease: 'none', duration: 0.85 },
-          0.05
-        );
-      }
-
-      syncActiveSteps(0);
-      return () => {
-        bookingSteps.forEach((s) => s.classList.remove('is-active', 'is-current'));
-      };
-    });
-
-    // Mobile / Tablet (< 1024px): Scrub livre sem pin (zero atrito no dedo)
-    mm.add('(max-width: 1023px)', () => {
-      const mobileTl = gsap.timeline({
-        scrollTrigger: {
-          trigger: '#booking-timeline',
-          start: 'top 78%',
-          end: 'bottom 52%',
-          scrub: 0.8,
-          onUpdate: (self) => syncActiveSteps(self.progress)
-        }
-      });
-
-      mobileTl.fromTo(
-        timelineFill,
-        { scaleY: 0, transformOrigin: 'top center' },
-        { scaleY: 1, ease: 'none', duration: 1 },
-        0
-      );
-
-      if (bookingArtPaths.length) {
-        mobileTl.to(
-          bookingArtPaths,
-          { strokeDashoffset: 0, stagger: 0.14, ease: 'none', duration: 0.85 },
-          0.05
-        );
-      }
-
-      syncActiveSteps(0);
-      return () => {
-        bookingSteps.forEach((s) => s.classList.remove('is-active', 'is-current'));
-      };
-    });
-  }
-
-  // 10. Recalcular posições do ScrollTrigger quando conteúdo dinâmico altera altura da página
-  let refreshTimer;
-  const scheduleRefresh = () => {
-    clearTimeout(refreshTimer);
-    refreshTimer = setTimeout(() => ScrollTrigger.refresh(), 160);
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+  const $=id=>document.getElementById(id);
+  const pending=new Map(),registered=new WeakSet();
+  let frame=0;
+  const schedule=()=>{if(!frame)frame=requestAnimationFrame(()=>{frame=0;update()})};
+  const show=el=>{el.dataset.mpPhase='shown';pending.get(el)?.observer?.disconnect();pending.delete(el)};
+  const reveal=(el,anchor=el,at=.8,visible=.3)=>{
+    if(!el||!anchor||registered.has(el)||!anchor.getClientRects().length)return;
+    registered.add(el);
+    if(reduce.matches||!window.IntersectionObserver||document.documentElement.scrollHeight-innerHeight-scrollY<=0)return;
+    el.dataset.mpPhase='hidden';
+    const observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting&&e.intersectionRatio>=Math.min(visible,innerHeight*.5/Math.max(anchor.offsetHeight,1))))show(el)},{threshold:Math.min(visible,innerHeight*.5/Math.max(anchor.offsetHeight,1))});
+    pending.set(el,{anchor,at,observer});observer.observe(anchor);el.addEventListener('focusin',()=>show(el),{once:true});
   };
-
-  window.addEventListener('procedures-loaded', scheduleRefresh);
-  window.addEventListener('load', scheduleRefresh);
-  document.querySelectorAll('#faq details').forEach((details) => {
-    details.addEventListener('toggle', scheduleRefresh);
-  });
+  const track=$('booking-track'),panel=$('booking-panel'),content=$('booking-content'),timeline=$('booking-timeline'),section=$('como-funciona');
+  const steps=[...document.querySelectorAll('[data-booking-step]')];
+  function measureBooking(){
+    if(!track||!steps.length)return;
+    const view=Math.min(innerHeight,document.documentElement.clientHeight),header=document.querySelector('header')?.getBoundingClientRect().height||83;
+    const avail=view-header,height=content.offsetHeight,starts=[0];
+    if(timeline.offsetTop>0){content.querySelectorAll('[data-pin-start]').forEach(el=>{if(el.getClientRects().length)starts.push(el.getBoundingClientRect().top-content.getBoundingClientRect().top)});starts.push(timeline.offsetTop)}
+    let pin=null;
+    if(!reduce.matches)outer:for(const gap of [88,12])for(const start of starts){
+      const spare=avail-(height-start)-12-gap;if(spare<0)continue;
+      if(start===0){const free=avail-height,below=Math.max(free/2,gap);pin={offset:0,above:free-below,below}}
+      else pin={offset:12-start,above:0,below:gap+spare};break outer;
+    }
+    const pad=getComputedStyle(section),pt=parseFloat(pad.paddingTop),pb=parseFloat(pad.paddingBottom),travel=view*.9;
+    if(pin){const lift=Math.min(pt,pin.above);Object.assign(track.style,{marginTop:-lift+'px',marginBottom:-Math.min(pb,pin.below)+'px'});Object.assign(panel.style,{position:'sticky',top:header+pin.offset+'px',paddingTop:pin.above+'px',paddingBottom:pin.below+'px'});track.style.height=panel.offsetHeight+travel+view*.12+'px';section.style.scrollMarginTop=(pin.offset===0?0:24)-(pt-lift)+'px'}
+    else{['margin-top','margin-bottom','height'].forEach(n=>track.style.removeProperty(n));['position','top','padding-top','padding-bottom'].forEach(n=>panel.style.removeProperty(n));section.style.scrollMarginTop=24-pt+'px'}
+    const dots=steps.map(step=>{const dot=step.querySelector('[data-step-dot]');return step.offsetTop+dot.offsetTop+dot.offsetHeight/2});
+    const first=dots[0],len=dots.at(-1)-first,last=timeline.getBoundingClientRect().top+first+len,remaining=Math.max(document.documentElement.scrollHeight-innerHeight-scrollY,0);
+    const raw=reduce.matches?len:pin?(header+pin.offset-track.getBoundingClientRect().top)/travel*len:Math.max(innerHeight*.6,last-remaining)-(last-len);
+    timeline.style.setProperty('--line-top',first+'px');timeline.style.setProperty('--line-height',len+'px');timeline.style.setProperty('--line-fill',Math.max(0,Math.min(raw,len))+'px');
+    steps.forEach((step,i)=>step.classList.toggle('is-active',raw>=dots[i]-first-1));
+  }
+  function register(){
+    reveal($('map-drop'),$('map-drop-anchor'),.65,.9);
+    reveal($('booking-intro'));reveal(timeline);
+    reveal($('public-packages-section'),$('public-packages-section'),.65,.25);
+    reveal($('stories-reveal'),$('stories-reveal'),.65,.5);
+  }
+  function update(){register();measureBooking();for(const [el,{anchor,at}] of pending){const r=anchor.getBoundingClientRect();if(reduce.matches||(r.top<innerHeight*at&&r.bottom>0)||scrollY+innerHeight>=document.documentElement.scrollHeight-1)show(el)}}
+  $('booking-intro')?.querySelectorAll(':scope > *').forEach((el,i)=>el.style.setProperty('--order',i));
+  steps.forEach((el,i)=>el.style.setProperty('--order',i+1));
+  window.addEventListener('scroll',schedule,{passive:true,capture:true});window.addEventListener('resize',schedule);window.addEventListener('load',schedule);window.addEventListener('procedures-loaded',schedule);window.addEventListener('prototype-decks-ready',schedule);reduce.addEventListener('change',schedule);
+  if(window.ResizeObserver){const ro=new ResizeObserver(schedule);[content,$('testimonials-grid'),$('public-packages-grid'),document.body].filter(Boolean).forEach(el=>ro.observe(el))}
+  register();measureBooking();requestAnimationFrame(()=>requestAnimationFrame(schedule));
 }
-
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', initEditorialMotion, { once: true });
-} else {
-  initEditorialMotion();
-}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initEditorialMotion,{once:true});else initEditorialMotion();

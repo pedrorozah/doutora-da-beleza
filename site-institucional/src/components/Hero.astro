@@ -35,25 +35,6 @@ const highlights = [
 ---
 
 <section class="relative pt-28 pb-12 md:pt-36 md:pb-16 overflow-hidden bg-white">
-  <!-- Traço vetorial dourado ao fundo -->
-  <svg
-    data-motion-svg
-    data-svg-start="top top"
-    data-svg-end="bottom 40%"
-    viewBox="0 0 600 220"
-    fill="none"
-    class="hidden lg:block absolute top-20 right-0 w-[520px] h-auto opacity-35 pointer-events-none select-none"
-    aria-hidden="true"
-  >
-    <path
-      data-draw-path
-      d="M 20 190 C 160 175, 210 40, 380 48 C 480 53, 535 12, 590 10"
-      stroke="#D4AF37"
-      stroke-width="1.25"
-      stroke-linecap="round"
-    />
-  </svg>
-
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
 
@@ -129,8 +110,8 @@ const highlights = [
             <div class="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/20 to-transparent pointer-events-none"></div>
 
             <h2 class="hero-photo-heading absolute inset-x-3 bottom-10 text-center font-serif font-bold text-white text-4xl sm:text-[2.75rem] lg:text-5xl leading-tight" aria-label="Toda beleza merece cuidado">
-              <span aria-hidden="true" class="block hero-typed-first">Toda beleza</span>
-              <span aria-hidden="true" class="block italic hero-typed-second">merece cuidado</span>
+              <span aria-hidden="true" class="block hero-typed-first"><span class="typed-written">Toda beleza</span><i class="typed-caret"></i><span class="typed-rest"></span></span>
+              <span aria-hidden="true" class="block italic hero-typed-second"><span class="typed-written">merece cuidado</span><i class="typed-caret"></i><span class="typed-rest"></span></span>
             </h2>
           </div>
         </div>
@@ -193,9 +174,25 @@ const highlights = [
 </script>
 
 <style is:global>
-.hero-photo-heading span {width:max-content;max-width:100%;margin-inline:auto}
-@media(prefers-reduced-motion:no-preference){.hero-typed-first{animation:hero-type-first 8s steps(11,end) infinite}.hero-typed-second{animation:hero-type-second 8s steps(14,end) infinite}
-@keyframes hero-type-first{0%{clip-path:inset(0 100% 0 0)}18%,78%{clip-path:inset(0)}100%{clip-path:inset(0 100% 0 0)}}
-@keyframes hero-type-second{0%,18%{clip-path:inset(0 100% 0 0)}40%,64%{clip-path:inset(0)}78%,100%{clip-path:inset(0 100% 0 0)}}
-}
+.hero-photo-heading > span {width:max-content;max-width:100%;margin-inline:auto;white-space:nowrap}
+.typed-written{position:relative}.typed-rest{color:transparent}.typed-caret{display:none;position:absolute;width:2px;height:.95em;background:white;vertical-align:baseline;transform:translate(1px,.2em)}
+.typed-caret.is-current{display:inline-block}.typed-caret.is-paused{animation:typed-blink 1s ease infinite}
+@keyframes typed-blink{50%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.typed-caret{display:none!important}}
 </style>
+<script is:inline>
+(()=>{
+ const lines=['Toda beleza','merece cuidado'], nodes=[document.querySelector('.hero-typed-first'),document.querySelector('.hero-typed-second')];
+ if(nodes.some(n=>!n))return;
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)'), frames=[];
+ for(let n=0;n<=lines[0].length;n++)frames.push([[n,0],0,n===0?600:95]);
+ for(let n=0;n<=lines[1].length;n++)frames.push([[lines[0].length,n],1,n===lines[1].length?2400:95]);
+ for(let n=lines[1].length-1;n>=0;n--)frames.push([[lines[0].length,n],1,50]);
+ for(let n=lines[0].length;n>=0;n--)frames.push([[n,0],0,50]);
+ let frame=0,timer,visible=false;
+ function paint(){const [counts,line,wait]=frames[frame];nodes.forEach((node,i)=>{const n=reduced.matches?lines[i].length:counts[i];node.querySelector('.typed-written').textContent=lines[i].slice(0,n);node.querySelector('.typed-rest').textContent=lines[i].slice(n);const caret=node.querySelector('.typed-caret');caret.classList.toggle('is-current',!reduced.matches&&i===line);caret.classList.toggle('is-paused',wait>=400)})}
+ function sync(){clearTimeout(timer);paint();if(visible&&!reduced.matches&&!document.hidden)timer=setTimeout(()=>{frame=(frame+1)%frames.length;sync()},frames[frame][2])}
+ if('IntersectionObserver'in window)new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync()}).observe(nodes[0].parentElement);else{visible=true;sync()}
+ reduced.addEventListener('change',sync);document.addEventListener('visibilitychange',sync);paint();
+})();
+</script>

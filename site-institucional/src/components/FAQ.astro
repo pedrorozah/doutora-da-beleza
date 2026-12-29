@@ -38,35 +38,23 @@ const faqs = [
       </h2>
     </div>
 
-    <!-- Accordion editorial aberto no fundo branco com linhas finas e ícone +/× animado -->
-    <div data-motion-stagger>
-      {faqs.map((faq, idx) => (
-        <details data-motion-item class="group relative py-5 [&_summary::-webkit-details-marker]:hidden">
-          <div data-motion-line class="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-gold/75 via-neutral-200 to-neutral-200"></div>
-          <summary class="flex items-center justify-between gap-4 cursor-pointer select-none py-1">
-            <div class="flex items-baseline gap-4 min-w-0">
-              <span class="font-serif text-sm font-bold text-gold-dark shrink-0">0{idx + 1}</span>
-              <span class="font-serif font-bold text-obsidian text-base sm:text-lg group-hover:text-gold-dark transition-colors">
-                {faq.q}
-              </span>
-            </div>
-            <span
-              class="ml-2 w-8 h-8 rounded-full border border-neutral-300 group-hover:border-gold group-open:border-gold group-open:bg-obsidian group-open:text-gold-light text-obsidian flex items-center justify-center shrink-0 transition-all duration-300"
-              aria-hidden="true"
-            >
-              <svg class="w-4 h-4 transition-transform duration-300 group-open:rotate-45" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-                <path d="M12 5v14M5 12h14" />
-              </svg>
-            </span>
-          </summary>
-          <div
-            class="pl-8 sm:pl-9 pr-4 pt-3 text-sm sm:text-base text-neutral-600 leading-relaxed font-normal [&_strong]:text-obsidian [&_strong]:font-semibold"
-            set:html={faq.a}
-          />
-        </details>
+    <div class="border-y border-neutral-200 divide-y divide-neutral-200" id="mp-faq">
+      {faqs.map((faq,idx)=>(
+        <div class="py-5 faq-item" data-open={String(idx===0)}>
+          <button type="button" class="faq-toggle w-full flex items-center justify-between gap-4 text-left" aria-expanded={idx===0?"true":"false"} aria-controls={`faq-answer-${idx}`}>
+            <span class="flex items-baseline gap-4 min-w-0"><span class="font-serif text-sm font-bold text-gold-dark shrink-0">0{idx+1}</span><span class="font-serif font-bold text-obsidian text-base sm:text-lg">{faq.q}</span></span>
+            <span class="faq-indicator ml-2 w-8 h-8 rounded-full border flex items-center justify-center shrink-0" aria-hidden="true"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
+          </button>
+          <div id={`faq-answer-${idx}`} class="faq-answer" aria-hidden={idx===0?"false":"true"}><div class="min-h-0 min-w-0 overflow-hidden"><p class="pl-8 sm:pl-9 pr-4 pt-3 text-sm sm:text-base text-neutral-600 leading-relaxed" set:html={faq.a}/></div></div>
+        </div>
       ))}
-      <div data-motion-line class="h-px w-full bg-gradient-to-r from-gold/75 via-neutral-200 to-neutral-200"></div>
     </div>
-
+    <div class="mt-10 sm:mt-12 text-center"><button type="button" data-open-catalog class="w-full sm:w-auto inline-flex items-center justify-center whitespace-nowrap bg-gradient-to-r from-gold-light via-gold to-gold-dark hover:brightness-105 text-obsidian px-8 py-4 rounded-full font-bold text-sm uppercase tracking-wider shadow-lg shadow-gold/25 hover:-translate-y-0.5 transition-[filter,transform] duration-150 ease-out">Vamos agendar?</button></div>
   </div>
 </section>
+<script is:inline>
+ document.querySelectorAll('#mp-faq .faq-toggle').forEach(button=>button.addEventListener('click',()=>{
+  const open=button.getAttribute('aria-expanded')!=='true';
+  document.querySelectorAll('#mp-faq .faq-item').forEach(item=>{const active=open&&item.contains(button);item.dataset.open=String(active);item.querySelector('button').setAttribute('aria-expanded',String(active));item.querySelector('.faq-answer').setAttribute('aria-hidden',String(!active))});
+ }));
+</script>

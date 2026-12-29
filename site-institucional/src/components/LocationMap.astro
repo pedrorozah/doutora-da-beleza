@@ -19,6 +19,8 @@ const {
 const cleanPhone = whatsappNumber.replace(/\D/g, '');
 const formattedPhone = formatBrazilianPhone(whatsappNumber);
 const cleanInsta = instagramUser.replace(/^@/, '').trim();
+const message = encodeURIComponent("Olá! Gostaria de agendar um atendimento no estúdio Doutoras da Beleza.");
+const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
 const instaUrl = `https://www.instagram.com/${cleanInsta}/`;
 ---
 
@@ -39,10 +41,10 @@ const instaUrl = `https://www.instagram.com/${cleanInsta}/`;
           Visite o estúdio <span class="text-transparent bg-clip-text bg-gradient-to-r from-gold-dark via-gold to-gold-dark italic">Doutoras da Beleza</span>
         </h2>
 
-        <div data-motion-stagger class="pt-1">
+        <div class="pt-1 divide-y divide-neutral-200">
           <!-- Endereço -->
           <div data-motion-item class="py-5 relative">
-            <div data-motion-line class="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-gold via-neutral-200 to-transparent"></div>
+            
             <div class="flex items-start gap-4">
               <div class="w-10 h-10 rounded-full border border-gold/55 text-gold-dark flex items-center justify-center shrink-0">
                 <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -68,7 +70,7 @@ const instaUrl = `https://www.instagram.com/${cleanInsta}/`;
 
           <!-- Horários -->
           <div data-motion-item class="py-5 relative">
-            <div data-motion-line class="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-gold/70 via-neutral-200 to-transparent"></div>
+            
             <div class="flex items-start gap-4">
               <div class="w-10 h-10 rounded-full border border-gold/55 text-gold-dark flex items-center justify-center shrink-0">
                 <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -85,7 +87,7 @@ const instaUrl = `https://www.instagram.com/${cleanInsta}/`;
 
           <!-- WhatsApp e Instagram -->
           <div data-motion-item class="py-5 relative">
-            <div data-motion-line class="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-gold/70 via-neutral-200 to-transparent"></div>
+            
             <div class="flex items-start gap-4">
               <div class="w-10 h-10 rounded-full border border-gold/55 text-gold-dark flex items-center justify-center shrink-0">
                 <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -94,26 +96,19 @@ const instaUrl = `https://www.instagram.com/${cleanInsta}/`;
               </div>
               <div class="min-w-0 flex-1">
                 <h3 class="font-serif font-bold text-obsidian text-base sm:text-lg">WhatsApp & Instagram</h3>
-                <p id="clinic-phone-text" data-clinic-phone-text class="text-sm text-neutral-600 mt-1">{formattedPhone}</p>
                 <div class="mt-3.5 flex flex-wrap gap-2.5">
-                  <a
-                    id="btn-whatsapp-direct"
-                    data-clinic-wpp-link
-                    href={`https://wa.me/55${cleanPhone}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#25D366] hover:bg-[#1fb857] text-obsidian font-bold text-xs shadow-sm transition-colors"
-                  >
-                    <span>WhatsApp</span>
+                  <a id="btn-whatsapp-direct" href={`https://wa.me/55${cleanPhone}?text=${message}`} target="_blank" rel="noopener noreferrer" aria-label="Chamar no WhatsApp com mensagem pronta" title="Chamar no WhatsApp" class="contact-pill">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="block w-4 h-4 shrink-0">
+                            <rect width="24" height="24" rx="6" fill="#25D366" />
+                            <circle cx="12" cy="11.6" r="6.4" fill="none" stroke="#fff" stroke-width="1.5" />
+                            <path d="M6.2 15.6L5.2 18.8l3.4-1.2" fill="none" stroke="#fff" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" />
+                            <g transform="translate(7.2 7.2) scale(0.4)" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+                              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+                            </g>
+                          </svg><span id="clinic-phone-text">{formattedPhone}</span>
                   </a>
-                  <a
-                    id="btn-instagram-direct"
-                    href={instaUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-obsidian hover:bg-obsidian-elevated border border-gold/50 hover:border-gold text-gold-light font-bold text-xs shadow-sm transition-colors"
-                  >
-                    <span id="location-insta-handle">Instagram (@{cleanInsta})</span>
+                  <a id="btn-instagram-direct" href={instaUrl} target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="contact-pill">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" class="w-4 h-4 shrink-0" fill="none"><defs><linearGradient id="ig-contact" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#FEDA75"/><stop offset=".3" stop-color="#FA7E1E"/><stop offset=".6" stop-color="#D62976"/><stop offset="1" stop-color="#C0479C"/></linearGradient></defs><rect x="2" y="2" width="20" height="20" rx="6" stroke="url(#ig-contact)" stroke-width="2"/><circle cx="12" cy="12" r="4.4" stroke="url(#ig-contact)" stroke-width="2"/><circle cx="18" cy="6" r="1.3" fill="url(#ig-contact)"/></svg><span id="location-insta-handle">@{cleanInsta}</span>
                   </a>
                 </div>
               </div>
@@ -122,43 +117,30 @@ const instaUrl = `https://www.instagram.com/${cleanInsta}/`;
         </div>
       </div>
 
-      <!-- Apenas o Mapa emoldurado em preto + contorno vetorial dourado desenhado no scroll -->
-      <div class="lg:col-span-7 relative">
-        <div data-motion-reveal class="relative">
-          <svg
-            data-motion-svg
-            data-svg-start="top 88%"
-            data-svg-end="bottom 45%"
-            viewBox="0 0 640 420"
-            fill="none"
-            class="hidden sm:block absolute -bottom-3 -right-3 w-full h-full pointer-events-none"
-            aria-hidden="true"
-          >
-            <rect
-              data-draw-path
-              x="2"
-              y="2"
-              width="636"
-              height="416"
-              rx="26"
-              stroke="#D4AF37"
-              stroke-opacity="0.7"
-              stroke-width="1.4"
-            />
-          </svg>
-
-          <div class="relative bg-obsidian p-2.5 rounded-3xl border border-gold/35 shadow-2xl overflow-hidden">
-            <div class="rounded-2xl overflow-hidden aspect-[16/10] bg-obsidian-soft">
-              <iframe
-                id="clinic-map-iframe"
-                src="https://maps.google.com/maps?q=São+Paulo&t=&z=13&ie=UTF8&iwloc=&output=embed"
-                class="w-full h-full border-0"
-                loading="lazy"
-                referrerpolicy="no-referrer-when-downgrade"
-                title="Localização do Estúdio Doutoras da Beleza"
-              ></iframe>
+      <div class="lg:col-span-7" id="map-drop">
+        <div id="map-drop-anchor">
+          <div class="relative map-drop-panel">
+            <div class="hidden sm:block absolute -bottom-3 -right-3 w-full h-full rounded-[26px] border border-gold/65 pointer-events-none"></div>
+            <div class="relative bg-obsidian p-2.5 rounded-3xl border border-gold/35 shadow-2xl overflow-hidden">
+              <div class="rounded-2xl overflow-hidden aspect-[16/10] bg-obsidian-soft flex items-center justify-center relative">
+                <img src="https://images.unsplash.com/photo-1524661135-423995f22d0b?auto=format&amp;fit=crop&amp;w=1200&amp;q=80" alt="Mapa ilustrativo" class="w-full h-full object-cover opacity-80" loading="lazy"/>
+                <div class="absolute inset-0 bg-obsidian/25 flex items-center justify-center px-3">
+                  <div class="bg-obsidian/90 border border-gold/50 rounded-2xl px-5 py-3 text-center shadow-xl">
+                    <span class="text-gold text-xs uppercase tracking-widest font-bold block">Google Maps</span>
+                    <span id="map-address-text" class="text-chalk text-sm font-serif">{address}</span>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
+        </div>
+        <div class="map-drop-after relative">
+          <a id="btn-open-maps" href={mapsUrl} target="_blank" rel="noopener noreferrer" class="maps-cta mt-5 sm:mt-8 block w-full rounded-full p-[2.5px] bg-gradient-to-r from-gold-dark via-gold to-gold-dark shadow-lg shadow-gold/40">
+            <span class="flex min-h-[60px] sm:min-h-[68px] items-center justify-center gap-2.5 sm:gap-3 rounded-full bg-white px-5 py-3 font-bold text-xl sm:text-2xl uppercase tracking-wider whitespace-nowrap">
+              <svg class="w-6 h-6 sm:w-7 sm:h-7 shrink-0 text-gold-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+              <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#7e5c14] via-gold-dark to-[#7e5c14]">Abrir no Maps</span>
+            </span>
+          </a>
         </div>
       </div>
 
@@ -192,26 +174,28 @@ const instaUrl = `https://www.instagram.com/${cleanInsta}/`;
               const phone = prof.phone || data.phone;
               const formatted = prof.formatted_phone || data.formatted_phone || formatPhone(phone);
               const addrEl = document.getElementById('clinic-address-text');
-              const mapEl = document.getElementById('clinic-map-iframe');
+              const mapEl = document.getElementById('map-address-text');
+              const openMaps = document.getElementById('btn-open-maps');
               const dirEl = document.getElementById('btn-directions-link');
               const phoneEl = document.getElementById('clinic-phone-text');
               const wppEl = document.getElementById('btn-whatsapp-direct');
               const instaBtn = document.getElementById('btn-instagram-direct');
               const instaHandleEl = document.getElementById('location-insta-handle');
 
-              if (prof.address && addrEl) addrEl.textContent = prof.address;
+              if (prof.address) { if(addrEl) addrEl.textContent=prof.address; if(mapEl) mapEl.textContent=prof.address; }
               if (phone && phoneEl) phoneEl.textContent = formatted;
               if (phone && wppEl) {
-                wppEl.href = `https://wa.me/55${phone.replace(/\D/g, '')}`;
+                const digits=String(phone).replace(/\D/g,'');
+                wppEl.href = `https://wa.me/${digits.length>11&&digits.startsWith('55')?digits:'55'+digits}?text=${encodeURIComponent('Olá! Gostaria de agendar um atendimento no estúdio Doutoras da Beleza.')}`;
               }
               if (prof.instagram) {
                 const handle = prof.instagram.replace(/^@/, '').trim();
                 const instaHref = `https://www.instagram.com/${handle}/`;
                 if (instaBtn) instaBtn.href = instaHref;
-                if (instaHandleEl) instaHandleEl.textContent = `Instagram (@${handle})`;
+                if (instaHandleEl) instaHandleEl.textContent = `@${handle}`;
               }
-              if (prof.maps_embed_url && mapEl) mapEl.src = prof.maps_embed_url;
-              if (prof.maps_directions_url && dirEl) dirEl.href = prof.maps_directions_url;
+              const destination=prof.maps_directions_url||`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(prof.address||addrEl?.textContent||'')}`;
+              if(dirEl)dirEl.href=destination;if(openMaps)openMaps.href=destination;
               break;
             }
           } catch (_) {}

@@ -6,7 +6,7 @@ import { API_URL, BOOKING_URL } from '../config/urls.js';
 <Layout title="Avaliações · Doutoras da Beleza" description="Compartilhe sua experiência com a Doutoras da Beleza.">
   <Header compact apiUrl={API_URL} bookingUrl={BOOKING_URL} />
   <main class="w-full max-w-[29rem] mx-auto px-5 pt-28 pb-16">
-    <h1 class="review-title"><span>Avaliações</span></h1>
+    <h1 class="review-title"><span class="review-title-band" aria-hidden="true"></span><span class="review-title-text">Avaliações</span></h1>
     <form id="form-review" class="space-y-10 mt-9">
       <fieldset class="text-center">
         <legend class="review-heading mx-auto text-[1.65rem]">Sua <em>experiência</em></legend>
@@ -38,7 +38,7 @@ import { API_URL, BOOKING_URL } from '../config/urls.js';
       </section>
       <div>
         <p id="review-error" class="hidden mb-4 text-sm text-red-700 font-medium" role="alert"></p>
-        <button type="submit" id="btn-submit-review" class="w-full min-h-12 rounded-full bg-gradient-to-r from-gold-light via-gold to-gold-dark text-obsidian font-bold uppercase text-sm tracking-wider shadow-lg shadow-gold/25 disabled:opacity-60">Enviar avaliação</button>
+        <button type="submit" id="btn-submit-review" class="transition-[filter,transform] duration-150 hover:brightness-105 active:scale-[0.985] w-full min-h-12 rounded-full bg-gradient-to-r from-gold-light via-gold to-gold-dark text-obsidian font-bold uppercase text-sm tracking-wider shadow-lg shadow-gold/25 disabled:opacity-60">Enviar avaliação</button>
       </div>
     </form>
     <section id="review-success" class="hidden mt-12 text-center" aria-live="polite">
@@ -50,23 +50,26 @@ import { API_URL, BOOKING_URL } from '../config/urls.js';
   </main>
 </Layout>
 <style is:global>
-.review-title{position:relative;overflow:hidden;border:1px solid #e6d9bf;background:#fbf6ec;border-radius:16px;padding:12px 10px 16px;font-family:"Playfair Display",Georgia,serif;font-size:clamp(2rem,8vw,2.65rem);font-weight:700;text-align:center;line-height:1.15;color:#362719;font-style:italic}
-.review-title span{display:inline-block;animation:title-reveal .75s cubic-bezier(.23,1,.32,1) both}
-@keyframes title-reveal{from{opacity:0;transform:translateX(-12px);clip-path:inset(0 100% 0 0)}to{opacity:1;transform:none;clip-path:inset(0)}}
+.review-title{position:relative;overflow:hidden;background:white;border-radius:16px;padding:10px 16px 14px;font-family:"Playfair Display",Georgia,serif;font-size:clamp(2rem,8vw,2.65rem);font-weight:700;text-align:center;line-height:1.12;letter-spacing:-.025em;font-style:italic;white-space:nowrap}
+.review-title-band{position:absolute;inset:0;background:#fbf6ec;border:1px solid #e6d9bf;border-radius:16px;animation:review-band 1s .25s cubic-bezier(.65,0,.35,1) both}
+.review-title-text{position:relative;display:inline-block;padding:0 6px .15em;margin-bottom:-.15em;background:linear-gradient(to right,#0a0a0a,#7e5c14,#0a0a0a);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:review-word .6s .95s cubic-bezier(.23,1,.32,1) both,review-shimmer 4.5s linear infinite}
+@keyframes review-band{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@keyframes review-word{from{clip-path:inset(0 100% 0 0);transform:translateX(-16px)}to{clip-path:inset(0);transform:none}}
+@keyframes review-shimmer{from{background-position:200% 0}to{background-position:0 0}}
 .review-heading{font-family:"Playfair Display",Georgia,serif;font-size:1.5rem;font-weight:700;color:#0a0a0a;line-height:1.2}
 .review-heading em{color:#7e5c14}
 .review-stars{display:flex;justify-content:center;margin-top:12px;gap:3px}
-.review-star{width:clamp(43px,14vw,66px);padding:4px;cursor:pointer;text-align:center;border-radius:10px;color:#6b5d4c;display:grid;gap:4px}
+.review-star{width:clamp(43px,14vw,66px);padding:4px;cursor:pointer;text-align:center;border-radius:10px;color:#6b5d4c;display:grid;gap:4px;transition:transform .15s ease-out}.review-star:active{transform:scale(.95)}
 .review-star svg{width:100%;fill:#fff;stroke:#888;stroke-width:.8;transition:fill .15s,stroke .15s}
 .review-star.active svg{fill:#d4af37;stroke:#b88d1d}.review-star.active span{color:#0a0a0a}
 .review-star span{font-size:12px}.review-star:has(:focus-visible){outline:2px solid #b88d1d;outline-offset:2px}
 .review-photo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.review-photo-slot{aspect-ratio:1;display:grid;place-items:center;border:1px solid #dfcea0;border-radius:12px;color:#7e5c14;font-size:30px;box-shadow:0 6px 18px -6px #1c1c1c2e;background:white;transition:background .2s}
-.review-photo-slot:hover{background:#fbf6ec}.review-photo-item{min-width:0;position:relative;border-radius:12px;box-shadow:0 6px 18px -6px #1c1c1c2e}
+.review-photo-slot{aspect-ratio:1;display:grid;place-items:center;border:1px solid #dfcea0;border-radius:12px;color:#7e5c14;font-size:30px;box-shadow:0 6px 18px -6px #1c1c1c2e;background:white;transition:border-color .15s,box-shadow .15s,background-color .15s}
+.review-photo-slot:hover{background:#fbf6ec;border-color:#b88d1d;box-shadow:0 8px 20px -6px #b88d1d55}.review-photo-item{min-width:0;position:relative;border-radius:12px;box-shadow:0 6px 18px -6px #1c1c1c2e}
 .review-photo-item img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px 12px 0 0}
 .review-photo-item button{position:absolute;top:5px;right:5px;border-radius:99px;width:36px;height:36px;background:#0a0a0a;color:#fff}
 .review-photo-item select{font-size:12px;width:100%;border:1px solid #e6d9bf;border-radius:0 0 12px 12px;background:#fff;padding:5px 4px}
-@media(prefers-reduced-motion:reduce){.review-title span{animation:none}.review-star svg,.review-photo-slot{transition:none}}
+@media(prefers-reduced-motion:reduce){.review-title span{animation:none}.review-star,.review-star svg,.review-photo-slot{transition:none}.review-star:active{transform:none}}
 </style>
 <script is:inline define:vars={{ API_URL }}>
   (() => {
