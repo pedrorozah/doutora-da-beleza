@@ -4,7 +4,7 @@ import { createAdminSupabase } from '@/lib/supabase/server';
 export async function GET() {
   const hasUrl = Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL);
   const hasPublishable = Boolean(process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY);
-  const hasSecret = Boolean(process.env.SUPABASE_SECRET_KEY);
+  const hasSecret = Boolean(process.env.VERCEL_ENV === 'preview' ? process.env.SUPABASE_TEST_SECRET_KEY : process.env.SUPABASE_SECRET_KEY);
 
   if (!hasUrl || !hasPublishable || !hasSecret) {
     return NextResponse.json(

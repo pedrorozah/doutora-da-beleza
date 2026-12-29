@@ -38,7 +38,9 @@ export async function createServerSupabase() {
  */
 export function createAdminSupabase() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const secretKey = process.env.SUPABASE_SECRET_KEY;
+  const isPreview = process.env.VERCEL_ENV === 'preview';
+  if (isPreview && url !== 'https://gbxkiypqzuboruhxkrnp.supabase.co') throw new Error('Supabase de homologação não configurado.');
+  const secretKey = isPreview ? process.env.SUPABASE_TEST_SECRET_KEY : process.env.SUPABASE_SECRET_KEY;
 
   if (!url || !secretKey) {
     throw new Error(
