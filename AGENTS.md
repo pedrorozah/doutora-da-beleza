@@ -16,3 +16,11 @@
 
 
 - Para interfaces do painel, consulte também `painel-clinica/docs/UI.md` e reutilize os componentes responsivos antes de criar estilos locais. Verifique a tela alterada e seus diálogos nas larguras documentadas. Para avaliação e vitrine de depoimentos, preserve os assets compartilhados do site institucional e a moderação conjunta descrita nos arquivos locais.
+
+
+## Painel atual em produção — Next.js + Supabase
+
+- `painel-web/` é o painel e API de produção na Vercel. `supabase/migrations/` define o schema PostgreSQL, RLS, Storage e grants; não confundir com SQLite.
+- Para trabalhar no painel atual, leia `painel-web/README.md`, preserve a arquitetura Supabase Auth/RLS e valide com `cd painel-web && npm run typecheck && npm run build`. As regras Python/SQLite de `painel-clinica/AGENTS.md` aplicam-se somente ao legado.
+- Preserve as alterações do `site-institucional/` (Astro) na `main`; o site consome os endpoints públicos do painel atual. Não pressupor que funcionalidades documentadas no legado já estão migradas.
+- Mantenha segredos apenas nas variáveis de ambiente do servidor. Migrações versionadas devem ser revisadas e aplicadas explicitamente ao projeto Supabase correto.

@@ -1,11 +1,13 @@
 # Doutora da Beleza — Gestão Clínica & Autoagendamento
 
-Sistema completo, leve e sem dependências externas para gestão de clínicas e profissionais de estética.
+Sistema de gestão de clínicas e profissionais de estética. O painel utilizado na Vercel é o Next.js + Supabase; a implementação Python/SQLite é mantida como legado.
 
 ## Estrutura do Repositório
 
 - **[`site-institucional/`](file:///mnt/c/Users/thepa/Documents/ChatGPT/doutorabeleza/site-institucional/)**: Site institucional e vitrine pública de alta conversão (Astro 5 + Tailwind CSS, marquee infinito de credenciais, catálogo de procedimentos com modal/bottom sheet e avaliação de pacientes).
-- **[`painel-clinica/`](file:///mnt/c/Users/thepa/Documents/ChatGPT/doutorabeleza/painel-clinica/)**: Aplicação web principal (Backend em Python 3 nativo e Frontend em Vanilla JS com ES Modules).
+- **[`painel-web/`](painel-web/)**: Painel atual e API pública (Next.js, Tailwind, Supabase Auth, PostgreSQL e Storage); diretório raiz do projeto de painel na Vercel.
+- **[`supabase/`](supabase/)**: Migrações SQL versionadas do painel atual, incluindo políticas de RLS e grants.
+- **[`painel-clinica/`](painel-clinica/)**: Implementação legada preservada (Python 3, SQLite e Vanilla JS).
 - **[`materials/`](file:///mnt/c/Users/thepa/Documents/ChatGPT/doutorabeleza/materials/)**: Identidade visual, logotipos e referências de design.
 - **[`AGENTS.md`](file:///mnt/c/Users/thepa/Documents/ChatGPT/doutorabeleza/AGENTS.md)**: Regras globais de conduta e engenharia de contexto para agentes de IA.
 
@@ -16,7 +18,20 @@ Sistema completo, leve e sem dependências externas para gestão de clínicas e 
 - **[painel-clinica/docs/SCHEMA.md](file:///mnt/c/Users/thepa/Documents/ChatGPT/doutorabeleza/painel-clinica/docs/SCHEMA.md)**: Mapeamento do banco de dados SQLite (`clinica.sqlite3`).
 - **[painel-clinica/docs/API.md](file:///mnt/c/Users/thepa/Documents/ChatGPT/doutorabeleza/painel-clinica/docs/API.md)**: Catálogo de rotas e contratos da API HTTP/JSON.
 
-## Módulos do Sistema
+## Painel atual (Next.js + Supabase)
+
+Consulte [`painel-web/README.md`](painel-web/README.md) para os módulos efetivamente migrados, variáveis de ambiente e comandos de execução e validação. A migração ainda está em andamento: a documentação de funcionalidades do painel Python abaixo descreve o legado, não comprova paridade funcional com Next.js.
+
+```bash
+cd painel-web
+npm ci
+npm run typecheck
+npm run build
+```
+
+A incorporação das migrações SQL na branch não executa automaticamente alterações no banco de dados; aplique-as conforme o ambiente Supabase e o histórico de migrações.
+
+## Módulos do sistema legado
 
 1. **Gestão Clínica & Agenda**: Visão mensal, semanal e diária com controle de conflitos, bloqueios, pausas e recebimentos.
 2. **Autoagendamento Público & WhatsApp**: Rota `/agendar` mobile-first, multi-procedimentos, horários em tempo real, coleta opcional de aniversário e integração direta com WhatsApp.
@@ -28,7 +43,7 @@ Sistema completo, leve e sem dependências externas para gestão de clínicas e 
 
 ## Como Executar
 
-### Painel da Clínica & API (Sem Dependências Externas)
+### Painel legado & API (Sem Dependências Externas)
 O painel **não exige `npm` nem `pip`**. Requer apenas Python 3 instalado:
 
 ```bash
