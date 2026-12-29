@@ -2,9 +2,11 @@
 interface Props {
   title?: string;
   description?: string;
+  privatePage?: boolean;
 }
 
 const {
+  privatePage = false,
   title = "Doutoras da Beleza · Estúdio de Beleza Completo",
   description = "Estúdio de beleza completo em um único espaço: estética facial, cabelo, unhas e cílios com atendimento individualizado e autoagendamento online."
 } = Astro.props;
@@ -16,6 +18,7 @@ const {
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light" />
+    {privatePage && <><meta name="robots" content="noindex,nofollow"/><meta name="referrer" content="no-referrer"/></>}
     <link rel="icon" type="image/png" href="/monograma-logo.png" />
     <meta name="generator" content={Astro.generator} />
 

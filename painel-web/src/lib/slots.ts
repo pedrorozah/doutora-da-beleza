@@ -96,6 +96,7 @@ export function computeAvailableSlots(params: {
 
   for (let t = startMin; t <= endMin; t += step) {
     const slotEnd = t + duration;
+    if (slotEnd >= 24 * 60) continue;
 
     const hitsBreak = breakRanges.some((b) => t < b.end && slotEnd > b.start);
     if (hitsBreak) continue;

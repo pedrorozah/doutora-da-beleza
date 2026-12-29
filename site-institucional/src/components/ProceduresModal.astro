@@ -55,7 +55,7 @@ const filters = [['todos','Todos'],['estetica','Facial'],['cilios','Cílios'],['
   (()=>{
     const modal=document.getElementById('procedures-modal-backdrop'), list=document.getElementById('modal-procedures-list');
     const search=document.getElementById('search-procedure-input'), submit=document.getElementById('btn-confirm-booking-modal');
-    const selected=new Set(), categories={estetica:'Facial',cilios:'Cílios',cabelo:'Cabelo',unhas:'Unhas'};
+    const selected=new Set();let categories={estetica:'Facial',cilios:'Cílios',cabelo:'Cabelo',unhas:'Unhas'};
     let procedures=[],packages=[],origin='',state='loading',category='todos',opener=null,overflow='';
     const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     const money=n=>(Number(n||0)/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
@@ -74,11 +74,11 @@ const filters = [['todos','Todos'],['estetica','Facial'],['cilios','Cílios'],['
       if(state==='loading'){list.innerHTML='<p class="text-center py-8 text-neutral-600 text-sm">Carregando catálogo atualizado...</p>';return}
       if(state==='error'){list.innerHTML='<p class="text-center py-8 text-neutral-600 text-sm">Não foi possível carregar os serviços. <button type="button" data-retry class="underline font-bold">Tentar novamente</button></p>';return}
       const q=norm(search.value).trim(),matches=(...parts)=>!q||norm(parts.join(' ')).includes(q);
-      const items=procedures.filter(p=>category!=='combos'&&(category==='todos'||(p.category||'estetica')===category)&&matches(p.name,p.description,categories[p.category])).sort((a,b)=>Number(promo(b))-Number(promo(a)));
+      const items=procedures.filter(p=>category!=='combos'&&(category==='todos'||String(p.category||'')===category)&&matches(p.name,p.description,p.category_name||categories[p.category])).sort((a,b)=>Number(promo(b))-Number(promo(a)));
       const combos=packages.filter(p=>(category==='todos'||category==='combos')&&matches(p.name,p.notes,p.procedure_name));
       list.innerHTML=items.map(p=>{
         const id=Number(p.id),checked=selected.has(id),url=photo(p);
-        return `<label class="catalog-row ${checked?'is-selected':''}"><input type="checkbox" data-proc-id="${id}" ${checked?'checked':''} aria-label="Selecionar ${esc(p.name)}"><span class="catalog-row-photo">${url?'<img src="'+esc(url)+'" alt="" loading="lazy">':'✦'}</span><span class="grow min-w-0"><span class="flex flex-col sm:flex-row sm:justify-between sm:items-baseline sm:gap-3"><strong class="text-sm sm:text-base break-words">${esc(p.name)}</strong><span class="text-sm shrink-0">${promo(p)?'<s class="text-neutral-600 mr-2">'+money(p.price)+'</s>':''}<strong class="text-base ${promo(p)?'text-emerald-700':''}">${money(price(p))}</strong></span></span><span class="block text-xs text-neutral-600 line-clamp-2">${esc(p.description||'')}</span><span class="block mt-1 text-xs text-neutral-600">${Number(p.duration||0)} min · <b class="text-[#7e5c14]">${esc(categories[p.category]||'Facial')}</b></span></span></label>`;
+        return `<label class="catalog-row ${checked?'is-selected':''}"><input type="checkbox" data-proc-id="${id}" ${checked?'checked':''} aria-label="Selecionar ${esc(p.name)}"><span class="catalog-row-photo">${url?'<img src="'+esc(url)+'" alt="" loading="lazy">':'✦'}</span><span class="grow min-w-0"><span class="flex flex-col sm:flex-row sm:justify-between sm:items-baseline sm:gap-3"><strong class="text-sm sm:text-base break-words">${esc(p.name)}</strong><span class="text-sm shrink-0">${promo(p)?'<s class="text-neutral-600 mr-2">'+money(p.price)+'</s>':''}<strong class="text-base ${promo(p)?'text-emerald-700':''}">${money(price(p))}</strong></span></span><span class="block text-xs text-neutral-600 line-clamp-2">${esc(p.description||'')}</span><span class="block mt-1 text-xs text-neutral-600">${Number(p.duration||0)} min · <b class="text-[#7e5c14]">${esc(p.category_name||categories[p.category]||'Sem categoria')}</b></span></span></label>`;
       }).join('')+combos.map(p=>{
         const proc=procedures.find(x=>Number(x.id)===Number(p.procedure_id));
         const url=photo(proc);
@@ -99,7 +99,7 @@ const filters = [['todos','Todos'],['estetica','Facial'],['cilios','Cílios'],['
     document.getElementById('btn-close-modal').addEventListener('click',()=>modal.close());
     modal.addEventListener('click',e=>{if(e.target===modal){const r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close()}});
     modal.addEventListener('close',()=>{document.body.style.overflow=overflow;if(opener?.isConnected)opener.focus({preventScroll:true})});
-    modal.querySelectorAll('[data-modal-cat]').forEach(b=>b.addEventListener('click',()=>setCategory(b.dataset.modalCat)));
+    document.getElementById('modal-category-filters').addEventListener('click',e=>{const b=e.target.closest('[data-modal-cat]');if(b)setCategory(b.dataset.modalCat)});
     search.addEventListener('input',render);
     list.addEventListener('change',e=>{const id=Number(e.target.dataset.procId);if(!id)return;e.target.checked?selected.add(id):selected.delete(id);e.target.closest('.catalog-row').classList.toggle('is-selected',e.target.checked);summary()});
     list.addEventListener('click',e=>{if(e.target.closest('[data-retry]'))load();const b=e.target.closest('[data-combo-session]');if(b){selected.add(Number(b.dataset.comboSession));search.value='';setCategory('todos');summary()}});
@@ -109,7 +109,16 @@ const filters = [['todos','Todos'],['estetica','Facial'],['cilios','Cílios'],['
       state='loading';render();
       const candidates=['localhost','127.0.0.1'].includes(location.hostname)?[apiUrl+'/procedures','http://127.0.0.1:8080/api/public/procedures','/api/public/procedures']:[apiUrl+'/procedures'];
       for(const url of candidates){try{const res=await fetch(url,{signal:AbortSignal.timeout(12000)});if(!res.ok)continue;const data=await res.json();if(!Array.isArray(data.procedures))continue;
-        origin=new URL(url,location.href).origin;procedures=data.procedures;packages=Array.isArray(data.packages)?data.packages:[];state='ready';render();summary();window.dispatchEvent(new CustomEvent('procedures-loaded',{detail:{procedures,packages,apiOrigin:origin}}));return
+        origin=new URL(url,location.href).origin;procedures=data.procedures;packages=Array.isArray(data.packages)?data.packages:[];state='ready';
+        if(Array.isArray(data.categories)){
+          categories=Object.fromEntries(data.categories.map(c=>[String(c.id),String(c.name)]));
+          if(category!=='todos'&&category!=='combos'&&!Object.hasOwn(categories,category))category='todos';
+          const filter=document.getElementById('modal-category-filters');filter.replaceChildren();
+          for(const [value,label] of [['todos','Todos'],...Object.entries(categories),...(packages.length?[['combos','Combos']]:[])]){
+            const button=document.createElement('button');button.type='button';button.dataset.modalCat=value;button.className='catalog-filter';button.textContent=label;button.setAttribute('aria-pressed',String(category===value));filter.append(button);
+          }
+        }
+        render();summary();window.dispatchEvent(new CustomEvent('procedures-loaded',{detail:{procedures,packages,categories:data.categories,apiOrigin:origin}}));return
       }catch(_){}}
       state='error';render();window.dispatchEvent(new CustomEvent('procedures-loaded',{detail:{procedures:[],packages:[],apiOrigin:'',error:true}}));
     }

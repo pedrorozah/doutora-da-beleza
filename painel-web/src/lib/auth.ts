@@ -15,7 +15,7 @@ export async function getCurrentMember(): Promise<Profile | null> {
     .eq('id', user.id)
     .single();
 
-  if (!profile || !profile.active) return null;
+  if (!profile || !profile.active || profile.role === 'customer') return null;
   return profile as Profile;
 }
 
@@ -23,7 +23,7 @@ export function hasPermission(
   profile: Profile | null,
   key: keyof UserPermissions
 ): boolean {
-  if (!profile || !profile.active) return false;
+  if (!profile || !profile.active || profile.role === 'customer') return false;
   if (profile.role === 'owner') return true;
   return Boolean(profile.permissions?.[key]);
 }

@@ -13,14 +13,14 @@ import FAQ from '../components/FAQ.astro';
 import Footer from '../components/Footer.astro';
 import ProceduresModal from '../components/ProceduresModal.astro';
 import WhatsAppButton from '../components/WhatsAppButton.astro';
-import { BOOKING_URL, API_URL, ADMIN_URL } from '../config/urls.js';
+import { BOOKING_URL, API_URL } from '../config/urls.js';
 
 // Dados atualizados do estúdio (com fallback resiliente para build estático ou offline)
 let clinicProfile = {
   clinic_name: "Doutoras da Beleza",
   phone: "11987654321",
   instagram: "doutoras_da_beleza",
-  address: "Av. Paulista, 1000 - Bela Vista, São Paulo - SP",
+  address: "",
   tagline: "Estúdio de Beleza · Estética Facial, Cabelo, Unhas e Cílios"
 };
 
@@ -44,7 +44,7 @@ try {
           clinic_name: rawName === "Doutora da Beleza" ? "Doutoras da Beleza" : rawName,
           phone: rawPhone || clinicProfile.phone,
           instagram: prof.instagram || clinicProfile.instagram,
-          address: prof.address || clinicProfile.address,
+          address: prof.address || [prof.street,prof.number,prof.neighborhood,prof.city,prof.state,prof.postal_code].filter(Boolean).join(", ") || clinicProfile.address,
           tagline: prof.tagline || clinicProfile.tagline
         };
         break;
@@ -106,7 +106,6 @@ try {
 
   <Footer
     bookingUrl={BOOKING_URL}
-    adminUrl={ADMIN_URL}
     address={clinicProfile.address}
     apiUrl={API_URL}
     whatsappNumber={clinicProfile.phone}

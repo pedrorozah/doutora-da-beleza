@@ -29,7 +29,7 @@ Para localizar e editar elementos da landing page ou das páginas do site, consu
 | **Depoimentos de Pacientes** | `src/components/Testimonials.astro` | Cards editoriais com ciclo de fotos, grade desktop, carrossel mobile e modal clara |
 | **Localização, Horários & Mapa** | `src/components/LocationMap.astro` | Endereço, mapa interativo (Google Maps iframe), horários de funcionamento e estacionamento |
 | **Perguntas Frequentes (FAQ)** | `src/components/FAQ.astro` | Accordion nativo com perguntas e respostas sobre protocolos e contraindicações |
-| **Rodapé (Footer)** | `src/components/Footer.astro` | Links institucionais, redes sociais, copyright e link de acesso ao painel admin |
+| **Rodapé (Footer)** | `src/components/Footer.astro` | Links institucionais, redes sociais, copyright e sem link de acesso administrativo |
 | **Botão Flutuante do WhatsApp** | `src/components/WhatsAppButton.astro` | Botão fixo no canto inferior direito integrado com o telefone da clínica |
 | **Página de Avaliações** | `src/pages/avaliar.astro` | Rota `/avaliar` para coleta de feedbacks pós-atendimento |
 | **Layout Global & Metatags** | `src/layouts/Layout.astro` | `<head>`, SEO, Open Graph, importação de fontes Google (Playfair / Plus Jakarta) |
@@ -41,13 +41,13 @@ Para localizar e editar elementos da landing page ou das páginas do site, consu
 ## 3. Padrão Arquitetural: Estático (SSG) vs. Hidratação Dinâmica (API)
 
 > [!IMPORTANT]
-> **Atenção ao Duplo Estado:** O site é compilado de forma estática, mas se conecta à API pública do `painel-clinica/` no navegador.
+> **Atenção ao Duplo Estado:** O site é compilado de forma estática, mas se conecta à API pública do `painel-web/` no navegador.
 
 ### O que vem da API do Painel:
 * `GET /api/public/info`: Nome da clínica, telefone/WhatsApp, Instagram, endereço e bio.
 * `GET /api/public/procedures`: Lista de procedimentos, descrições, durações, preços e URLs de fotos.
 * `GET /api/public/testimonials`: Depoimentos aprovados com estrelas, nome, texto e fotos autorizadas (`photos` com etapa e URL pública).
-* `POST /api/public/testimonials`: Envio de nova avaliação pela página `/avaliar`.
+* `POST /api/public/customer-auth`, `GET/POST /api/public/reviews`: Autenticação e avaliações vinculadas ao atendimento, na página `/avaliar`.
 
 ### Como o código lida com isso:
 1. **Fallback Resiliente no Build:** No momento do build estático (`npm run build`), se a API do backend estiver offline, o site utiliza dados de contingência definidos no frontmatter de `index.astro` ou esqueletos visuais nos componentes. **Nunca remova esses fallbacks**, pois o build precisa ser bem-sucedido mesmo sem o backend ativo.
@@ -97,9 +97,11 @@ Footer.astro organiza marca, contato com ícones e localização; index.astro fo
 
 ### Migração do protótipo Magic Patterns (29/12/2026)
 - **Home:** mantém os componentes Astro, identidade editorial, motion GSAP e dados reais do painel. O hero usa título sobre a foto; o ticker e os destaques ficam ocultos no celular; navegação abre o catálogo de serviços sem sair da Home.
-- **Procedimentos:** cards quadrados com giro (hover, toque ou foco), deck mobile, paginação e navegação por gesto. A modal branca mostra fotos, descrição, duração e preço; a galeria escura ampliada mantém as setas, contador e CTA. Não inferir “antes/depois” pela posição das fotos de procedimentos: o endpoint público não informa etapas. Preserve fotos reais e placeholders neutros, sem associar IDs a dados do protótipo.
+- **Procedimentos:** cards quadrados com giro (hover, toque ou foco), deck mobile, paginação e navegação por gesto. A modal branca mostra fotos, descrição, duração e preço; a galeria escura ampliada mantém as setas, contador e CTA. A API atual informa `stage`; use apenas fotos explicitamente marcadas como antes/depois. Fotos legadas sem etapa permanecem neutras na galeria. Preserve fotos reais e placeholders neutros, sem associar IDs a dados do protótipo.
 - **Catálogo:** diálogo nativo com busca, filtros, quantidade, duração, valor, seleção real e envio de `procs=ID,ID` para o agendamento existente. `ProceduresModal.astro` permanece responsável pelo evento `procedures-loaded` com `{ procedures, packages, apiOrigin, error? }`. Pacotes são mostrados quando a API os fornece; contratação do pacote é diretamente com o estúdio, pois agendamento público aceita somente IDs de procedimentos.
 - **Depoimentos:** `public/js/testimonial-card.js` e `public/css/testimonial.css` implementam cards editoriais com fotos autorizadas, padrão neutro na ausência de foto, estrelas e texto; `Testimonials.astro` usa apenas dados aprovados da API. Não publicar depoimentos inventados como fallback.
-- **Avaliação:** `/avaliar` é a rota exclusiva do site. Formulário claro sem nome/procedimento, estrelas grandes, comentário, grid opcional até seis fotos. O POST envia `client_name: "Avaliação anônima"` (compatibilidade com a API), `procedure_name: ""`, a nota e os dados das fotos. Cada foto precisa de etapa before/after e consentimento explícito; validação de tipo/tamanho antes da conversão; sucesso somente após resposta positiva. A prévia antiga e o dropdown de procedimentos foram substituídos. Não reativar `painel-clinica/avaliar.html`.
+- **Avaliação:** `/avaliar` é a rota exclusiva do site. Formulário claro após autenticação, com procedimento(s) e data somente leitura, estrelas grandes, comentário e grid opcional até seis fotos. O POST envia o ID do atendimento pendente, token individual (quando presente), nota, comentário e fotos; o servidor determina procedimento e autoria. Cada foto precisa de etapa before/after e consentimento explícito; validação de tipo/tamanho antes da conversão; sucesso somente após resposta positiva. A prévia antiga e o dropdown de procedimentos foram substituídos. Não reativar `painel-clinica/avaliar.html`.
 - **Menu mobile e compact:** reutiliza `Header.astro`, com navegação para âncoras da Home e redes sincronizadas; revisão e Home compartilham a estrutura sem perder estado do formulário.
 - **Identidade:** paleta branco, obsidiana e dourado, com marfim para títulos e cards de combos conforme protótipo. Use as fontes existentes. O painel administrativo continua independente.
+
+- As categorias da vitrine e modal são fornecidas pela API atual; preserve categorias legadas sem correspondência sob Todos. O mapa usa iframe Google Maps de endereço real cadastrado, sem fallback de endereço inventado. Ticker não pausa por hover. Remover links públicos para avaliação e painel; manter depoimentos aprovados.

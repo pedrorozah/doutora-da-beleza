@@ -47,7 +47,7 @@ export default function ConfiguracoesPage() {
 
       const [settingsRes, teamRes] = await Promise.all([
         supabase.from('settings').select('value').eq('id', 1).single(),
-        supabase.from('profiles').select('*').order('created_at', { ascending: true }),
+        supabase.from('profiles').select('*').in('role',['owner','staff']).order('created_at', { ascending: true }),
       ]);
 
       if (settingsRes.data?.value) {

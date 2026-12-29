@@ -1,4 +1,4 @@
-export type UserRole = 'owner' | 'staff';
+export type UserRole = 'owner' | 'staff' | 'customer';
 
 export interface UserPermissions {
   agenda: boolean;
@@ -85,7 +85,10 @@ export interface ClinicSettings {
   };
 }
 
+export interface ProcedureCategory { id: number; name: string }
+
 export interface ProcedurePhoto {
+  stage?: 'before' | 'after' | null;
   id: number;
   procedure_id: number;
   name: string;
@@ -96,6 +99,8 @@ export interface ProcedurePhoto {
 }
 
 export interface Procedure {
+  category_id?: number | null;
+  procedure_categories?: ProcedureCategory | null;
   id: number;
   name: string;
   description: string;
@@ -120,6 +125,7 @@ export interface Client {
 export type AppointmentStatus = 'agendado' | 'concluido' | 'cancelado';
 
 export interface Appointment {
+  review_token?: string | null;
   id: number;
   client_id: number;
   client_name?: string;

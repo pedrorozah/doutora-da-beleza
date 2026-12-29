@@ -1,10 +1,9 @@
 ---
 import { formatBrazilianPhone } from '../utils/formatters.js';
-import { DEFAULT_BOOKING_URL, DEFAULT_ADMIN_URL, DEFAULT_API_URL } from '../config/urls.js';
+import { DEFAULT_BOOKING_URL, DEFAULT_API_URL } from '../config/urls.js';
 
 interface Props {
   bookingUrl?: string;
-  adminUrl?: string;
   apiUrl?: string;
   instagramUser?: string;
   whatsappNumber?: string;
@@ -13,7 +12,6 @@ interface Props {
 
 const {
   bookingUrl = DEFAULT_BOOKING_URL,
-  adminUrl = DEFAULT_ADMIN_URL,
   apiUrl = DEFAULT_API_URL,
   instagramUser = "doutoras_da_beleza",
   whatsappNumber = "11987654321",
@@ -83,9 +81,9 @@ const formattedPhone = formatBrazilianPhone(whatsappNumber);
       <div class="space-y-4">
         <h2 class="font-serif text-sm text-gold uppercase tracking-wider font-bold">Localização</h2>
         <address class="not-italic text-sm text-chalk-soft leading-relaxed">
-          <a class="footer-address-link flex items-start gap-3 hover:text-gold-light transition-colors" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`} target="_blank" rel="noopener noreferrer">
+          <a class="footer-address-link flex items-start gap-3 hover:text-gold-light transition-colors" href={address?`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`:undefined} target="_blank" rel="noopener noreferrer">
             <svg class="footer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
-            <span class="footer-address-text">{address}</span>
+            <span class="footer-address-text">{address || "Endereço a confirmar com o estúdio"}</span>
           </a>
         </address>
         <a href={bookingUrl} data-booking-link data-open-catalog class="inline-block text-sm font-semibold text-gold-light hover:text-gold transition-colors">Agendamento online →</a>
@@ -98,16 +96,7 @@ const formattedPhone = formatBrazilianPhone(whatsappNumber);
 
       <div class="flex flex-wrap justify-center items-center gap-4">
         <span>Desenvolvido por Pedro Roza</span>
-        <a href="/avaliar" class="hover:text-gold-light transition-colors">Deixar Minha Avaliação</a>
-        <span>•</span>
-        <a
-          href={adminUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="hover:text-chalk text-chalk-muted/80 font-medium tracking-wide transition-colors"
-        >
-          Acesso Administrativo
-        </a>
+
       </div>
     </div>
 

@@ -85,7 +85,7 @@ npm run build
 
 ## Rodapé institucional
 
-O footer organiza marca e mensagem institucional, contato com ícones e localização em três colunas no desktop e blocos empilhados no celular. Telefone, Instagram e endereço são sincronizados com a API pública, preservando fallbacks. Mantém copyright, avaliação e acesso administrativo.
+O footer organiza marca e mensagem institucional, contato com ícones e localização em três colunas no desktop e blocos empilhados no celular. Telefone, Instagram e endereço são sincronizados com a API pública, preservando fallbacks. Mantém o copyright; nesta atualização, o envio de avaliações é exclusivo do link individual e o acesso administrativo não é exibido.
 
 ## Galeria dos procedimentos
 
@@ -122,3 +122,7 @@ as sessões. Gere e guarde um código de recuperação fora do painel para usar
 - **Agenda para 3 profissionais / 4 categorias:** procedimentos categorizados em `estetica`, `cilios`, `cabelo` e `unhas`, permitindo atendimentos simultâneos entre áreas distintas e bloqueio global opcional (`blocks_other_areas`) exclusivo de procedimentos de estética.
 - **Fluxos de atendimento:** reagendamento online por telefone (`/agendar`), horários reservados clicáveis direcionando ao WhatsApp, calendário mensal padrão com feriados e dias fechados, filtro por intervalo de datas, botão direto de ligação (`tel:`), reativação de cancelados, reagendamento assistido em conflito manual e ranking de frequência de clientes por telefone. Especificação consolidada em `SPEC.md`.
 
+
+## Atualização planejada na branch de homologação
+
+As tarefas de autenticação de clientes, substituição de agendamento, avaliações vinculadas, categorias e fotos antes/depois dependem da migração `supabase/migrations/003_customer_booking_reviews_categories.sql`. A documentação e o roteiro de testes estão em `painel-web/README.md`. O gateway de pagamento está fora do escopo. A migração deve ser validada em Supabase de homologação antes de sua aplicação no projeto de produção.

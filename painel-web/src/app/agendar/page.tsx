@@ -11,7 +11,8 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import { formatCents, formatDateBR, todayISO } from '@/lib/format';
-import { Alert, Badge, Button, Card, Field, Input, Textarea } from '@/components/ui';
+import { createClient } from '@/lib/supabase/client';
+import { Alert, Button, Card, Field, Input, Textarea } from '@/components/ui';
 
 interface PublicProcedure {
   id: number;
@@ -51,14 +52,23 @@ function AgendarContent() {
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
-  const [confirmed, setConfirmed] = useState<{ whatsappLink: string } | null>(null);
+  const [confirmed, setConfirmed] = useState<{ whatsappLink: string; replaced: boolean } | null>(null);
+  const [existing, setExisting] = useState<{id:number;procedure_name:string;procedure_ids:number[];start_at:string;received:number}|null>(null);
+  const [accountReady,setAccountReady]=useState(false);
+  const [accountError,setAccountError]=useState('');
+  const [refresh,setRefresh]=useState(0);
 
   useEffect(() => {
+    let cancelled=false;
+    setAccountReady(false);
     Promise.all([
       fetch('/api/public/info').then((r) => r.json()),
       fetch('/api/public/procedures').then((r) => r.json()),
+      fetch('/api/public/appointments',{cache:'no-store'}).then(async r=>{const data=await r.json();if(!r.ok)throw new Error(data.error||'Não foi possível consultar sua conta.');return data;}),
     ])
-      .then(([infoData, procData]) => {
+      .then(([infoData, procData, account]) => {
+        if(cancelled)return;
+        setExisting(account.appointment||null);setName(account.client?.name||'');setPhone(account.client?.phone||'');setBirthDate(account.client?.birth_date||'');setAccountReady(true);setAccountError('');
         if (infoData && !infoData.error) setInfo(infoData);
         if (Array.isArray(procData?.procedures)) {
           setProcedures(procData.procedures);
@@ -68,14 +78,18 @@ function AgendarContent() {
               .split(',')
               .map(Number)
               .filter((n) => procData.procedures.some((p: PublicProcedure) => p.id === n));
-            if (ids.length > 0) setSelectedIds(ids);
+            if (ids.length > 0) setSelectedIds([...new Set<number>(ids)]);
+          } else if(account.appointment?.procedure_ids) {
+            setSelectedIds(account.appointment.procedure_ids.filter((id:number)=>procData.procedures.some((p:PublicProcedure)=>p.id===id)));
           }
         }
       })
-      .catch(() => {
-        setError('Não foi possível carregar os dados da clínica.');
+      .catch((err) => {
+        if(cancelled)return;
+        setAccountReady(false);setAccountError(err instanceof Error?err.message:'Não foi possível consultar a conta.');
       });
-  }, [searchParams]);
+    return ()=>{cancelled=true};
+  }, [searchParams,refresh]);
 
   const selectedProcs = procedures.filter((p) => selectedIds.includes(p.id));
   const totalDuration = selectedProcs.reduce((acc, p) => acc + p.duration, 0);
@@ -92,20 +106,23 @@ function AgendarContent() {
       return;
     }
 
+    const controller=new AbortController();
     setLoadingSlots(true);
     setSelectedTime('');
-    fetch(`/api/public/available-slots?date=${date}&duration=${totalDuration}`)
-      .then((r) => r.json())
+    fetch(`/api/public/available-slots?date=${date}&duration=${totalDuration}`,{signal:controller.signal})
+      .then(async r=>{const d=await r.json();if(!r.ok)throw new Error(d.error);return d;})
       .then((data) => {
+        if(controller.signal.aborted)return;
         setSlots(Array.isArray(data.slots) ? data.slots : []);
         setReservedSlots(Array.isArray(data.reserved_slots) ? data.reserved_slots : []);
       })
       .catch(() => {
-        setSlots([]);
-        setReservedSlots([]);
+        if(controller.signal.aborted)return;
+        setSlots([]);setReservedSlots([]);setError('Não foi possível consultar os horários.');
       })
-      .finally(() => setLoadingSlots(false));
-  }, [date, totalDuration]);
+      .finally(() => {if(!controller.signal.aborted)setLoadingSlots(false)});
+    return ()=>controller.abort();
+  }, [date, totalDuration,refresh]);
 
   function toggleProc(id: number) {
     setSelectedIds((prev) =>
@@ -115,7 +132,8 @@ function AgendarContent() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (selectedIds.length === 0 || !selectedTime) return;
+    if (!accountReady || submitting || selectedIds.length === 0 || !selectedTime) return;
+    if(existing&&!window.confirm('Substituir o horário atual? O agendamento antigo só será liberado após a confirmação do novo.'))return;
     setError('');
     setSubmitting(true);
 
@@ -130,13 +148,15 @@ function AgendarContent() {
           procedure_ids: selectedIds,
           start: `${date}T${selectedTime}`,
           notes,
+          replace_id: existing?.id ?? null,
         }),
       });
       const data = await res.json();
       if (!res.ok) {
+        if(res.status===409){setAccountReady(false);setRefresh(n=>n+1);setSelectedTime('');}
         throw new Error(data.error || 'Não foi possível agendar.');
       }
-      setConfirmed({ whatsappLink: data.whatsapp_link || '' });
+      setConfirmed({ whatsappLink: data.whatsapp_link || '', replaced: Boolean(data.replaced) });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erro ao concluir agendamento.');
     } finally {
@@ -154,7 +174,7 @@ function AgendarContent() {
             <CheckCircle2 className="w-8 h-8" />
           </div>
           <h1 className="font-serif text-2xl font-semibold text-ink">
-            Horário reservado!
+            {confirmed.replaced?'Horário atualizado!':'Horário reservado!'}
           </h1>
           <p className="text-sm text-ink-soft">
             Seu atendimento para{' '}
@@ -179,12 +199,11 @@ function AgendarContent() {
             variant="secondary"
             fullWidth
             onClick={() => {
-              setConfirmed(null);
+              setConfirmed(null);setAccountReady(false);setRefresh(n=>n+1);
               setSelectedTime('');
-              setSelectedIds([]);
             }}
           >
-            Fazer novo agendamento
+            Alterar meu horário
           </Button>
         </Card>
       </div>
@@ -192,14 +211,15 @@ function AgendarContent() {
   }
 
   return (
-    <div className="min-h-screen bg-cream py-6 px-4 pb-16">
-      <div className="max-w-xl mx-auto space-y-5">
+    <div className="min-h-screen bg-cream py-6 px-3 sm:px-5 pb-16">
+      <div className="max-w-2xl mx-auto space-y-5">
         {/* Cabeçalho */}
-        <header className="text-center space-y-1">
+        <header className="text-center space-y-2">
+          <img src="/monograma-logo.png" alt="Doutoras da Beleza" className="h-24 w-24 sm:h-28 sm:w-28 object-contain rounded-full mx-auto"/>
           <p className="text-xs uppercase tracking-[0.22em] text-gold font-semibold">
             Agendamento Online
           </p>
-          <h1 className="font-serif text-3xl font-semibold text-ink">
+          <h1 className="font-serif text-[clamp(1.4rem,5.8vw,2.25rem)] font-bold text-ink leading-tight">
             {info?.clinic_name || 'Doutora da Beleza'}
           </h1>
           {info?.settings?.profile?.tagline && (
@@ -211,20 +231,20 @@ function AgendarContent() {
           <Alert tone="gold">{info.settings.banner.message}</Alert>
         )}
 
+        <div className="flex justify-end"><button type="button" className="text-sm font-semibold text-gold underline" onClick={async()=>{await createClient().auth.signOut();location.href='/cliente/login'}}>Sair da conta</button></div>
         {error && <Alert tone="danger">{error}</Alert>}
+        {!accountReady&&!accountError&&<p className="text-sm text-center text-muted">Consultando seu agendamento…</p>}
+        {accountError&&<Alert tone="danger">{accountError} <button type="button" className="underline font-semibold" onClick={()=>setRefresh(n=>n+1)}>Tentar novamente</button></Alert>}
+        {existing&&<Alert tone="gold"><strong>Você já tem um horário reservado.</strong><p className="mt-1">{existing.procedure_name} · {formatDateBR(existing.start_at)} às {existing.start_at.slice(11,16)}.</p><p className="mt-2">Escolha uma nova opção para substituir o horário atual. Sua reserva anterior permanece até confirmar a alteração.</p>{existing.received>0&&<p className="mt-2 font-semibold">Há pagamento registrado. Para alterar, fale com o estúdio.</p>}</Alert>}
 
         {/* Passo 1: Procedimentos */}
-        <Card className="p-5 space-y-3">
+        <Card className="p-3.5 sm:p-6 space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="font-serif text-lg font-semibold text-ink inline-flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-gold" />
+            <h2 className="font-serif text-[clamp(1.05rem,4.7vw,1.45rem)] font-bold text-ink inline-flex items-center gap-2 leading-tight">
+              <Sparkles className="w-4 h-4 text-gold shrink-0" />
               1. Escolha os procedimentos
             </h2>
-            {selectedProcs.length > 0 && (
-              <Badge tone="gold">
-                {selectedProcs.length} · {formatCents(totalPrice)}
-              </Badge>
-            )}
+
           </div>
 
           {procedures.length === 0 ? (
@@ -285,8 +305,8 @@ function AgendarContent() {
         {/* Passo 2: Data e Horário */}
         {selectedProcs.length > 0 && (
           <Card className="p-5 space-y-4">
-            <h2 className="font-serif text-lg font-semibold text-ink inline-flex items-center gap-2">
-              <Calendar className="w-4 h-4 text-gold" />
+            <h2 className="font-serif text-[clamp(1.05rem,4.7vw,1.45rem)] font-bold text-ink inline-flex items-center gap-2 leading-tight">
+              <Calendar className="w-4 h-4 text-gold shrink-0" />
               2. Escolha data e horário
             </h2>
 
@@ -343,11 +363,12 @@ function AgendarContent() {
         {selectedTime && (
           <Card className="p-5">
             <form onSubmit={handleSubmit} className="space-y-4">
-              <h2 className="font-serif text-lg font-semibold text-ink inline-flex items-center gap-2">
-                <Clock className="w-4 h-4 text-gold" />
-                3. Seus dados · {formatDateBR(date)} às {selectedTime}
+              <h2 className="font-serif text-[clamp(1.05rem,4.7vw,1.45rem)] font-bold text-ink inline-flex items-center gap-2 leading-tight">
+                <Clock className="w-4 h-4 text-gold shrink-0" />
+                3. Seus dados
               </h2>
 
+              <p className="text-sm font-medium text-muted">{formatDateBR(date)} às {selectedTime}</p>
               <Field label="Seu nome completo">
                 <Input
                   required
@@ -388,8 +409,8 @@ function AgendarContent() {
                 <strong className="text-ink text-base">{formatCents(totalPrice)}</strong>
               </div>
 
-              <Button type="submit" fullWidth size="lg" disabled={submitting}>
-                {submitting ? 'Confirmando...' : 'Confirmar agendamento'}
+              <Button type="submit" fullWidth size="lg" disabled={submitting||!accountReady||Boolean(existing&&existing.received>0)}>
+                {submitting ? 'Confirmando...' : existing ? 'Substituir agendamento' : 'Confirmar agendamento'}
               </Button>
             </form>
           </Card>

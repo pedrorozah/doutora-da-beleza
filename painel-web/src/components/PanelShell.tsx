@@ -12,6 +12,7 @@ import {
   Check,
   ExternalLink,
   Shield,
+  Star,
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import type { Profile } from '@/lib/types';
@@ -51,6 +52,7 @@ export function PanelShell({
       icon: Sparkles,
       visible: isOwner || Boolean(profile.permissions?.procedures),
     },
+    {href:'/painel/avaliacoes',label:'Avaliações',icon:Star,visible:isOwner||Boolean(profile.permissions?.testimonials)},
     {
       href: '/painel/configuracoes',
       label: 'Configurações',
@@ -219,7 +221,7 @@ export function PanelShell({
             <Link
               key={item.href}
               href={item.href}
-              className={`flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-[11px] font-medium transition-colors ${
+              className={`flex flex-col items-center gap-0.5 px-1 sm:px-3 py-1.5 rounded-xl text-[10px] sm:text-[11px] font-medium transition-colors ${
                 active ? 'text-gold bg-gold-light/60' : 'text-muted'
               }`}
             >
@@ -230,7 +232,7 @@ export function PanelShell({
         })}
         <Link
           href="/agendar"
-          className="flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-[11px] font-medium text-muted"
+          className="flex flex-col items-center gap-0.5 px-1 sm:px-3 py-1.5 rounded-xl text-[10px] sm:text-[11px] font-medium text-muted"
         >
           <ExternalLink className="w-5 h-5" />
           <span>Agendar</span>

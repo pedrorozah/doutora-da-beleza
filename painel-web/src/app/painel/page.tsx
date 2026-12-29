@@ -12,6 +12,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Trash2,
+  Copy,
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import {
@@ -165,6 +166,14 @@ export default function AgendaPage() {
     }
   }
 
+  function reviewLink(token:string){
+    const base=process.env.NEXT_PUBLIC_SITE_URL||(typeof window!=='undefined'&&['localhost','127.0.0.1'].includes(window.location.hostname)?'http://localhost:4321':'https://doutora-da-beleza.vercel.app');
+    const url=new URL('/avaliar',base);url.searchParams.set('token',token);return url.href;
+  }
+  async function copyReview(token:string){
+    try{await navigator.clipboard.writeText(reviewLink(token));setFeedback({tone:'success',text:'Link individual de avaliação copiado.'})}
+    catch{setFeedback({tone:'danger',text:'Não foi possível copiar. Utilize o botão de WhatsApp.'})}
+  }
   async function updateStatus(appt: AppointmentRow, status: 'concluido' | 'cancelado') {
     const supabase = createClient();
     const updates =
@@ -172,7 +181,7 @@ export default function AgendaPage() {
         ? { status, received: appt.price }
         : { status };
 
-    const { error } = await supabase.from('appointments').update(updates).eq('id', appt.id);
+    const { data: updated, error } = await supabase.from('appointments').update(updates).eq('id', appt.id).eq('status','agendado').select('review_token').single();
     if (error) {
       setFeedback({ tone: 'danger', text: 'Erro ao atualizar status.' });
       return;
@@ -193,7 +202,7 @@ export default function AgendaPage() {
 
     setFeedback({
       tone: 'success',
-      text: status === 'concluido' ? 'Atendimento concluído.' : 'Atendimento cancelado.',
+      text: status === 'concluido' ? (updated?.review_token?'Atendimento concluído. Link de avaliação gerado.':'Atendimento concluído. Não foi possível obter o link.') : 'Atendimento cancelado.',
     });
     loadDay();
   }
@@ -343,7 +352,9 @@ export default function AgendaPage() {
             const wppLink = client?.phone
               ? buildWhatsappLink(
                   client.phone,
-                  `Olá ${client.name}! Confirmando seu atendimento de ${a.procedure_name} em ${formatDateBR(
+                  a.status==='concluido'&&a.review_token
+                    ? `Olá ${client.name}! Obrigada pelo atendimento de ${a.procedure_name}. Avalie sua experiência: ${reviewLink(a.review_token)}`
+                    : `Olá ${client.name}! Confirmando seu atendimento de ${a.procedure_name} em ${formatDateBR(
                     a.start_at.slice(0, 10)
                   )} às ${a.start_at.slice(11, 16)}.`
                 )
@@ -397,6 +408,7 @@ export default function AgendaPage() {
                       </Button>
                     </>
                   )}
+                  {a.status==='concluido'&&a.review_token&&<Button size="sm" variant="secondary" onClick={()=>copyReview(a.review_token!)}><Copy className="w-3.5 h-3.5"/>Copiar link de avaliação</Button>}
                   {wppLink && (
                     <a
                       href={wppLink}
@@ -405,7 +417,7 @@ export default function AgendaPage() {
                       className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-success-bg text-success border border-success/20 hover:bg-success hover:text-white transition-colors"
                     >
                       <MessageCircle className="w-3.5 h-3.5" />
-                      WhatsApp
+                      {a.status==='concluido'&&a.review_token?'Enviar avaliação':'WhatsApp'}
                     </a>
                   )}
                 </div>

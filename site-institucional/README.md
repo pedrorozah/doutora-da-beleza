@@ -50,7 +50,7 @@ Os arquivos prontos para publicação em qualquer servidor ou CDN (Cloudflare Pa
 
 ## Rodapé institucional
 
-O footer organiza marca e mensagem institucional, contato com ícones e localização em três colunas no desktop e blocos empilhados no celular. Telefone, Instagram e endereço são sincronizados com a API pública, preservando fallbacks. Mantém copyright, avaliação e acesso administrativo.
+O footer organiza marca e mensagem institucional, contato com ícones e localização em três colunas no desktop e blocos empilhados no celular. Telefone, Instagram e endereço são sincronizados com a API pública, preservando fallbacks. Mantém o copyright; nesta atualização, o envio de avaliações é exclusivo do link individual e o acesso administrativo não é exibido.
 
 ## Galeria dos procedimentos
 
@@ -84,3 +84,7 @@ A revelação dura 1,6 s e aguarda a foto ativa carregar (ou o fallback de erro)
 - Depoimento: card e modal claros, somente avaliações aprovadas; foto ausente usa fundo decorativo.
 - Avaliação: formulário público responsivo, estrelas, comentário, grid de até seis fotos com etapa e consentimento.
 - Não há alteração de esquema, API, autenticação ou código do painel. A avaliação anônima não identifica atendimento/cliente; vinculação por token exige evolução do backend.
+
+## Atualização de homologação — categorias e avaliações autenticadas
+
+O frontend consome categorias dinâmicas e fotos com etapa explícita (Antes/Depois) do painel Next.js. O ticker continua durante o hover, o mapa usa o endereço cadastrado em iframe Google Maps e o rodapé não expõe administração ou envio de avaliação. A rota /avaliar é acessada pelo link individual, exige conta de cliente verificada, lista apenas atendimentos pendentes, e preenche procedimento(s) e data a partir da API. Consulte `../painel-web/README.md` para o fluxo e implantação da migração 003.

@@ -12,7 +12,9 @@ export default async function PainelLayout({
 }) {
   const profile = await getCurrentMember();
   if (!profile) {
-    redirect('/login');
+    const supabase = await createServerSupabase();
+    const {data:{user}} = await supabase.auth.getUser();
+    redirect(user ? '/cliente/login' : '/login');
   }
 
   const supabase = await createServerSupabase();

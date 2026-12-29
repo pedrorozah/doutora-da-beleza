@@ -138,12 +138,12 @@ const categories=[['todos','Todos'],['estetica','Facial'],['cilios','Cílios'],[
   (()=>{
     const $=id=>document.getElementById(id),deck=$('featured-procedures-grid'),dots=$('procedure-dots');
     const seq=$('procedure-sequence'),gallery=$('procedure-gallery'),phone=matchMedia('(max-width:767px)');
-    const labels={estetica:'Facial',cilios:'Cílios',cabelo:'Cabelo',unhas:'Unhas'};
+    let labels={estetica:'Facial',cilios:'Cílios',cabelo:'Cabelo',unhas:'Unhas'};
     const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     const money=n=>(Number(n||0)/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
     const price=p=>Number(p.promo_price)>0&&Number(p.promo_price)<Number(p.price)?'<s class="text-neutral-500 text-sm mr-2">'+money(p.price)+'</s><span class="text-emerald-600">'+money(p.promo_price)+'</span>':Number(p.price)>0?money(p.price):'Consulte o estúdio';
     let procs=[],packages=[],origin='',category='todos',filtered=[],active=0,current=null,photos=[],photoIndex=0,opener=null,priorOverflow='',switching=false,touch=null,swipeAt=0;
-    const url=raw=>{try{const x=new URL(raw,origin||location.origin);return /^https?:$/.test(x.protocol)?x.href:''}catch{return ''}};
+    const url=raw=>{if(!raw)return '';try{const x=new URL(raw,origin||location.origin);return /^https?:$/.test(x.protocol)?x.href:''}catch{return ''}};
     const photoList=p=>[...new Set((p.photos?.length?p.photos.map(x=>x.url):[p.photo_url]).filter(Boolean).map(url).filter(Boolean))];
     const cardPhoto=(src,name)=>'<span class="fallback-photo" aria-hidden="true">✦</span>'+(src?'<img src="'+esc(src)+'" alt="'+esc(name)+'" loading="lazy">':'');
     const mod=(n,m)=>((n%m)+m)%m,clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),distance=(i,p,n)=>n<3?i-p:mod(i-p+n/2,n)-n/2;
@@ -185,12 +185,12 @@ const categories=[['todos','Todos'],['estetica','Facial'],['cilios','Cílios'],[
     const procedureMotion=makeDeck(deck,dots,i=>active=i),packageMotion=makeDeck($('public-packages-grid'),$('package-dots'));
     const flipHint='<svg class="flip-hint" viewBox="0 0 40 28" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h14a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H3z" fill="#0a0a0a80"/><path d="M12 11.5h3.5M12 15h3.5M12 18.5h3.5" stroke-width="1.5"/><path d="M3 5h14a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H3z" fill="currentColor" class="flip-hint-cover"/><path d="M26 15h10M32 11l4 4-4 4" class="flip-hint-arrow"/></svg>';
     function render(){
-      filtered=procs.filter(p=>category==='todos'||(p.category||'estetica')===category);active=0;
+      filtered=procs.filter(p=>category==='todos'||String(p.category||'')===category);active=0;
       $('procedures-loading-state').classList.add('hidden');deck.classList.toggle('hidden',!filtered.length);$('procedures-empty-state').classList.toggle('hidden',!!filtered.length);
       if(!filtered.length)$('procedures-empty-state').textContent='Nenhum serviço disponível nesta categoria no momento.';
       deck.innerHTML=filtered.map(p=>{
-        const pics=photoList(p),id=Number(p.id);
-        return `<article class="procedure-deck-item" data-deck-card data-id="${id}" data-flipped="false"><div class="procedure-flip"><div class="procedure-face">${cardPhoto(pics[0],p.name)}<div class="face-top"><span><em>C</em>ONHEÇA</span>${flipHint}</div><div class="face-caption">${esc(p.name)}<span class="block md:hidden text-xs font-sans font-normal mt-2">Toque para ver detalhes</span></div></div><div class="procedure-face procedure-back">${cardPhoto(pics.at(-1),p.name)}<div class="face-top"><span><em>D</em>ETALHES</span></div><button class="flip-action" type="button" data-procedure-open="${id}" aria-haspopup="dialog" aria-label="Ver procedimento: ${esc(p.name)}"><span class="flip-action-base" aria-hidden="true">Ver procedimento</span><span class="flip-action-fill">Ver procedimento</span><span class="flip-action-edge" aria-hidden="true"></span></button></div></div></article>`;
+        const before=url(p.photos?.find(ph=>ph.stage==='before')?.url||''),after=url(p.photos?.find(ph=>ph.stage==='after')?.url||''),id=Number(p.id);
+        return `<article class="procedure-deck-item" data-deck-card data-id="${id}" data-flipped="false"><div class="procedure-flip"><div class="procedure-face">${cardPhoto(before,p.name+' — antes')}<div class="face-top"><span><em>A</em>NTES</span>${flipHint}</div><div class="face-caption">${esc(p.name)}<span class="block md:hidden text-xs font-sans font-normal mt-2">Toque para ver detalhes</span></div></div><div class="procedure-face procedure-back">${cardPhoto(after,p.name+' — depois')}<div class="face-top"><span><em>D</em>EPOIS</span></div><button class="flip-action" type="button" data-procedure-open="${id}" aria-haspopup="dialog" aria-label="Ver procedimento: ${esc(p.name)}"><span class="flip-action-base" aria-hidden="true">Ver procedimento</span><span class="flip-action-fill">Ver procedimento</span><span class="flip-action-edge" aria-hidden="true"></span></button></div></div></article>`;
       }).join('');
       dots.innerHTML=filtered.length>1?filtered.map((p,i)=>'<button class="procedure-dot" type="button" aria-label="Mostrar '+esc(p.name)+'" data-deck-index="'+i+'"></button>').join(''):'';
       deck.dataset.stacked=String(filtered.length>1);procedureMotion.reset();
@@ -200,13 +200,22 @@ const categories=[['todos','Todos'],['estetica','Facial'],['cilios','Cílios'],[
       $('public-packages-grid').innerHTML=packages.map((p,i)=>{const featured=!!(p.is_featured||p.featured);return `<div data-deck-card class="package-slide"><article class="package-card combo-enter" data-featured="${featured}" style="--delay:${1050+i*60}ms">${featured?'<span class="self-start mb-3 rounded-full bg-gold px-3 py-1 text-[11px] font-bold uppercase tracking-wide whitespace-nowrap">Mais procurado</span>':''}<span class="text-[11px] uppercase tracking-wide font-bold">${String(i+1).padStart(2,'0')} · ${Number(p.total_sessions||0)} sessões · ${esc(labels[p.procedure_category]||'Estúdio')}</span><h3 class="font-serif text-xl xl:text-2xl font-bold leading-snug mt-3">${esc(p.name)}</h3><p class="text-sm text-neutral-700 leading-relaxed mt-2 mb-6">${esc(p.notes||p.procedure_name||'')}</p><div class="mt-auto flex items-center justify-between flex-wrap gap-3"><strong class="text-lg sm:text-xl">${money(p.price)}</strong><button type="button" data-open-packages aria-label="Agendar ${esc(p.name)}">Agendar</button></div></article></div>`}).join('');
       $('public-packages-grid').dataset.stacked=String(packages.length>1);$('package-dots').innerHTML=packages.length>1?packages.map((p,i)=>'<button class="procedure-dot" data-deck-index="'+i+'" aria-label="Mostrar '+esc(p.name)+'"></button>').join(''):'';packageMotion.reset(Math.max(0,packages.findIndex(p=>p.is_featured||p.featured)));window.dispatchEvent(new Event('prototype-decks-ready'));
     }
-    function applyData(data){if(data.error){$('procedures-loading-state').classList.add('hidden');$('procedures-empty-state').classList.remove('hidden');$('procedures-empty-state').textContent='Não foi possível carregar os serviços. Tente novamente pelo catálogo.';return}origin=data.apiOrigin||origin;procs=data.procedures||[];packages=data.packages||[];render();renderPackages()}
+    function applyData(data){if(data.error){$('procedures-loading-state').classList.add('hidden');$('procedures-empty-state').classList.remove('hidden');$('procedures-empty-state').textContent='Não foi possível carregar os serviços. Tente novamente pelo catálogo.';return}origin=data.apiOrigin||origin;procs=data.procedures||[];packages=data.packages||[];
+      if(Array.isArray(data.categories)){
+        labels=Object.fromEntries(data.categories.map(c=>[String(c.id),String(c.name)]));
+        if(category!=='todos'&&!Object.hasOwn(labels,category))category='todos';
+        const tabs=$('catalog-category-tabs');tabs.replaceChildren();
+        for(const [value,label] of [['todos','Todos'],...Object.entries(labels)]){
+          const b=document.createElement('button');b.type='button';b.dataset.categoryTab=value;b.className='procedure-tab';b.textContent=label;b.setAttribute('aria-pressed',String(category===value));tabs.append(b);
+        }
+      }
+      render();renderPackages()}
     window.addEventListener('procedures-loaded',e=>applyData(e.detail));
-    document.querySelectorAll('[data-category-tab]').forEach(b=>b.addEventListener('click',()=>{
+    $('catalog-category-tabs').addEventListener('click',e=>{const b=e.target.closest('[data-category-tab]');if(!b)return;
       const tabs=[...document.querySelectorAll('[data-category-tab]')],before=tabs.map(x=>x.getBoundingClientRect());category=b.dataset.categoryTab;
       tabs.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));render();
       if(!matchMedia('(prefers-reduced-motion:reduce)').matches)tabs.forEach((x,i)=>{const r=x.getBoundingClientRect();x.animate([{transform:`translate(${before[i].x-r.x}px,${before[i].y-r.y}px)`},{transform:'none'}],{duration:280,easing:'cubic-bezier(.23,1,.32,1)'})});
-    }));
+    });
     deck.addEventListener('click',e=>{
       const card=e.target.closest('[data-id]');if(!card)return;
       const i=filtered.findIndex(p=>String(p.id)===card.dataset.id);if(i<0)return;
@@ -220,10 +229,10 @@ const categories=[['todos','Todos'],['estetica','Facial'],['cilios','Cílios'],[
     const bookLink=id=>{const u=new URL(window.__resolvedBookingUrl||bookingUrl,location.href);u.searchParams.set('procs',id);return u.href};
     function showPhoto(index){
       photoIndex=Math.min(Math.max(index,0),photos.length-1);if(!photos.length)photoIndex=0;
-      const has=!!photos.length,src=photos[photoIndex],image=$('sequence-image'),gimage=$('procedure-gallery-photo');
+      const has=!!photos.length,src=photos[photoIndex],stage=current?.photos?.find(ph=>url(ph.url)===src)?.stage,stageLabel=stage==='before'?'Antes':stage==='after'?'Depois':'',image=$('sequence-image'),gimage=$('procedure-gallery-photo');
       image.hidden=!has;$('sequence-no-photo').classList.toggle('hidden',has);
-      if(has){image.src=src;image.alt=current.name+' — foto '+(photoIndex+1);gimage.hidden=false;gimage.src=src;gimage.alt=image.alt;$('procedure-gallery-error').hidden=true}
-      $('sequence-caption').textContent=has?(photoIndex+1)+' de '+photos.length:'Sem fotos';
+      if(has){image.src=src;image.alt=current.name+' — '+(stageLabel||'foto '+(photoIndex+1));gimage.hidden=false;gimage.src=src;gimage.alt=image.alt;$('procedure-gallery-error').hidden=true}
+      $('sequence-caption').textContent=has?(stageLabel?stageLabel+' · ':'')+(photoIndex+1)+' de '+photos.length:'Sem fotos';
       $('procedure-gallery-counter').textContent=(photoIndex+1)+' / '+photos.length;
       for(const modal of [seq,gallery]){
         const prev=modal.querySelector('[data-sequence-prev],[data-gallery-prev]'),next=modal.querySelector('[data-sequence-next],[data-gallery-next]');
@@ -235,8 +244,8 @@ const categories=[['todos','Todos'],['estetica','Facial'],['cilios','Cílios'],[
     function openSequence(p,trigger){
       if(seq.open||gallery.open)return;current=p;photos=photoList(p);opener=trigger;priorOverflow=document.body.style.overflow;document.body.style.overflow='hidden';
       $('sequence-title').textContent=$('procedure-gallery-title').textContent=p.name;
-      $('sequence-category').textContent=labels[p.category]||'Facial';
-      $('procedure-gallery-category').textContent=(labels[p.category]||'Facial')+' · '+Number(p.duration||0)+' min';
+      $('sequence-category').textContent=p.category_name||labels[p.category]||'Sem categoria';
+      $('procedure-gallery-category').textContent=(p.category_name||labels[p.category]||'Sem categoria')+' · '+Number(p.duration||0)+' min';
       $('sequence-description').textContent=$('procedure-gallery-description').textContent=p.description||'';
       $('sequence-duration').textContent=Number(p.duration||0)+' min';
       $('sequence-price').innerHTML=$('procedure-gallery-price').innerHTML=price(p);

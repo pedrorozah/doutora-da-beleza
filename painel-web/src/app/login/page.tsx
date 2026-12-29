@@ -3,14 +3,12 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Lock, Mail, User, CheckCircle2, AlertCircle, ExternalLink } from 'lucide-react';
+import { Lock, Mail, CheckCircle2, AlertCircle, ExternalLink } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { Alert, Button, Card, Field, Input } from '@/components/ui';
 
 export default function LoginPage() {
   const router = useRouter();
-  const [mode, setMode] = useState<'login' | 'signup'>('login');
-  const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -27,37 +25,16 @@ export default function LoginPage() {
 
     try {
       const supabase = createClient();
-      if (mode === 'login') {
         const { error: signInErr } = await supabase.auth.signInWithPassword({
           email: email.trim(),
           password,
         });
         if (signInErr) throw signInErr;
+        const {data:{user}}=await supabase.auth.getUser();
+        const {data:profile}=user?await supabase.from('profiles').select('role,active').eq('id',user.id).maybeSingle():{data:null};
+        if(!profile?.active||!['owner','staff'].includes(profile.role)){await supabase.auth.signOut();throw new Error('Este acesso é reservado à equipe. Para agendar, use sua conta de cliente.');}
         router.replace('/painel');
         router.refresh();
-      } else {
-        if (password.length < 8) {
-          throw new Error('A senha deve ter pelo menos 8 caracteres.');
-        }
-        const { data, error: signUpErr } = await supabase.auth.signUp({
-          email: email.trim(),
-          password,
-          options: {
-            data: { full_name: fullName.trim() },
-          },
-        });
-        if (signUpErr) throw signUpErr;
-
-        if (data.session) {
-          router.replace('/painel');
-          router.refresh();
-        } else {
-          setInfo(
-            'Conta criada! Verifique seu e-mail para confirmar o cadastro e depois faça login.'
-          );
-          setMode('login');
-        }
-      }
     } catch (err) {
       setError(
         err instanceof Error ? err.message : 'Não foi possível autenticar. Confira os dados.'
@@ -118,54 +95,11 @@ export default function LoginPage() {
         </div>
 
         <Card className="p-6 space-y-5">
-          <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-subtle border border-line">
-            <button
-              type="button"
-              onClick={() => {
-                setMode('login');
-                setError('');
-              }}
-              className={`py-2 text-sm font-medium rounded-lg transition-colors ${
-                mode === 'login' ? 'bg-white text-ink shadow-card' : 'text-muted'
-              }`}
-            >
-              Entrar
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setMode('signup');
-                setError('');
-              }}
-              className={`py-2 text-sm font-medium rounded-lg transition-colors ${
-                mode === 'signup' ? 'bg-white text-ink shadow-card' : 'text-muted'
-              }`}
-            >
-              Criar conta
-            </button>
-          </div>
 
           {error && <Alert tone="danger">{error}</Alert>}
           {info && <Alert tone="success">{info}</Alert>}
 
           <form onSubmit={handleSubmit} className="space-y-4">
-            {mode === 'signup' && (
-              <Field
-                label="Nome completo"
-                hint="O primeiro cadastro do sistema recebe automaticamente acesso total (Dona)."
-              >
-                <div className="relative">
-                  <User className="w-4 h-4 text-muted absolute left-3.5 top-3" />
-                  <Input
-                    required
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                    placeholder="Ex.: Dra. Ana"
-                    className="pl-10"
-                  />
-                </div>
-              </Field>
-            )}
 
             <Field label="E-mail">
               <div className="relative">
@@ -197,14 +131,9 @@ export default function LoginPage() {
             </Field>
 
             <Button type="submit" fullWidth size="lg" disabled={loading}>
-              {loading
-                ? 'Aguarde...'
-                : mode === 'login'
-                ? 'Entrar no painel'
-                : 'Criar conta'}
+              {loading?'Aguarde...':'Entrar no painel'}
             </Button>
 
-            {mode === 'login' && (
               <button
                 type="button"
                 onClick={handleResetPassword}
@@ -212,7 +141,6 @@ export default function LoginPage() {
               >
                 Esqueci minha senha
               </button>
-            )}
           </form>
         </Card>
 

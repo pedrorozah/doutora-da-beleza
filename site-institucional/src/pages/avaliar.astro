@@ -3,11 +3,40 @@ import Layout from '../layouts/Layout.astro';
 import Header from '../components/Header.astro';
 import { API_URL, BOOKING_URL } from '../config/urls.js';
 ---
-<Layout title="Avaliações · Doutoras da Beleza" description="Compartilhe sua experiência com a Doutoras da Beleza.">
+<Layout privatePage title="Avaliações · Doutoras da Beleza" description="Compartilhe sua experiência com a Doutoras da Beleza.">
   <Header compact apiUrl={API_URL} bookingUrl={BOOKING_URL} />
   <main class="w-full max-w-[29rem] mx-auto px-5 pt-28 pb-16">
     <h1 class="review-title"><span class="review-title-band" aria-hidden="true"></span><span class="review-title-text">Avaliações</span></h1>
-    <form id="form-review" class="space-y-10 mt-9">
+    <section id="review-auth" class="mt-8 space-y-4">
+      <h2 class="review-heading text-center">Entre na sua <em>conta</em></h2>
+      <p class="text-sm text-center text-neutral-600">Use a mesma conta do agendamento para acessar seus atendimentos pendentes.</p>
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" id="review-login-mode" aria-pressed="true" class="review-auth-tab">Entrar</button>
+        <button type="button" id="review-signup-mode" aria-pressed="false" class="review-auth-tab">Criar conta</button>
+      </div>
+      <form id="review-auth-form" class="space-y-4">
+        <label id="review-name-label" class="hidden text-sm font-semibold">Nome completo<input id="review-auth-name" type="text" maxlength="120" autocomplete="name" class="review-data-input"/></label>
+        <label class="block text-sm font-semibold">E-mail<input id="review-auth-email" required type="email" autocomplete="email" maxlength="254" class="review-data-input"/></label>
+        <label class="block text-sm font-semibold">Senha<input id="review-auth-password" required type="password" autocomplete="current-password" minlength="8" maxlength="128" class="review-data-input"/></label>
+        <p id="review-auth-status" class="hidden text-sm text-neutral-700" role="status"></p>
+        <button id="review-auth-submit" type="submit" class="w-full rounded-full bg-obsidian text-white px-6 py-3.5 font-semibold">Entrar</button>
+      </form>
+    </section>
+    <section id="review-pending-state" class="hidden mt-8 text-center space-y-4" aria-live="polite"></section>
+    <form id="form-review" class="hidden space-y-10 mt-9">
+      <div class="space-y-5">
+        <label id="review-choose-label" class="hidden">
+          <span class="review-heading block text-xl">Atendimento a avaliar</span>
+          <select id="review-choose" class="review-data-input"></select>
+        </label>
+        <label class="block"><span class="review-heading block text-lg">O procedimento (s)</span>
+          <textarea id="review-procedure-value" readonly rows="2" class="review-data-input resize-none"></textarea>
+        </label>
+        <label class="block"><span class="review-heading block text-lg">Data de Atendimento</span>
+          <input id="review-date-value" readonly class="review-data-input"/>
+        </label>
+        <button type="button" id="review-signout" class="text-xs text-gold-dark underline">Trocar de conta</button>
+      </div>
       <fieldset class="text-center">
         <legend class="review-heading mx-auto text-[1.65rem]">Sua <em>experiência</em></legend>
         <div class="review-stars" aria-label="Nota de 1 a 5 estrelas">
@@ -58,6 +87,9 @@ import { API_URL, BOOKING_URL } from '../config/urls.js';
 @keyframes review-shimmer{from{background-position:200% 0}to{background-position:0 0}}
 .review-heading{font-family:"Playfair Display",Georgia,serif;font-size:1.5rem;font-weight:700;color:#0a0a0a;line-height:1.2}
 .review-heading em{color:#7e5c14}
+.review-data-input{display:block;width:100%;margin-top:8px;padding:10px 12px;border:1px solid #dfcea0;border-radius:10px;background:#fff;color:#0a0a0a;font-size:15px;font-weight:500}.review-data-input:focus{outline:2px solid #b88d1d;outline-offset:2px}.review-data-input[readonly]{background:#fbf6ec;color:#50473b}
+.review-auth-tab{border:1px solid #dfcea0;border-radius:10px;padding:10px;font-weight:600;font-size:14px}.review-auth-tab[aria-pressed=true]{background:#fbf6ec;border-color:#b88d1d;color:#7e5c14}
+
 .review-stars{display:flex;justify-content:center;margin-top:12px;gap:3px}
 .review-star{width:clamp(43px,14vw,66px);padding:4px;cursor:pointer;text-align:center;border-radius:10px;color:#6b5d4c;display:grid;gap:4px;transition:transform .15s ease-out}.review-star:active{transform:scale(.95)}
 .review-star svg{width:100%;fill:#fff;stroke:#888;stroke-width:.8;transition:fill .15s,stroke .15s}
@@ -77,7 +109,51 @@ import { API_URL, BOOKING_URL } from '../config/urls.js';
     const grid=document.getElementById('review-photo-grid'), input=document.getElementById('review-photos');
     const consent=document.getElementById('photo-consent'), consentLabel=document.getElementById('photo-consent-label');
     const error=document.getElementById('review-error'), photos=[];
-    let processing=false, sending=false;
+    let processing=false, sending=false, accessToken='', pending=[], selected=null, signup=false;
+    const reviewToken=new URLSearchParams(location.search).get('token')||null;
+    const auth=document.getElementById('review-auth'),authForm=document.getElementById('review-auth-form');
+    const status=document.getElementById('review-auth-status'),pendingState=document.getElementById('review-pending-state');
+    const chooser=document.getElementById('review-choose'),chooseLabel=document.getElementById('review-choose-label');
+    function authStatus(message){status.textContent=message;status.classList.toggle('hidden',!message)}
+    function setMode(value){signup=value;document.getElementById('review-login-mode').setAttribute('aria-pressed',String(!value));document.getElementById('review-signup-mode').setAttribute('aria-pressed',String(value));const label=document.getElementById('review-name-label');label.classList.toggle('hidden',!value);label.classList.toggle('block',value);document.getElementById('review-auth-name').required=value;document.getElementById('review-auth-password').autocomplete=value?'new-password':'current-password';document.getElementById('review-auth-submit').textContent=value?'Criar conta':'Entrar';authStatus('')}
+    document.getElementById('review-login-mode').addEventListener('click',()=>setMode(false));
+    document.getElementById('review-signup-mode').addEventListener('click',()=>setMode(true));
+    function formatDate(v){const m=String(v).match(/^(\d{4})-(\d{2})-(\d{2})/);return m?m[3]+'/'+m[2]+'/'+m[1]:''}
+    function choose(){
+      selected=pending.find(p=>String(p.id)===chooser.value)||pending[0]||null;
+      document.getElementById('review-procedure-value').value=selected?.procedure_name||'';
+      document.getElementById('review-date-value').value=selected?formatDate(selected.start_at):'';
+    }
+    chooser.addEventListener('change',choose);
+    function logout(){accessToken='';selected=null;pending=[];form.reset();photos.forEach(p=>URL.revokeObjectURL(p.url));photos.length=0;updatePhotos();updateStars();auth.classList.remove('hidden');form.classList.add('hidden');pendingState.classList.add('hidden');setMode(false)}
+    document.getElementById('review-signout').addEventListener('click',logout);
+    async function getPending(){
+      const url=new URL(API_URL+'/reviews',location.href);if(reviewToken)url.searchParams.set('token',reviewToken);
+      const res=await fetch(url,{headers:{Authorization:'Bearer '+accessToken},cache:'no-store'});const data=await res.json();
+      if(!res.ok)throw new Error(data.error||'Não foi possível identificar seus atendimentos.');
+      pending=Array.isArray(data.pending)?data.pending:[];
+      auth.classList.add('hidden');
+      if(!pending.length){
+        form.classList.add('hidden');pendingState.replaceChildren();
+        const title=document.createElement('h2');title.className='review-heading';title.textContent='Nenhuma avaliação pendente';
+        const text=document.createElement('p');text.className='text-sm text-neutral-600';text.textContent='Este atendimento não está disponível para avaliação, já foi avaliado ou pertence a outra conta.';
+        const btn=document.createElement('button');btn.type='button';btn.className='text-sm underline text-gold-dark';btn.textContent='Trocar de conta';btn.addEventListener('click',logout);
+        pendingState.append(title,text,btn);pendingState.classList.remove('hidden');return;
+      }
+      chooser.replaceChildren();for(const p of pending){const option=document.createElement('option');option.value=String(p.id);option.textContent=p.procedure_name+' · '+formatDate(p.start_at);chooser.append(option);}
+      chooseLabel.classList.toggle('hidden',pending.length<=1);chooseLabel.classList.toggle('block',pending.length>1);
+      choose();pendingState.classList.add('hidden');form.classList.remove('hidden');
+    }
+    authForm.addEventListener('submit',async e=>{
+      e.preventDefault();const button=document.getElementById('review-auth-submit');button.disabled=true;authStatus('Aguarde…');
+      try{
+        const res=await fetch(API_URL+'/customer-auth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode:signup?'signup':'login',name:document.getElementById('review-auth-name').value,email:document.getElementById('review-auth-email').value,password:document.getElementById('review-auth-password').value})});
+        const data=await res.json();if(!res.ok||!data.ok)throw new Error(data.error||'Não foi possível autenticar.');
+        document.getElementById('review-auth-password').value='';
+        if(signup){setMode(false);authStatus(data.message||'Confirme seu e-mail e entre novamente.');return}
+        accessToken=data.access_token;await getPending();
+      }catch(err){accessToken='';authStatus(err.message||'Não foi possível entrar.')}finally{button.disabled=false}
+    });
     const showError=message=>{error.textContent=message;error.classList.toggle('hidden',!message)};
     const updateStars=()=>{
       const rating=Number(form.querySelector('input[name=rating]:checked')?.value||0);
@@ -110,7 +186,10 @@ import { API_URL, BOOKING_URL } from '../config/urls.js';
       const source=URL.createObjectURL(file);
       try{const img=new Image();img.src=source;await img.decode();const scale=Math.min(1,1600/Math.max(img.naturalWidth,img.naturalHeight));
         const c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.naturalWidth*scale));c.height=Math.max(1,Math.round(img.naturalHeight*scale));const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height);
-        const blob=await new Promise(res=>c.toBlob(res,'image/jpeg',.85));if(!blob||blob.size>5*1024*1024)throw new Error('Não foi possível preparar esta foto.');
+        let blob=null;
+        for(const quality of [.85,.72,.58,.46,.35]){blob=await new Promise(res=>c.toBlob(res,'image/jpeg',quality));if(blob&&blob.size<=480*1024)break}
+        while(blob&&blob.size>480*1024&&Math.max(c.width,c.height)>400){const copy=document.createElement('canvas');copy.width=Math.round(c.width*.8);copy.height=Math.round(c.height*.8);copy.getContext('2d').drawImage(c,0,0,copy.width,copy.height);c.width=copy.width;c.height=copy.height;c.getContext('2d').drawImage(copy,0,0);blob=await new Promise(res=>c.toBlob(res,'image/jpeg',.6))}
+        if(!blob||blob.size>480*1024)throw new Error('Não foi possível preparar esta foto.');
         const data=await readData(blob);return {url:URL.createObjectURL(blob),data,stage:''};
       }finally{URL.revokeObjectURL(source)}
     }
@@ -126,16 +205,16 @@ import { API_URL, BOOKING_URL } from '../config/urls.js';
       try{for(const file of files){photos.push(await preparePhoto(file));consent.checked=false}}catch(e){showError(e.message||'Não foi possível carregar a foto.')}finally{processing=false;submit.disabled=false;updatePhotos()}
     });
     form.addEventListener('submit',async e=>{
-      e.preventDefault();if(processing||sending)return;showError('');
+      e.preventDefault();if(processing||sending||!selected||!accessToken)return;showError('');
       const rating=Number(form.querySelector('input[name=rating]:checked')?.value||0),comment=document.getElementById('comment').value.trim();
       if(!rating||comment.length<3){showError('Selecione uma nota e escreva ao menos 3 caracteres.');return}
       if(photos.some(p=>!p.stage)||photos.length&&!consent.checked){showError('Identifique as fotos e autorize a publicação antes de enviar.');return}
-      const payload={client_name:'Avaliação anônima',procedure_name:'',rating,comment,avatar_url:'',photo_consent:consent.checked,photos:photos.map(({stage,data})=>({stage,data}))};
+      const payload={appointment_id:selected.id,token:reviewToken,rating,comment,photo_consent:consent.checked,photos:photos.map(({stage,data})=>({stage,data}))};
       sending=true;const controls=[...form.querySelectorAll('input,textarea,button,select')];controls.forEach(el=>el.disabled=true);submit.textContent='Enviando…';
       try{
-        const res=await fetch(API_URL+'/testimonials',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
-        const result=await res.json().catch(()=>({}));if(!res.ok||result.ok!==true)throw new Error(result.error||'Não foi possível enviar sua avaliação. Tente novamente.');
-        form.classList.add('hidden');document.getElementById('review-success').classList.remove('hidden');photos.forEach(p=>URL.revokeObjectURL(p.url));window.scrollTo({top:0,behavior:'auto'});
+        const res=await fetch(API_URL+'/reviews',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+accessToken},body:JSON.stringify(payload)});
+        const result=await res.json().catch(()=>({}));if(res.status===401){auth.classList.remove('hidden');form.classList.add('hidden');authStatus('Sua sessão expirou. Entre novamente para continuar.');accessToken='';}if(!res.ok||result.ok!==true)throw new Error(result.error||'Não foi possível enviar sua avaliação. Tente novamente.');
+        form.classList.add('hidden');accessToken='';document.getElementById('review-success').classList.remove('hidden');photos.forEach(p=>URL.revokeObjectURL(p.url));window.scrollTo({top:0,behavior:'auto'});
       }catch(e){showError(e.message||'Não foi possível enviar sua avaliação. Tente novamente.');controls.forEach(el=>el.disabled=false);submit.textContent='Enviar avaliação';sending=false}
     });
   })();

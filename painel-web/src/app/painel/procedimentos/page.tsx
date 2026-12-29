@@ -1,11 +1,12 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
-import { Plus, Pencil, Trash2, Star, ImagePlus, Clock } from 'lucide-react';
+import Link from 'next/link';
+import { Plus, Pencil, Trash2, Star, Clock } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { formatCents, formatCurrencyInput, parseCurrencyToCents } from '@/lib/format';
-import type { Procedure, ProcedurePhoto } from '@/lib/types';
-import { Alert, Badge, Button, Card, Field, Input, Modal, Textarea } from '@/components/ui';
+import type { Procedure, ProcedurePhoto, ProcedureCategory } from '@/lib/types';
+import { Alert, Badge, Button, Card, Field, Input, Modal, Select, Textarea } from '@/components/ui';
 
 interface ProcedureWithPhotos extends Procedure {
   procedure_photos?: ProcedurePhoto[];
@@ -30,20 +31,23 @@ export default function ProcedimentosPage() {
   const [isFeatured, setIsFeatured] = useState(false);
   const [active, setActive] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const [categories,setCategories]=useState<ProcedureCategory[]>([]);
+  const [categoryId,setCategoryId]=useState('');
+  const [before,setBefore]=useState<File|null>(null);
+  const [after,setAfter]=useState<File|null>(null);
+  const [formError,setFormError]=useState('');
 
   const loadProcedures = useCallback(async () => {
     setLoading(true);
     try {
       const supabase = createClient();
-      const { data, error } = await supabase
-        .from('procedures')
-        .select('*, procedure_photos(*)')
-        .eq('deleted', false)
-        .order('is_featured', { ascending: false })
-        .order('name', { ascending: true });
-      if (error) throw error;
-      setItems((data || []) as ProcedureWithPhotos[]);
+      const [procs,cats]=await Promise.all([
+        supabase.from('procedures').select('*, procedure_photos(*), procedure_categories(id,name)').eq('deleted',false).order('is_featured',{ascending:false}).order('name'),
+        supabase.from('procedure_categories').select('id,name').order('name'),
+      ]);
+      if(procs.error||cats.error)throw procs.error||cats.error;
+      setItems((procs.data||[]) as unknown as ProcedureWithPhotos[]);
+      setCategories(cats.data||[]);
     } catch {
       setFeedback({ tone: 'danger', text: 'Não foi possível carregar procedimentos.' });
     } finally {
@@ -56,7 +60,7 @@ export default function ProcedimentosPage() {
   }, [loadProcedures]);
 
   function openNew() {
-    setEditing(null);
+    setEditing(null);setCategoryId('');setBefore(null);setAfter(null);setFormError('');
     setName('');
     setDescription('');
     setDuration('60');
@@ -69,7 +73,7 @@ export default function ProcedimentosPage() {
   }
 
   function openEdit(proc: ProcedureWithPhotos) {
-    setEditing(proc);
+    setEditing(proc);setCategoryId(proc.category_id?String(proc.category_id):'');setBefore(null);setAfter(null);setFormError('');
     setName(proc.name);
     setDescription(proc.description || '');
     setDuration(String(proc.duration));
@@ -83,12 +87,21 @@ export default function ProcedimentosPage() {
 
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
-    if (!name.trim()) return;
+    setFormError('');
+    if (!name.trim()||!categoryId){setFormError('Informe o nome e selecione uma categoria.');return;}
+    const existingBefore=editing?.procedure_photos?.find(p=>p.stage==='before');
+    const existingAfter=editing?.procedure_photos?.find(p=>p.stage==='after');
+    if((!before&&!existingBefore)||(!after&&!existingAfter)){setFormError('As fotos Antes e Depois são obrigatórias.');return;}
+    if(before&&after&&before.name===after.name&&before.size===after.size&&before.lastModified===after.lastModified){setFormError('Selecione duas fotos diferentes.');return;}
+    for(const photo of [before,after])if(photo&&(!['image/jpeg','image/png','image/webp'].includes(photo.type)||photo.size>5*1024*1024||photo.size===0)){
+      setFormError('Use imagens JPG, PNG ou WebP de até 5 MB.');return;
+    }
     setSaving(true);
     try {
       const supabase = createClient();
       const payload = {
         name: name.trim(),
+        category_id: Number(categoryId),
         description: description.trim(),
         duration: Math.max(15, Number(duration) || 60),
         price: priceCents,
@@ -98,19 +111,36 @@ export default function ProcedimentosPage() {
         active,
       };
 
-      if (editing) {
-        const { error } = await supabase.from('procedures').update(payload).eq('id', editing.id);
-        if (error) throw error;
-      } else {
-        const { error } = await supabase.from('procedures').insert(payload);
-        if (error) throw error;
+      const uploaded:string[]=[];
+      async function upload(file:File|null,stage:'before'|'after'){
+        if(!file)return null;
+        const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';
+        const path=`procedures/${crypto.randomUUID()}/${stage}.${ext}`;
+        const {error}=await supabase.storage.from('clinic-media').upload(path,file,{contentType:file.type,upsert:false});
+        if(error)throw error;
+        uploaded.push(path);
+        const {data}=supabase.storage.from('clinic-media').getPublicUrl(path);
+        return {name:file.name,mime:file.type,storage_path:path,public_url:data.publicUrl};
       }
+      let oldPaths:string[]=[];
+      try{
+        const pBefore=await upload(before,'before');
+        const pAfter=await upload(after,'after');
+        const {data,error}=await supabase.rpc('save_categorized_procedure',{p_id:editing?.id??null,p_data:payload,p_before:pBefore,p_after:pAfter});
+        if(error){
+          // A rejected database transaction leaves the new uploads unreferenced.
+          if(error.code && uploaded.length)await supabase.storage.from('clinic-media').remove(uploaded);
+          throw new Error(error.message);
+        }
+        oldPaths=Array.isArray(data?.replaced_paths)?data.replaced_paths:[];
+      }catch(e){throw e;}
+      if(oldPaths.length)await supabase.storage.from('clinic-media').remove(oldPaths);
 
       setOpenModal(false);
       setFeedback({ tone: 'success', text: 'Procedimento salvo com sucesso.' });
       loadProcedures();
-    } catch {
-      setFeedback({ tone: 'danger', text: 'Erro ao salvar procedimento.' });
+    } catch (e) {
+      setFormError(e instanceof Error?e.message:'Erro ao salvar procedimento.');
     } finally {
       setSaving(false);
     }
@@ -119,10 +149,7 @@ export default function ProcedimentosPage() {
   async function handleDelete(proc: ProcedureWithPhotos) {
     if (!confirm(`Remover o procedimento "${proc.name}"?`)) return;
     const supabase = createClient();
-    const { error } = await supabase
-      .from('procedures')
-      .update({ deleted: true, active: false })
-      .eq('id', proc.id);
+    const { error } = await supabase.rpc('archive_categorized_procedure',{p_id:proc.id});
     if (error) {
       setFeedback({ tone: 'danger', text: 'Não foi possível remover o procedimento.' });
       return;
@@ -131,55 +158,6 @@ export default function ProcedimentosPage() {
     loadProcedures();
   }
 
-  async function handleUploadPhoto(proc: ProcedureWithPhotos, file: File) {
-    const currentPhotos = proc.procedure_photos || [];
-    if (currentPhotos.length >= 6) {
-      setFeedback({ tone: 'danger', text: 'Máximo de 6 fotos por procedimento.' });
-      return;
-    }
-    if (file.size > 5 * 1024 * 1024) {
-      setFeedback({ tone: 'danger', text: 'A imagem deve ter no máximo 5 MB.' });
-      return;
-    }
-
-    setUploadingPhoto(true);
-    try {
-      const supabase = createClient();
-      const ext = file.name.split('.').pop()?.toLowerCase() || 'jpg';
-      const storagePath = `procedures/${proc.id}/${Date.now()}.${ext}`;
-
-      const { error: uploadErr } = await supabase.storage
-        .from('clinic-media')
-        .upload(storagePath, file, { contentType: file.type, upsert: false });
-      if (uploadErr) throw uploadErr;
-
-      const { data: pub } = supabase.storage.from('clinic-media').getPublicUrl(storagePath);
-
-      const { error: dbErr } = await supabase.from('procedure_photos').insert({
-        procedure_id: proc.id,
-        name: file.name,
-        mime: file.type || 'image/jpeg',
-        storage_path: storagePath,
-        public_url: pub.publicUrl,
-        position: currentPhotos.length,
-      });
-      if (dbErr) throw dbErr;
-
-      setFeedback({ tone: 'success', text: 'Foto adicionada com sucesso.' });
-      loadProcedures();
-    } catch {
-      setFeedback({ tone: 'danger', text: 'Não foi possível enviar a foto.' });
-    } finally {
-      setUploadingPhoto(false);
-    }
-  }
-
-  async function handleRemovePhoto(photo: ProcedurePhoto) {
-    const supabase = createClient();
-    await supabase.storage.from('clinic-media').remove([photo.storage_path]);
-    await supabase.from('procedure_photos').delete().eq('id', photo.id);
-    loadProcedures();
-  }
 
   return (
     <div className="space-y-5">
@@ -192,10 +170,13 @@ export default function ProcedimentosPage() {
             Catálogo exibido no site institucional e no autoagendamento
           </p>
         </div>
+        <div className="flex flex-wrap gap-2">
+        <Link href="/painel/procedimentos/categorias" className="inline-flex items-center px-3 py-2 rounded-lg border border-line-strong bg-white text-xs font-semibold text-ink">Categorias</Link>
         <Button size="sm" onClick={openNew}>
           <Plus className="w-4 h-4" />
           Novo procedimento
         </Button>
+        </div>
       </div>
 
       {feedback && <Alert tone={feedback.tone}>{feedback.text}</Alert>}
@@ -212,7 +193,7 @@ export default function ProcedimentosPage() {
       ) : (
         <div className="grid gap-4 sm:grid-cols-2">
           {items.map((p) => {
-            const photos = [...(p.procedure_photos || [])].sort((a, b) => a.position - b.position);
+            const photos = ['before','after'].map(stage=>p.procedure_photos?.find(ph=>ph.stage===stage));
             return (
               <Card key={p.id} className="p-4 flex flex-col justify-between gap-4">
                 <div className="space-y-3">
@@ -227,6 +208,7 @@ export default function ProcedimentosPage() {
                         )}
                         {!p.active && <Badge tone="neutral">Inativo</Badge>}
                       </div>
+                      <p className="text-xs mt-1 text-gold font-semibold">{p.procedure_categories?.name||'Sem categoria'}</p>
                       <p className="text-xs text-muted mt-1 inline-flex items-center gap-1">
                         <Clock className="w-3.5 h-3.5" /> {p.duration} min
                         {p.return_days > 0 && ` · Retorno em ${p.return_days} dias`}
@@ -255,47 +237,15 @@ export default function ProcedimentosPage() {
 
                   {/* Galeria de fotos */}
                   <div className="flex flex-wrap items-center gap-2">
-                    {photos.map((ph) => (
-                      <div
-                        key={ph.id}
-                        className="relative w-14 h-14 rounded-lg overflow-hidden border border-line group"
-                      >
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={ph.public_url}
-                          alt={p.name}
-                          className="w-full h-full object-cover"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => handleRemovePhoto(ph)}
-                          aria-label="Excluir foto"
-                          className="absolute inset-0 bg-ink/60 text-white opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
+                    {photos.map((ph,i)=>(
+                      <div key={i} className="flex flex-col gap-1 min-w-0">
+                        <div className="relative w-20 h-20 rounded-lg overflow-hidden border border-line bg-subtle grid place-items-center text-xs text-muted">
+                          {ph?<img src={ph.public_url} alt={i===0?'Antes':'Depois'} className="w-full h-full object-cover"/>:'Sem foto'}
+                        </div>
+                        <span className="text-xs font-medium text-muted">{i===0?'Antes':'Depois'}</span>
                       </div>
                     ))}
-
-                    {photos.length < 6 && (
-                      <label className="w-14 h-14 rounded-lg border border-dashed border-line-strong flex flex-col items-center justify-center text-muted hover:border-gold hover:text-gold cursor-pointer">
-                        <ImagePlus className="w-4 h-4" />
-                        <span className="text-[10px] mt-0.5">
-                          {uploadingPhoto ? '...' : 'Foto'}
-                        </span>
-                        <input
-                          type="file"
-                          accept="image/jpeg,image/png,image/webp"
-                          className="hidden"
-                          disabled={uploadingPhoto}
-                          onChange={(e) => {
-                            const f = e.target.files?.[0];
-                            if (f) handleUploadPhoto(p, f);
-                            e.target.value = '';
-                          }}
-                        />
-                      </label>
-                    )}
+                    {photos.some(ph=>!ph)&&<p className="text-xs text-danger">Edite para cadastrar as duas etapas.</p>}
                   </div>
                 </div>
 
@@ -318,9 +268,11 @@ export default function ProcedimentosPage() {
       <Modal
         open={openModal}
         title={editing ? 'Editar procedimento' : 'Novo procedimento'}
-        onClose={() => setOpenModal(false)}
+        onClose={() => {if(!saving)setOpenModal(false)}}
       >
         <form onSubmit={handleSave} className="space-y-4">
+          {formError&&<Alert tone="danger">{formError}</Alert>
+          }
           <Field label="Nome do procedimento">
             <Input
               required
@@ -330,6 +282,25 @@ export default function ProcedimentosPage() {
             />
           </Field>
 
+          <Field label="Categoria">
+            <Select required value={categoryId} onChange={e=>setCategoryId(e.target.value)}>
+              <option value="">Selecione uma categoria</option>
+              {categories.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}
+            </Select>
+          </Field>
+          {categories.length===0&&<p className="text-xs text-danger">Cadastre uma categoria em Procedimentos → Categorias.</p>}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {(['before','after'] as const).map((stage,i)=>{
+              const previous=editing?.procedure_photos?.find(ph=>ph.stage===stage);
+              const file=stage==='before'?before:after;
+              return <div className="rounded-xl border border-line p-3 space-y-2 min-w-0" key={stage}>
+                <span className="block text-sm font-semibold text-ink">{i===0?'Foto do antes':'Foto do depois'} *</span>
+                {previous&&!file&&<img src={previous.public_url} className="w-full h-28 object-cover rounded-lg" alt={i===0?'Antes':'Depois'}/>}
+                {file&&<p className="text-xs break-all text-success">{file.name}</p>}
+                <input required={!previous} aria-label={i===0?'Foto do antes':'Foto do depois'} accept="image/jpeg,image/png,image/webp" type="file" className="text-xs w-full" onChange={e=>(stage==='before'?setBefore:setAfter)(e.target.files?.[0]||null)}/>
+              </div>
+            })}
+          </div>
           <Field label="Descrição">
             <Textarea
               rows={3}

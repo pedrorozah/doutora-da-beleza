@@ -4,7 +4,7 @@ const {apiUrl=DEFAULT_API_URL}=Astro.props;
 ---
 <section id="depoimentos" class="py-14 sm:py-20 bg-white relative overflow-hidden">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" id="stories-reveal"><div class="story-header">
-    <div data-motion-chapter class="flex items-center justify-center gap-3 mb-5"><span data-chapter-dot class="w-2 h-2 rounded-full bg-gold"></span><span data-chapter-line class="w-10 h-px bg-gold"></span><span data-chapter-label class="text-xs font-bold uppercase tracking-[0.22em] text-gold-dark">04 · Avaliações Reais</span></div>
+    <div data-motion-chapter class="flex items-center justify-center gap-3 mb-5"><span data-chapter-dot class="w-2 h-2 rounded-full bg-gold"></span><span data-chapter-line class="w-10 h-px bg-gold"></span><span data-chapter-label class="text-xs font-bold uppercase tracking-[0.22em] text-gold-dark">04 · Depoimentos</span></div>
     <div class="text-center max-w-3xl mx-auto mb-10 sm:mb-12 space-y-3">
       <h2 data-motion-reveal class="text-3xl sm:text-4xl font-serif font-bold text-obsidian">Histórias de <span class="text-transparent bg-clip-text bg-gradient-to-r from-gold-dark via-gold to-gold-dark italic">autoestima renovada</span></h2>
       <p data-motion-reveal class="text-sm sm:text-base text-neutral-600">Veja o que nossas clientes dizem sobre a experiência na Doutoras da Beleza.</p>
@@ -13,9 +13,7 @@ const {apiUrl=DEFAULT_API_URL}=Astro.props;
     <link rel="stylesheet" href="/css/testimonial.css"/>
     <div id="testimonials-grid" class="story-grid" aria-label="Depoimentos aprovados"></div>
     <p id="testimonials-empty" class="text-center text-neutral-600" role="status">Carregando avaliações…</p>
-    <div class="mt-10 text-center">
-      <a href="/avaliar" class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-obsidian border border-gold/50 text-gold-light text-xs font-bold uppercase tracking-wider shadow-md hover:border-gold">★ Deixar minha avaliação</a>
-    </div>
+
   </div>
 </section>
 <dialog id="testimonial-gallery" aria-labelledby="testimonial-gallery-title">
