@@ -1,9 +1,8 @@
 ---
 import { formatBrazilianPhone } from '../utils/formatters.js';
-import { DEFAULT_BOOKING_URL, DEFAULT_API_URL } from '../config/urls.js';
+import { DEFAULT_API_URL } from '../config/urls.js';
 
 interface Props {
-  bookingUrl?: string;
   apiUrl?: string;
   instagramUser?: string;
   whatsappNumber?: string;
@@ -11,7 +10,6 @@ interface Props {
 }
 
 const {
-  bookingUrl = DEFAULT_BOOKING_URL,
   apiUrl = DEFAULT_API_URL,
   instagramUser = "doutoras_da_beleza",
   whatsappNumber = "11987654321",
@@ -86,7 +84,6 @@ const formattedPhone = formatBrazilianPhone(whatsappNumber);
             <span class="footer-address-text">{address || "Endereço a confirmar com o estúdio"}</span>
           </a>
         </address>
-        <a href={bookingUrl} data-booking-link data-open-catalog class="inline-block text-sm font-semibold text-gold-light hover:text-gold transition-colors">Agendamento online →</a>
       </div>
     </div>
 
