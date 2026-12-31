@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Lock, Mail, CheckCircle2, AlertCircle, ExternalLink } from 'lucide-react';
@@ -16,6 +16,58 @@ export default function LoginPage() {
   const [info, setInfo] = useState('');
   const [health, setHealth] = useState<{ ok: boolean; message: string } | null>(null);
   const [checkingHealth, setCheckingHealth] = useState(false);
+  const [recovering, setRecovering] = useState(false);
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+
+  useEffect(() => {
+    const supabase = createClient();
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'PASSWORD_RECOVERY' && session) {
+        setRecovering(true);
+        setError('');
+        setInfo('');
+      }
+    });
+    const params = new URLSearchParams(window.location.search);
+    const hash = new URLSearchParams(window.location.hash.slice(1));
+    if (params.has('error_code') || hash.has('error_code')) {
+      setError('O link de recuperação expirou ou não é válido. Solicite outro e abra-o neste mesmo navegador.');
+    }
+    return () => subscription.unsubscribe();
+  }, []);
+
+  async function handleUpdatePassword(e: React.FormEvent) {
+    e.preventDefault();
+    setError('');
+    setInfo('');
+    if (newPassword.length < 8 || newPassword.length > 128) {
+      setError('A nova senha deve ter entre 8 e 128 caracteres.');
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setError('As senhas não coincidem.');
+      return;
+    }
+    setLoading(true);
+    try {
+      const supabase = createClient();
+      const { data: { user }, error: sessionError } = await supabase.auth.getUser();
+      if (sessionError || !user) throw new Error('Sessão de recuperação inválida. Solicite outro link.');
+      const { error: updateError } = await supabase.auth.updateUser({ password: newPassword });
+      if (updateError) throw updateError;
+      await supabase.auth.signOut();
+      setNewPassword('');
+      setConfirmPassword('');
+      setPassword('');
+      setRecovering(false);
+      setInfo('Senha redefinida. Entre novamente com sua nova senha.');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Não foi possível redefinir a senha.');
+    } finally {
+      setLoading(false);
+    }
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -58,7 +110,7 @@ export default function LoginPage() {
         redirectTo: `${window.location.origin}/login`,
       });
       if (resetErr) throw resetErr;
-      setInfo('Enviamos um link de redefinição de senha para o seu e-mail.');
+      setInfo('Se o e-mail estiver cadastrado, você receberá um link de redefinição. Abra-o neste mesmo navegador.');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erro ao solicitar recuperação.');
     } finally {
@@ -99,6 +151,19 @@ export default function LoginPage() {
           {error && <Alert tone="danger">{error}</Alert>}
           {info && <Alert tone="success">{info}</Alert>}
 
+          {recovering ? (
+            <form onSubmit={handleUpdatePassword} className="space-y-4">
+              <h2 className="font-serif text-xl font-semibold text-ink">Redefinir senha</h2>
+              <p className="text-sm text-muted">Escolha uma nova senha para sua conta.</p>
+              <Field label="Nova senha">
+                <Input type="password" autoComplete="new-password" required minLength={8} maxLength={128} value={newPassword} onChange={(e) => setNewPassword(e.target.value)} />
+              </Field>
+              <Field label="Confirmar nova senha">
+                <Input type="password" autoComplete="new-password" required minLength={8} maxLength={128} value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} />
+              </Field>
+              <Button type="submit" fullWidth size="lg" disabled={loading}>{loading ? 'Aguarde...' : 'Salvar nova senha'}</Button>
+            </form>
+          ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
 
             <Field label="E-mail">
@@ -137,11 +202,13 @@ export default function LoginPage() {
               <button
                 type="button"
                 onClick={handleResetPassword}
+                disabled={loading}
                 className="w-full text-center text-xs text-muted hover:text-ink underline"
               >
                 Esqueci minha senha
               </button>
           </form>
+          )}
         </Card>
 
         <div className="flex flex-col items-center gap-3">

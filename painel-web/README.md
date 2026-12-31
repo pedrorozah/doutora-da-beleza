@@ -4,7 +4,7 @@ Nova interface responsiva (mobile-first) e backend serverless do painel clínico
 
 ## Estrutura
 - `../supabase/migrations/001_initial_schema.sql`: tabelas PostgreSQL, trigger de perfis (`owner` / `staff`), RLS e bucket `clinic-media`.
-- `src/app/login`: login e cadastro via Supabase Auth (após a migração 003, cadastro público cria apenas clientes; os membros existentes mantêm seus papéis).
+- `src/app/login`: login administrativo e recuperação de senha via Supabase Auth. O evento PASSWORD_RECOVERY apresenta o formulário de nova senha e confirmação; após salvar, a sessão é encerrada. O endereço `/login` do ambiente precisa estar permitido nas URLs de redirecionamento de Auth, e o link PKCE deve ser aberto no mesmo navegador que solicitou a recuperação. Cadastro público em `/cliente/login` cria apenas clientes; os membros existentes mantêm seus papéis.
 - `src/app/painel`: Agenda diária, bloqueios e ações rápidas (WhatsApp, concluir, cancelar).
 - `src/app/painel/procedimentos`: cadastro de procedimentos e upload de fotos no Supabase Storage.
 - `src/app/painel/configuracoes`: perfil da clínica, horários, PIX, banner e gestão de permissões da equipe.
